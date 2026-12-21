@@ -5,7 +5,7 @@ reports, feature requests, docs, and code. Panelary is built on the foundations 
 [functime](https://github.com/functime-org/functime) (Apache-2.0) and is licensed under
 Apache-2.0.
 
-> **Names.** There is exactly one: the project is **Panelary**, the PyPI distribution is
+> **Names.** There is exactly one: the project is **Panelary**, the distribution is
 > `panelary`, and the import is `panelary` — conventionally `import panelary as pn`. The
 > pre-0.4.0 names `polars_features` and `PanelKit` are retired; please don't reintroduce them.
 

@@ -1,45 +1,44 @@
 # Installation
 
-Panelary is published to PyPI as the `panelary` package. To install the latest release, run:
+Install Panelary from a pinned [source revision](https://github.com/sovai-research/panelary/commit/90b362a99009b0289751c17f8356a5f457da8e72)
+in a fresh Python environment. The package has no PyPI release yet. The archive excludes the
+repository’s large test datasets. Clone the full repository to run dataset-dependent tests.
 
 ```bash
-pip install panelary
+python -m pip install https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz
 ```
 
-Prefer [uv](https://docs.astral.sh/uv/)? It installs the same wheel, just much faster:
+Using [uv](https://docs.astral.sh/uv/) in an existing environment? Use the source URL as well.
 
 ```bash
-uv pip install panelary       # into an existing environment
-uv add panelary               # into a uv-managed project (pyproject.toml)
+uv pip install "panelary @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz"
 ```
 
-Then import it as:
-
-```python
-import panelary as pn
-```
+In a uv-managed project, use `uv add` in place of `uv pip install`.
 
 ## Requirements
 
 - **Python 3.10+**.
-- **Polars** is a required dependency and is installed automatically. Panelary is developed and
-  tested against **Polars 1.x** (the `.panel` / `.xs` / `ts` namespaces register on
-  `polars.Expr`, `polars.DataFrame`, and `polars.LazyFrame`).
+- **NumPy and Polars** install automatically. The example on the home page runs on Polars 1 and 2.
 - **Pure Python** since 0.4.0: the distribution is a single universal `py3-none-any` wheel, so
   there is no compiler, no Rust toolchain and no platform-specific build — it installs the same
   way on every OS and every supported Python.
 
 ## Extras
 
-The core install is deliberately light: **numpy and Polars only**. Everything heavier is an
-optional extra, imported lazily at first use — if a method needs something you have not
-installed, it raises with the exact `pip install 'panelary[<extra>]'` command to fix it.
-
-Install one or several at a time:
+Once you have installed the core above, pip can read the available extras from the
+installed package. Run these commands in that same environment.
 
 ```bash
-pip install 'panelary[ml]'
-pip install 'panelary[ml,scipy,cafe]'
+python -m pip install "panelary[ml]"
+python -m pip install "panelary[ml,scipy,cafe]"
+```
+
+To install the recommended extras directly into a new environment, include the
+source URL in the requirement.
+
+```bash
+python -m pip install "panelary[recommended] @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz"
 ```
 
 ### Bundles
@@ -88,10 +87,9 @@ pip install 'panelary[all]'           # the kitchen sink
 | `dev` | Development / CI tooling: ruff, pytest, hypothesis, mypy, pre-commit, pytest-xdist, pytest-benchmark |
 | `docs` | The MkDocs Material toolchain that builds this site |
 
-!!! note "CAFE imputation"
-    The [Quickstart](./quickstart.md) imputation step uses `CafeImputer` / `cafe_impute`,
-    which require the `cafe` extra (`pip install 'panelary[cafe]'`). Everything else in the
-    quickstart works with the core install.
+!!! note "Quickstart dependencies"
+    Install `recommended` for the full [Quickstart](./quickstart.md), including
+    CAFE imputation and scikit-learn validation.
 
 ## Verify your install
 
@@ -104,7 +102,7 @@ print("Panelary", pn.__version__)
 df = pl.DataFrame(
     {"ticker": ["A", "A", "B", "B"], "day": [0, 1, 0, 1], "close": [1.0, 2.0, 3.0, 4.0]}
 )
-panel = pn.PanelFrame(df, entity="ticker", time="day")
+panel = pn.PanelFrame(df, entity="ticker", time="day").sort_panel()
 
 # A causal within-entity op — passes the leak-safety check.
 pn.assert_no_lookahead(

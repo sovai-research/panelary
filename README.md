@@ -2,13 +2,10 @@
 
 # Panelary
 
-**The best methods for panel data.**
+**Replay decisions with the data you had at the time.**
 
-*Leak-safe, fast feature engineering and ML for panel data, built on Polars.
-Panel-native data science: impute → engineer → label → select → model → validate,
-with no lookahead, ever.*
+*Build features, choose models and test them across many time series in Python and Polars.*
 
-[![PyPI](https://img.shields.io/pypi/v/panelary.svg)](https://pypi.org/project/panelary/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
 [![Polars](https://img.shields.io/badge/built%20on-Polars-CD792C.svg)](https://pola.rs/)
@@ -23,7 +20,9 @@ with no lookahead, ever.*
 
 ---
 
-> **Your backtest is lying to you.** Most panel-data feature engineering leaks the future into the past — a single careless `.shift`, a global `StandardScaler`, a cross-sectional rank computed over the whole sample — and your beautiful Sharpe ratio evaporates in production. Panelary makes leak-safe feature engineering the *default*, not an afterthought.
+A corrected order count can change which store looks busiest. A restated filing can
+change which company ranks first. Panelary helps you reconstruct what was available
+on each date and check whether later information changed an earlier result.
 
 ## What is Panelary?
 
@@ -32,31 +31,61 @@ Panelary is a feature-engineering and machine-learning toolkit for **panel data*
 - **Panel-first** — the panel (entity × time) is the unit of work, not a bag of rows.
 - **Polars-native & lazy** — every transform is a Polars expression; nothing computes until you `.collect()`.
 - **sklearn-familiar** — `fit` / `transform` / `Pipeline`, the API you already know.
-- **Correct by construction** — every operation is panel-aware and leak-safe. No lookahead, ever.
+- **Check for lookahead** — replay a decision with dated releases and test features by changing future inputs.
 - **Light to install** — the required footprint is `numpy` + `polars`. Everything heavier is an optional extra, imported lazily at first use.
 
 ## Installation
 
-```bash
-pip install panelary
-```
-
-Or, with [uv](https://docs.astral.sh/uv/) — the same package, much faster:
+Use Python 3.10+ in a fresh environment. Install this pinned source revision from
+[GitHub](https://github.com/sovai-research/panelary/commit/90b362a99009b0289751c17f8356a5f457da8e72).
+Panelary has no release on PyPI yet.
 
 ```bash
-uv pip install panelary       # into an existing environment
-uv add panelary               # into a uv-managed project
+python -m pip install https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz
 ```
 
-Panelary requires **Python 3.10+**. The import name matches the package name:
+For [uv](https://docs.astral.sh/uv/) and optional features, see the
+[installation guide](./docs/installation.md).
+
+## Replay a decision
+
+Two stores need help packing Monday's orders. Each evening the store with the larger
+reported order count gets an extra shift. Both stores correct their counts later.
+This synthetic example runs with just the core install.
 
 ```python
 import panelary as pn
+import polars as pl
+
+decisions = pl.DataFrame({"store": ["North", "South"] * 3, "day": [1, 1, 2, 2, 3, 3]})
+reports = pl.DataFrame({
+    "store": ["North", "South", "North", "South"],
+    "event_time": [1, 1, 1, 1],      # All counts refer to Monday.
+    "knowledge_time": [1, 1, 2, 3],  # The corrections arrive Tuesday and Wednesday.
+    "orders": [80, 95, 110, 118],
+})
+
+def replay(rows):
+    known = pn.asof_join(decisions, rows, entity="store", time="day", values="orders")
+    return known.sort("orders", descending=True).group_by("day").first().sort("day")
+
+choices = replay(reports)
+print(choices["store"].to_list())  # ['South', 'North', 'South']
+
+# Remove Wednesday's correction. Monday and Tuesday must be unchanged.
+earlier = replay(reports.filter(pl.col("knowledge_time") <= 2))
+assert earlier.head(2).equals(choices.head(2))
 ```
 
-### Optional extras
+On Tuesday North led by 110 orders to 95. Using Wednesday's corrected 118 for
+South would send the shift to the wrong store in Tuesday's replay. Supply real
+release dates to reproduce this check on your data. A table that keeps only the
+last revision cannot tell you what was known earlier.
 
-The base install carries only `numpy` and `polars`. Heavier capabilities live behind extras, and a missing one raises an actionable error naming the extra to install — never a bare `ImportError`.
+## Optional extras
+
+The core uses only `numpy` and `polars`. After installing the source above, add
+extras in that same environment with pip.
 
 ```bash
 pip install "panelary[recommended]"   # batteries included: ml, scipy, seasonality, cafe
@@ -99,44 +128,8 @@ Each stage of the workflow has one obvious entry point on the top-level `pn` nam
 
 Full signatures live in the [documentation](https://sovai-research.github.io/panelary/).
 
-## 60-second quickstart
-
-```python
-import polars as pl
-import panelary as pn
-
-# A panel is long-format data keyed by (entity, time).
-prices = pl.read_parquet("prices.parquet")   # ticker, date, close, volume, ...
-panel = pn.PanelFrame(prices, entity="ticker", time="date")
-
-# --- Feature engineering: leak-safe by construction ------------------------
-# `.panel` = within-entity, causal (use .over(entity)).
-# `.xs`    = cross-sectional, per-date (use .over(time)).
-feats = panel.with_columns(
-    pl.col("close").panel.frac_diff(d=0.4).over("ticker").alias("close_fd"),
-    pl.col("close").panel.zscore(window=21).over("ticker").alias("close_z"),
-    pl.col("close").xs.rank(normalize=True).over("date").alias("xs_rank"),
-    pl.col("close").xs.zscore().over("date").alias("xs_z"),
-)
-
-# --- Labels: triple-barrier (Lopez de Prado, AFML Ch. 3) -------------------
-# Trailing volatility, forward scan stops at the first touch: leak-safe.
-labels = pn.triple_barrier(
-    prices,
-    entity="ticker", time="date", price="close",
-    pt=2.0, sl=1.0, max_holding=10, vol_lookback=20,
-)
-
-# --- Prove it: perturb every future value, assert the past is unchanged ----
-pn.assert_no_lookahead(
-    pl.col("close").panel.zscore(window=21).over("ticker").alias("z"),
-    panel,
-)
-```
-
-Every step respects two contracts: **`panel_safe`** (within-entity operations stay inside their entity and run in time order) and **`leakage_safe`** (cross-sectional and `fit`-based operations never see the future or the test fold).
-
-The [Quickstart](./docs/quickstart.md) continues from here — bulk feature extraction, CAFE imputation, purged and combinatorial-purged cross-validation, and backtest-overfitting diagnostics — with every block runnable.
+The [Quickstart](./docs/quickstart.md) builds a synthetic price panel and walks through
+feature extraction, labels, imputation and purged cross-validation.
 
 ## What's inside
 

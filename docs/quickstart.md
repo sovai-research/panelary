@@ -10,12 +10,13 @@ synthetic panel we build in step 1 — copy them in order.
 
 ## Install
 
+Install the pinned source with the recommended extras for imputation and model validation.
+
 ```bash
-pip install panelary           # core: numpy + polars only
-pip install 'panelary[cafe]'   # + CAFE imputation (step 5)
+python -m pip install "panelary[recommended] @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz"
 ```
 
-See [Installation](./installation.md) for all extras and version notes.
+See [Installation](./installation.md) for the lighter core and other extras.
 
 ## 1. Make a panel
 
@@ -37,7 +38,7 @@ for ticker, base in [("AAA", 100.0), ("BBB", 50.0)]:
         rows.append((ticker, day, px, float(rng.integers(1_000, 5_000))))
 
 prices = pl.DataFrame(rows, schema=["ticker", "day", "close", "volume"], orient="row")
-panel = pn.PanelFrame(prices, entity="ticker", time="day")
+panel = pn.PanelFrame(prices, entity="ticker", time="day").sort_panel()
 
 print(panel.feature_cols)          # ['close', 'volume']
 print(panel.collect().shape)       # (120, 4)
@@ -140,7 +141,7 @@ gappy = prices.with_columns(
     .otherwise(pl.col("close"))
     .alias("close")
 )
-gp = pn.PanelFrame(gappy, entity="ticker", time="day")
+gp = pn.PanelFrame(gappy, entity="ticker", time="day").sort_panel()
 
 imputer = pn.CafeImputer(engine="joint")
 filled = imputer.fit(gp).transform(gp).collect()
@@ -197,6 +198,7 @@ est = PanelSklearnRegressor(target="target", features=["x1", "x2"])
 report = pn.validate.cpcv(
     est, train, "target",
     n_groups=6, n_test_groups=2, embargo=1,
+    n_trials=1,  # One model configuration here. Count all tried in a real search.
     entity="ticker", time="day",
 )
 print(report.summary())

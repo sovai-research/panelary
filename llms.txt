@@ -7,13 +7,13 @@ Workflow: impute -> engineer -> label -> select -> reduce -> model -> validate, 
 Project URLs:
 - Documentation: https://sovai-research.github.io/panelary/
 - Repository: https://github.com/sovai-research/panelary
-- PyPI: https://pypi.org/project/panelary/
+- Pinned source: https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz
 
 ## Naming and install
 
-- Project/brand name: Panelary. PyPI distribution and Python import name: `panelary` (one name, no alias). The conventional import is `import panelary as pn`. The pre-0.4.0 names `polars_features` and `PanelKit` are retired and no longer resolve.
+- Project/brand name: Panelary. Distribution and Python import name: `panelary` (one name, no alias). The conventional import is `import panelary as pn`. The pre-0.4.0 names `polars_features` and `PanelKit` are retired and no longer resolve.
 - Requires Python >= 3.10. Mandatory dependencies are only `numpy` and `polars>=1.0.0`; everything heavier is an optional extra.
-- Install: `pip install panelary`, or `pip install "panelary[recommended]"` for the batteries-included set (`ml`, `scipy`, `seasonality`, `cafe`), or `[all]` for every real feature extra. There are 23 extras: `ml`, `scipy`, `progress`, `seasonality`, `forecasting`, `automl`, `lightgbm`, `catboost`, `xgboost`, `ann`, `fast`, `llm`, `gpu`, `viz`, `cafe`, `dimreduce`, `explain`, `schema`, `fuzzy`, the bundles `recommended` and `all`, and the toolchains `docs` and `dev`.
+- Install from source (no PyPI release yet): `python -m pip install https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz`. In the same environment use `python -m pip install "panelary[recommended]"` for the batteries-included set (`ml`, `scipy`, `seasonality`, `cafe`), or `[all]` for every real feature extra. There are 23 extras: `ml`, `scipy`, `progress`, `seasonality`, `forecasting`, `automl`, `lightgbm`, `catboost`, `xgboost`, `ann`, `fast`, `llm`, `gpu`, `viz`, `cafe`, `dimreduce`, `explain`, `schema`, `fuzzy`, the bundles `recommended` and `all`, and the toolchains `docs` and `dev`.
 - A missing optional dependency raises an actionable error naming the extra to install (via `panelary._internal._deps.require`), never a bare ImportError.
 
 ## The golden path

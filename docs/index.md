@@ -2,14 +2,14 @@
 
 ![Panelary](./img/banner.png)
 
-**The best methods for panel data.**
+**Replay decisions with the data you had at the time.**
 
 Panelary is a Polars-native toolkit for **panel data** — many entities observed over time
 (stocks, customers, sensors, regions). It treats the `(entity, time)` panel as a first-class,
-lazy, leak-safe object and gives you the whole quant-ML workflow —
-**transform → extract → label → select → model → validate** — with no lookahead, ever.
+lazy object. Use it to build features, label events, select inputs and validate models.
+Point-in-time joins can reconstruct earlier observations when you supply release dates.
 
-Install it with `pip install panelary` and import it as `import panelary as pn`.
+[Install the pinned source](./installation.md) and import it as `import panelary as pn`.
 
 It is built on the foundations of
 [functime](https://github.com/functime-org/functime) (Apache-2.0, actively maintained) and
@@ -17,9 +17,8 @@ interoperates with functime and Nixtla rather than replacing them.
 
 ## Why Panelary
 
-- **Leak-safe by construction.** Within-entity ops stay inside their entity and in time
-  order (`panel_safe`); cross-sectional and fit-based ops never see the future or the test
-  fold (`leakage_safe`). Ship the guarantee with a one-line test:
+- **Check for lookahead.** Sort within each entity, compare entities at a common date,
+  and fit on training folds only. Test a feature by perturbing its future inputs with
   [`assert_no_lookahead`](#a-60-second-tour).
 - **Polars-native & lazy.** Every transform is a Polars expression via the `.panel` / `.xs`
   namespaces — nothing computes until you `.collect()`, so the engine optimizes the whole
@@ -37,9 +36,13 @@ interoperates with functime and Nixtla rather than replacing them.
 import polars as pl
 import panelary as pn
 
-# A panel: many entities (tickers) observed over time.
-prices = pl.read_parquet("prices.parquet")   # columns: ticker, day, close, volume
-panel = pn.PanelFrame(prices, entity="ticker", time="day")
+# A synthetic panel with two tickers, each observed over twelve days.
+prices = pl.DataFrame({
+    "ticker": ["A"] * 12 + ["B"] * 12,
+    "day": list(range(12)) * 2,
+    "close": [100.0 + i for i in range(12)] + [80.0 - i for i in range(12)],
+})
+panel = pn.PanelFrame(prices, entity="ticker", time="day").sort_panel()
 
 # Leak-safe feature engineering — the .panel / .xs expression namespaces.
 feats = panel.with_columns(
