@@ -154,6 +154,9 @@ dev = [
   # a newer ruff whose output CI's older ruff then rejected.
   "ruff==0.15.10",
   "pytest>=8.0",
+  # Shared test fixtures use pandas and convert its columns with pl.from_pandas.
+  "pandas",
+  "pyarrow",
   "hypothesis>=6.0",
   "mypy>=1.8",
   "pre-commit>=3.5",

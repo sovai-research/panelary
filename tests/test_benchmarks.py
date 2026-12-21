@@ -44,7 +44,7 @@ def get_short_series(X: pl.LazyFrame, min_counts: int) -> pl.DataFrame:
         X.group_by(entity_col)
         .agg(pl.count(time_col).alias("count"))
         .filter(pl.col("count") <= min_counts)
-        .collect(streaming=True)
+        .collect(engine="streaming")
     )
     if len(short_ts) > 0:
         n_dropped = len(short_ts)

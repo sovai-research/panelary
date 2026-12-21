@@ -88,7 +88,7 @@ def time_to_arange(eager: bool = False):
         other_cols = pl.all().exclude([entity_col, time_col])
         X_new = X.select([entity_col, time_range_expr, other_cols])
         if eager:
-            X_new = X_new.collect(streaming=True)
+            X_new = X_new.collect(engine="streaming")
         artifacts = {"X_new": X_new}
         return artifacts
 

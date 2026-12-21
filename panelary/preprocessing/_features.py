@@ -156,7 +156,7 @@ def roll(
                 X.sort([entity_col, time_col])
                 .group_by_dynamic(
                     index_column=time_col,
-                    by=entity_col,
+                    group_by=entity_col,
                     offset=f"{w}{offset_alias}",
                     every=f"1{offset_alias}",
                     period=f"{offset_n * w}{offset_alias}",

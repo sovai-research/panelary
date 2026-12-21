@@ -51,7 +51,7 @@ def check_backtest_lengths(
     lengths = (
         y.group_by(entity_col)
         .agg(pl.col(time_col).len().alias("len"))
-        .collect(streaming=True)
+        .collect(engine="streaming")
     )
     n_entities = len(lengths)
     min_length = int(max_lags + test_size * drop_tolerance)
@@ -184,8 +184,7 @@ class Forecaster(Model):
         artifacts = self._fit(y=y, X=X)
         # Prepare artifacts
         cutoffs = y.group_by(y.columns[0]).agg(pl.col(y.columns[1]).max().alias("low"))
-        # BUG: Regression after changing arange to int_ranges
-        # artifacts["__cutoffs"] = cutoffs.collect(streaming=True)
+        # Keep cutoffs in memory to avoid the int_ranges streaming regression.
         artifacts["__cutoffs"] = cutoffs.collect()
         state = ForecastState(
             entity=y.columns[0],

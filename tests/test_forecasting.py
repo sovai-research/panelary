@@ -263,7 +263,7 @@ def test_elite_on_m4(m4_dataset, m4_freq_to_lags, m4_freq_to_sp):
                 ),
             ]
         )
-        .collect(streaming=True)
+        .collect(engine="streaming")
     )
 
     logging.info(fva.filter(pl.col("fva") > 0).describe())

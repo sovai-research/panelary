@@ -48,7 +48,7 @@ def make_reduction(
 
     # NOTE: Do not use streaming due to PyO3 backend instability
     try:
-        return X_y.collect(streaming=False)
+        return X_y.collect(engine="in-memory")
     except Exception as e:
         raise RuntimeError(f"Polars collect failed: {e}") from e
 
@@ -82,7 +82,7 @@ def make_y_lag(X_y: pl.DataFrame, target_col: str, lags: int):
         .select([entity_col, time_col, pl.col(rf"^{target_col}__lag_(\d+)$")])
         .group_by(entity_col)
         .agg(pl.all().tail(lags))
-        .collect(streaming=True)
+        .collect(engine="streaming")
         .lazy()
     )
     return y_lag

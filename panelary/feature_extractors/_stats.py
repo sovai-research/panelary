@@ -216,7 +216,7 @@ def augmented_dickey_fuller(x: TIME_SERIES_T, n_lags: int) -> float:
             ),
             pl.lit(1),
         )  # was a frame
-        y = data_x.drop_in_place("0").to_numpy(zero_copy_only=True)
+        y = data_x.drop_in_place("0").to_numpy(allow_copy=False)
         data_x = data_x.to_numpy()  # to NumPy matrix
 
         coeffs, resids, _, _ = _numpy_stats.lstsq(data_x, y, cond=None)
@@ -294,7 +294,7 @@ def autoregressive_coefficients(x: TIME_SERIES_T, n_lags: int) -> list[float]:
             )
             .to_numpy()
         )
-        y_ = y.tail(length).to_numpy(zero_copy_only=True).reshape((-1, 1))
+        y_ = y.tail(length).to_numpy(allow_copy=False).reshape((-1, 1))
         # Replaces the net-negative `rs_faer_lstsq1` Rust kernel: for tall-thin
         # AR design matrices `np.linalg.lstsq` is far faster (same algorithm,
         # no pyo3 marshalling) and bit-parity on the coefficients.
@@ -612,7 +612,7 @@ def cwt_coefficients(
             points = np.min([10 * width, x.len()])
             wavelet_x = np.conj(ricker(points, width)[::-1])
             convolution[i] = np.convolve(
-                x.to_numpy(zero_copy_only=True), wavelet_x, mode="same"
+                x.to_numpy(allow_copy=False), wavelet_x, mode="same"
             )
         coeffs = []
         for coeff_idx in range(min(n_coefficients, convolution.shape[1])):
@@ -746,19 +746,20 @@ def friedrich_coefficients(
             .with_columns(
                 pl.col("signal").diff().alias("delta"),
                 pl.col("signal")
-                .qcut(q=n_quantiles, labels=[str(i) for i in range(n_quantiles)])
+                .qcut(n_quantiles, labels=[str(i) for i in range(n_quantiles)])
                 .alias("quantile"),
             )
             .group_by("quantile")
             .agg(pl.all().mean())
             .drop_nulls()
             .collect()
+            .rechunk()  # Each aggregated column needs a single buffer for NumPy.
         )
         # This is a Vandermonde matrix. May have shortcuts in our use case, as again length >> degree.
         # Not sure if NumPy is taking advantage of this though.
         return np.polyfit(
-            x_means.get_column("signal").to_numpy(zero_copy_only=True),
-            x_means.get_column("delta").to_numpy(zero_copy_only=True),
+            x_means.get_column("signal").to_numpy(allow_copy=False),
+            x_means.get_column("delta").to_numpy(allow_copy=False),
             deg=polynomial_order,
         )
     else:
@@ -1208,7 +1209,7 @@ def number_cwt_peaks(x: TIME_SERIES_T, max_width: int = 5) -> float:
         scipy_signal = require("scipy.signal", feature="number_cwt_peaks")
         return len(
             scipy_signal.find_peaks_cwt(
-                vector=x.to_numpy(zero_copy_only=True),
+                vector=x.to_numpy(allow_copy=False),
                 widths=np.array(list(range(1, max_width + 1))),
                 wavelet=ricker,
             )
@@ -1903,7 +1904,7 @@ def fft_coefficients(x: TIME_SERIES_T) -> MAP_LIST_EXPR:
     dict of list of floats | Expr
     """
 
-    fft = np.fft.rfft(x.to_numpy(zero_copy_only=True))
+    fft = np.fft.rfft(x.to_numpy(allow_copy=False))
     real = fft.real
     imag = fft.imag
     # Phase angle of the complex coefficient == np.angle(fft) == atan2(imag, real).
