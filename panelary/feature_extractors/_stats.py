@@ -324,30 +324,20 @@ def benford_correlation(x: TIME_SERIES_T) -> FLOAT_EXPR:
     Returns
     -------
     float | Expr
+        NaN when every digit has the same count, including empty inputs.
     """
-
+    # The first nonzero digit in the decimal representation is the leading
+    # digit even in scientific notation. Dividing by a power of ten can
+    # round 7e-5 to just below 7, changing its bin on some platforms.
+    value = pl.col(x.name) if isinstance(x, pl.Series) else x
+    lead = value.cast(pl.String).str.extract("([1-9])").cast(pl.Float64)
+    counts = lead.filter(value.is_finite() & (value != 0)).hist(
+        bins=list(range(10)), include_category=False, include_breakpoint=False
+    )
+    corr = pl.corr(counts, pl.lit(_BENFORD_DIST_SERIES))
     if isinstance(x, pl.Series):
-        # Derive the leading digit numerically: d = floor(|x| / 10**floor(log10|x|)).
-        # This is robust to scientific-notation string reprs (e.g. "1e-05"), which
-        # the previous string-stripping approach silently mis-parsed. The +1e-10
-        # nudges log10 past floating-point undershoot at exact powers of ten
-        # (e.g. log10(1000) == 2.9999999... -> a leading digit of 10).
-        arr = x.drop_nulls().to_numpy().astype(np.float64)
-        arr = arr[np.isfinite(arr) & (arr != 0.0)]
-        lead = np.floor(
-            np.abs(arr) / 10.0 ** np.floor(np.log10(np.abs(arr)) + 1e-10)
-        ).astype(np.int64)
-        counts = np.bincount(lead, minlength=10)[1:10]
-        return np.corrcoef(counts, _BENFORD_DIST_SERIES.to_numpy())[0, 1]
-    else:
-        absx = x.abs()
-        lead = (absx / pl.lit(10.0).pow((absx.log10() + 1e-10).floor())).floor()
-        # One bin per digit, including digits absent from the series. Appending
-        # a fixed range to a filtered column fails under streaming execution.
-        counts = lead.filter(x.is_finite() & (x != 0)).hist(
-            bins=list(range(10)), include_category=False, include_breakpoint=False
-        )
-        return pl.corr(counts, pl.lit(_BENFORD_DIST_SERIES))
+        return float(x.to_frame().select(corr).item())
+    return corr
 
 
 # def benford_correlation2(x: pl.Expr) -> pl.Expr:

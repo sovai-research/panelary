@@ -371,8 +371,9 @@ def _expr_entropy(expr: pl.Expr, *, kind: str = "share") -> pl.Expr:
         total = a.sum()
         # Evaluate the logarithms and reduction inside each group. A separate
         # vectorised p.log() can change by one ulp as later dates change the
-        # output buffer length. Polars treats zero shares as contributing zero.
-        h = a.entropy(normalize=True)
+        # output buffer length. Zero shares count toward n, but their entropy
+        # term is zero. Older Polars versions evaluate 0 * log(0) as NaN.
+        h = a.filter(a > 0.0).entropy(normalize=True)
         return pl.when((n >= 2) & (total > 0.0)).then(h / n_f.log()).otherwise(None)
     # Freedman-Diaconis: bin width 2 * IQR * n^(-1/3), anchored at the date min.
     lo = x.min()
