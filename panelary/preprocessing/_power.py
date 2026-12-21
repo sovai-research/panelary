@@ -59,7 +59,7 @@ def boxcox(method: str = "mle"):
         )
         # Step 2. Transform
         cols = X.select(PL_NUMERIC_COLS(entity_col, time_col)).columns
-        X_new = X.join(lmbds, on=entity_col, how="left").select(
+        X_new = X.join(lmbds, on=entity_col, how="left", maintain_order="left").select(
             idx_cols
             + [
                 pl.when(pl.col(f"{col}__lmbd") == 0)
@@ -78,7 +78,9 @@ def boxcox(method: str = "mle"):
         lmbds = state.artifacts["lmbds"]
         cols = X.select(PL_NUMERIC_COLS(entity_col, time_col)).columns
         X_new = (
-            X.join(lmbds, on=entity_col, how="left", suffix="__lmbd")
+            X.join(
+                lmbds, on=entity_col, how="left", suffix="__lmbd", maintain_order="left"
+            )
             .with_columns(
                 [
                     pl.when(pl.col(f"{col}__lmbd") == 0)
@@ -118,7 +120,9 @@ def yeojohnson(brack: tuple = (-2, 2)):
             out.append(row)
         lmbds = pl.DataFrame(out)
 
-        X_new = X.join(lmbds.lazy(), on=entity_col, how="left").select(
+        X_new = X.join(
+            lmbds.lazy(), on=entity_col, how="left", maintain_order="left"
+        ).select(
             idx_cols
             + [
                 pl.when((pl.col(col) >= 0) & (pl.col(f"{col}__lmbd") == 0))
@@ -147,7 +151,7 @@ def yeojohnson(brack: tuple = (-2, 2)):
         cols = X.select(PL_NUMERIC_COLS(entity_col, time_col)).columns
 
         return (
-            X.join(lmbds, on=entity_col, how="left")
+            X.join(lmbds, on=entity_col, how="left", maintain_order="left")
             .with_columns(
                 [
                     pl.when((pl.col(col) >= 0) & (pl.col(f"{col}__lmbd") == 0))

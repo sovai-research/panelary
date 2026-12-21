@@ -342,12 +342,12 @@ def benford_correlation(x: TIME_SERIES_T) -> FLOAT_EXPR:
     else:
         absx = x.abs()
         lead = (absx / pl.lit(10.0).pow((absx.log10() + 1e-10).floor())).floor()
-        counts = (
-            pl.int_range(1, 10, eager=False)
-            .append(lead.filter(x.is_finite() & (x != 0)).cast(pl.Int64, strict=False))
-            .unique_counts()
+        # One bin per digit, including digits absent from the series. Appending
+        # a fixed range to a filtered column fails under streaming execution.
+        counts = lead.filter(x.is_finite() & (x != 0)).hist(
+            bins=list(range(10)), include_category=False, include_breakpoint=False
         )
-        return pl.corr(counts - 1, pl.lit(_BENFORD_DIST_SERIES))
+        return pl.corr(counts, pl.lit(_BENFORD_DIST_SERIES))
 
 
 # def benford_correlation2(x: pl.Expr) -> pl.Expr:
@@ -669,7 +669,8 @@ def first_location_of_maximum(x: TIME_SERIES_T) -> FLOAT_EXPR:
     -------
     float | Expr
     """
-    return x.arg_max() / x.len()
+    # arg_max/arg_min may select any tied value under streaming execution.
+    return (x == x.max()).index_of(True) / x.len()
 
 
 def first_location_of_minimum(x: TIME_SERIES_T) -> FLOAT_EXPR:
@@ -686,7 +687,7 @@ def first_location_of_minimum(x: TIME_SERIES_T) -> FLOAT_EXPR:
     -------
     float | Expr
     """
-    return x.arg_min() / x.len()
+    return (x == x.min()).index_of(True) / x.len()
 
 
 def fourier_entropy(x: TIME_SERIES_T, n_bins: int = 10) -> float:
@@ -889,7 +890,7 @@ def last_location_of_maximum(x: TIME_SERIES_T) -> FLOAT_EXPR:
     #     return ((x == x.max()).arg_true()[-1] + 1) / x.len()
     # else:
     #     return ((x == x.max()).arg_true().last() + 1) / x.len()
-    return 1.0 - (x.reverse().arg_max()) / x.len()
+    return 1.0 - first_location_of_maximum(x.reverse())
 
 
 def last_location_of_minimum(x: TIME_SERIES_T) -> FLOAT_EXPR:
@@ -910,7 +911,7 @@ def last_location_of_minimum(x: TIME_SERIES_T) -> FLOAT_EXPR:
     #     return ((x == x.min()).arg_true()[-1] + 1) / x.len()
     # else:
     #     return ((x == x.min()).arg_true().last() + 1) / x.len()
-    return 1.0 - (x.reverse().arg_min()) / x.len()
+    return 1.0 - first_location_of_minimum(x.reverse())
 
 
 def lempel_ziv_complexity(

@@ -161,9 +161,9 @@ def detrend(freq: str, method: Literal["linear", "mean"] = "linear"):
             # of the left join
             x = pl.col(time_col).arg_sort().over(entity_col) + pl.col("offset")
             X_new = (
-                X.join(offsets.lazy(), on=entity_col, how="left")
-                .join(_beta.lazy(), on=entity_col, how="left")
-                .join(_alpha.lazy(), on=entity_col, how="left")
+                X.join(offsets.lazy(), on=entity_col, how="left", maintain_order="left")
+                .join(_beta.lazy(), on=entity_col, how="left", maintain_order="left")
+                .join(_alpha.lazy(), on=entity_col, how="left", maintain_order="left")
                 .with_columns(
                     [
                         (
@@ -178,7 +178,12 @@ def detrend(freq: str, method: Literal["linear", "mean"] = "linear"):
             )
         else:
             X_new = (
-                X.join(state.artifacts["_mean"].lazy(), on=entity_col, how="left")
+                X.join(
+                    state.artifacts["_mean"].lazy(),
+                    on=entity_col,
+                    how="left",
+                    maintain_order="left",
+                )
                 .with_columns(
                     [pl.col(col) + pl.col(f"{col}__mean") for col in X.columns[2:]]
                 )

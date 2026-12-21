@@ -172,7 +172,9 @@ def roll(
         # Join all window lazy operations
         X_rolling = X_all[0]
         for X_window in X_all[1:]:
-            X_rolling = X_rolling.join(X_window, on=[entity_col, time_col], how="inner")
+            X_rolling = X_rolling.join(
+                X_window, on=[entity_col, time_col], how="inner", maintain_order="left"
+            )
         # Defensive join to match original X index
         # X_new = X.join(X_rolling, on=[entity_col, time_col], how="left").select(
         #     X_rolling.columns

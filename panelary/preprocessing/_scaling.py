@@ -43,14 +43,14 @@ def scale(use_mean: bool = True, use_std: bool = True, rescale_bool: bool = Fals
             _mean = X.group_by(entity_col).agg(
                 PL_NUMERIC_COLS(entity_col, time_col).mean().name.suffix("_mean")
             )
-            X = X.join(_mean, on=entity_col).select(
+            X = X.join(_mean, on=entity_col, maintain_order="left").select(
                 idx_cols + [pl.col(col) - pl.col(f"{col}_mean") for col in numeric_cols]
             )
         if use_std:
             _std = X.group_by(entity_col).agg(
                 PL_NUMERIC_COLS(entity_col, time_col).std().name.suffix("_std")
             )
-            X = X.join(_std, on=entity_col).select(
+            X = X.join(_std, on=entity_col, maintain_order="left").select(
                 idx_cols + [pl.col(col) / pl.col(f"{col}_std") for col in numeric_cols]
             )
         if rescale_bool:
@@ -72,12 +72,12 @@ def scale(use_mean: bool = True, use_std: bool = True, rescale_bool: bool = Fals
         numeric_cols = artifacts["numeric_cols"]
         if use_std:
             _std = artifacts["_std"]
-            X = X.join(_std, on=entity_col, how="left").select(
+            X = X.join(_std, on=entity_col, how="left", maintain_order="left").select(
                 idx_cols + [pl.col(col) * pl.col(f"{col}_std") for col in numeric_cols]
             )
         if use_mean:
             _mean = artifacts["_mean"]
-            X = X.join(_mean, on=entity_col, how="left").select(
+            X = X.join(_mean, on=entity_col, how="left", maintain_order="left").select(
                 idx_cols + [pl.col(col) + pl.col(f"{col}_mean") for col in numeric_cols]
             )
         if rescale_bool:
