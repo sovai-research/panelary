@@ -7,14 +7,14 @@
 *Build features, choose models and test them across many time series in Python and Polars.*
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](./LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/sovai-research/panelary/blob/HEAD/LICENSE)
 [![Polars](https://img.shields.io/badge/built%20on-Polars-CD792C.svg)](https://pola.rs/)
 [![Docs](https://img.shields.io/badge/docs-sovai--research.github.io-informational.svg)](https://sovai-research.github.io/panelary/)
 
 [Documentation](https://sovai-research.github.io/panelary/) ·
-[Quickstart](./docs/quickstart.md) ·
-[Leakage & correctness](./docs/leakage.md) ·
-[Contributing](./CONTRIBUTING.md)
+[Quickstart](https://github.com/sovai-research/panelary/blob/HEAD/docs/quickstart.md) ·
+[Leakage & correctness](https://github.com/sovai-research/panelary/blob/HEAD/docs/leakage.md) ·
+[Contributing](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md)
 
 </div>
 
@@ -36,16 +36,14 @@ Panelary is a feature-engineering and machine-learning toolkit for **panel data*
 
 ## Installation
 
-Use Python 3.10+ in a fresh environment. Install this pinned source revision from
-[GitHub](https://github.com/sovai-research/panelary/commit/90b362a99009b0289751c17f8356a5f457da8e72).
-Panelary has no release on PyPI yet.
+Use Python 3.10+ in a fresh environment. Install Panelary from [PyPI](https://pypi.org/project/panelary/).
 
 ```bash
-python -m pip install https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz
+python -m pip install panelary
 ```
 
 For [uv](https://docs.astral.sh/uv/) and optional features, see the
-[installation guide](./docs/installation.md).
+[installation guide](https://github.com/sovai-research/panelary/blob/HEAD/docs/installation.md).
 
 ## Replay a decision
 
@@ -84,8 +82,7 @@ last revision cannot tell you what was known earlier.
 
 ## Optional extras
 
-The core uses only `numpy` and `polars`. After installing the source above, add
-extras in that same environment with pip.
+The core uses only `numpy` and `polars`. Install extras for the features you need.
 
 ```bash
 pip install "panelary[recommended]"   # batteries included: ml, scipy, seasonality, cafe
@@ -109,7 +106,7 @@ pip install "panelary[all]"           # every optional feature set
 | `ann`, `fast`, `progress` | approximate nearest neighbours, numba JIT, progress bars |
 | `recommended`, `all` | curated bundles |
 
-Development and documentation toolchains are `dev` and `docs`; see [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+Development and documentation toolchains are `dev` and `docs`; see [`CONTRIBUTING.md`](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md).
 
 ## The golden path
 
@@ -128,7 +125,7 @@ Each stage of the workflow has one obvious entry point on the top-level `pn` nam
 
 Full signatures live in the [documentation](https://sovai-research.github.io/panelary/).
 
-The [Quickstart](./docs/quickstart.md) builds a synthetic price panel and walks through
+The [Quickstart](https://github.com/sovai-research/panelary/blob/HEAD/docs/quickstart.md) builds a synthetic price panel and walks through
 feature extraction, labels, imputation and purged cross-validation.
 
 ## What's inside
@@ -156,7 +153,7 @@ feature extraction, labels, imputation and purged cross-validation.
 
 Every operator also registers a machine-readable `FeatureSpec` in `pn.registry` carrying its safety contract, provenance and license (79 registered by `import panelary`: `ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2; 149 once the lazy `covariance` (8), `evolve` (52) and `shape` (10) packages load).
 
-See [`CHANGELOG.md`](./CHANGELOG.md) for release history and [the roadmap](./docs/roadmap.md) for what is next.
+See [`CHANGELOG.md`](https://github.com/sovai-research/panelary/blob/HEAD/CHANGELOG.md) for release history and [the roadmap](https://github.com/sovai-research/panelary/blob/HEAD/docs/roadmap.md) for what is next.
 
 ## How Panelary fits in the ecosystem
 
@@ -170,13 +167,13 @@ Panelary is opinionated about **panel-native correctness and ML workflow**, and 
 ## Documentation
 
 - [Documentation site](https://sovai-research.github.io/panelary/)
-- [Quickstart](./docs/quickstart.md) · [Installation](./docs/installation.md) · [Roadmap](./docs/roadmap.md)
-- [Leakage & correctness-by-construction](./docs/leakage.md)
-- [Contributing](./CONTRIBUTING.md) · [`AGENTS.md`](./AGENTS.md) (the contract for coding agents)
-- [`llms.txt`](./llms.txt) (a compact machine-readable overview)
+- [Quickstart](https://github.com/sovai-research/panelary/blob/HEAD/docs/quickstart.md) · [Installation](https://github.com/sovai-research/panelary/blob/HEAD/docs/installation.md) · [Roadmap](https://github.com/sovai-research/panelary/blob/HEAD/docs/roadmap.md)
+- [Leakage & correctness-by-construction](https://github.com/sovai-research/panelary/blob/HEAD/docs/leakage.md)
+- [Contributing](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md) · [`AGENTS.md`](https://github.com/sovai-research/panelary/blob/HEAD/AGENTS.md) (the contract for coding agents)
+- [`llms.txt`](https://github.com/sovai-research/panelary/blob/HEAD/llms.txt) (a compact machine-readable overview)
 
 ## License
 
-Panelary is distributed under the **Apache License 2.0**, retained from [functime](https://github.com/functime-org/functime), the upstream this work is derived from — see [`NOTICE`](./NOTICE) and [`LICENSE`](./LICENSE).
+Panelary is distributed under the **Apache License 2.0**, retained from [functime](https://github.com/functime-org/functime), the upstream this work is derived from — see [`NOTICE`](https://github.com/sovai-research/panelary/blob/HEAD/NOTICE) and [`LICENSE`](https://github.com/sovai-research/panelary/blob/HEAD/LICENSE).
 
 CAFE imputation (`cafe_impute` / `CafeImputer`) is powered by [`cafe-impute`](https://pypi.org/project/cafe-impute/) (MIT, Sov.ai), an optional dependency installed via the `cafe` extra.

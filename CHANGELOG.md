@@ -17,7 +17,11 @@ on top — it interoperates with functime and Nixtla rather than replacing them.
 0.4.0 and earlier keep the names that were true when they were written — see the note
 above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
-## [Unreleased]
+## First Panelary release on PyPI (0.5.0)
+
+This upload includes the changes below since the September source milestone,
+Polars 2 compatibility fixes, stable share entropy under prefix truncation and
+a tested decision replay in the README.
 
 ### Added — forecast evaluation: Sharpe inference, forecast comparison, calibration, VaR/ES backtests
 
@@ -687,7 +691,7 @@ so none of it is reused.
 - The retired `PanelKit` alias `pk` survived in shipped docstrings and two test
   modules. Now `pn` throughout, per the stated convention.
 
-## [0.5.0] — 2026-09-09
+## [0.5.0] — 2026-09-09 (source milestone)
 
 The rename to **Panelary**, and the largest feature round so far: five design plans
 implemented together. Four new capability pillars land (`detect`, `explain`,

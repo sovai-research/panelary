@@ -5,7 +5,7 @@ distribution are both `panelary`.
 
 | | Before | After |
 |---|---|---|
-| Install | `pip install polars-features` | [Install the pinned source](docs/installation.md) |
+| Install | `pip install polars-features` | [Install Panelary](docs/installation.md) |
 | Import | `import polars_features` | `import panelary as pn` |
 | Extras | `polars-features[recommended]` | `panelary[recommended]` |
 | Attribution hook | `panelkit_shap_values` | `panelary_shap_values` |
@@ -20,7 +20,7 @@ Which section applies to you depends on where you are coming from.
 
 ## Read this first: what actually shipped where
 
-Only the **0.1 line** was ever published to PyPI, and only under the old name:
+The **0.1 line** was published to PyPI under the old name.
 `polars-features` 0.1.0, 0.1.5, 0.1.6 and 0.1.7. That release line was a
 *maintained fork of functime* — modern packaging, current Polars, green CI — and
 nothing more.
@@ -28,7 +28,7 @@ nothing more.
 Versions **0.2.0, 0.3.0 and 0.4.0 were never published to PyPI under any name.**
 Everything people think of as Panelary — `PanelFrame`, the leak-safe `Pipeline`,
 CPCV, `detect`, `explain`, `validation`, `econ`, `reduce`, `cluster`, `select`,
-`factor` — was built after 0.1.7. The pinned GitHub revision identifies itself as `panelary` 0.5.0.
+`factor` — was built after 0.1.7. The first release on PyPI under the name `panelary` is 0.5.0.
 
 So there are exactly two migration stories.
 
@@ -44,8 +44,8 @@ to already trust.
 
 What you should expect to deal with:
 
-1. **Use the source pin.** Replace the old requirement with the direct URL below.
-   [Install the pinned source](docs/installation.md) in a fresh environment.
+1. **Change the package name.** Replace the old requirement with `panelary>=0.5.0`.
+   [Install Panelary](docs/installation.md) in a fresh environment.
 2. **Dependencies got slim (0.4.0).** The hard dependency set is now exactly
    `numpy` and `polars`. `scikit-learn`, `scipy`, `flaml`, `holidays` and `tqdm`
    moved to extras. To get back the batteries-included behaviour you had on
@@ -121,7 +121,7 @@ together:
 
 ```diff
 - polars-features>=0.4.0
-+ panelary @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz
++ panelary>=0.5.0
 ```
 
 Then regenerate your lock file rather than editing it.
@@ -239,7 +239,7 @@ genuinely wants the old fork.
 
 ## Checklist
 
-- [ ] [Install the pinned source with recommended extras](docs/installation.md#extras) in a fresh environment.
+- [ ] [Install Panelary with recommended extras](docs/installation.md#extras) in a fresh environment.
 - [ ] Run the one-liner over your sources (git-ref users), or change the imports
       by hand (0.1.7 users)
 - [ ] Update `pyproject.toml` / `requirements*.txt` by hand — name **and**

@@ -10,10 +10,10 @@ synthetic panel we build in step 1 — copy them in order.
 
 ## Install
 
-Install the pinned source with the recommended extras for imputation and model validation.
+Install Panelary with the recommended extras for imputation and model validation.
 
 ```bash
-python -m pip install "panelary[recommended] @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz"
+python -m pip install "panelary[recommended]"
 ```
 
 See [Installation](./installation.md) for the lighter core and other extras.

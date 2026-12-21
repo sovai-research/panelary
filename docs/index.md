@@ -9,7 +9,7 @@ Panelary is a Polars-native toolkit for **panel data** — many entities observe
 lazy object. Use it to build features, label events, select inputs and validate models.
 Point-in-time joins can reconstruct earlier observations when you supply release dates.
 
-[Install the pinned source](./installation.md) and import it as `import panelary as pn`.
+[Install Panelary](./installation.md) and import it as `import panelary as pn`.
 
 It is built on the foundations of
 [functime](https://github.com/functime-org/functime) (Apache-2.0, actively maintained) and

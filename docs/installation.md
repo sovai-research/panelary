@@ -1,17 +1,16 @@
 # Installation
 
-Install Panelary from a pinned [source revision](https://github.com/sovai-research/panelary/commit/90b362a99009b0289751c17f8356a5f457da8e72)
-in a fresh Python environment. The package has no PyPI release yet. The archive excludes the
-repository’s large test datasets. Clone the full repository to run dataset-dependent tests.
+Install Panelary from [PyPI](https://pypi.org/project/panelary/) in a fresh Python environment.
+Clone the full repository to run tests that need example datasets.
 
 ```bash
-python -m pip install https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz
+python -m pip install panelary
 ```
 
-Using [uv](https://docs.astral.sh/uv/) in an existing environment? Use the source URL as well.
+With [uv](https://docs.astral.sh/uv/), run this in an active environment.
 
 ```bash
-uv pip install "panelary @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz"
+uv pip install panelary
 ```
 
 In a uv-managed project, use `uv add` in place of `uv pip install`.
@@ -26,19 +25,17 @@ In a uv-managed project, use `uv add` in place of `uv pip install`.
 
 ## Extras
 
-Once you have installed the core above, pip can read the available extras from the
-installed package. Run these commands in that same environment.
+Pick individual extras or combine them in one install.
 
 ```bash
 python -m pip install "panelary[ml]"
 python -m pip install "panelary[ml,scipy,cafe]"
 ```
 
-To install the recommended extras directly into a new environment, include the
-source URL in the requirement.
+For the complete quickstart, install the recommended extras.
 
 ```bash
-python -m pip install "panelary[recommended] @ https://github.com/sovai-research/panelary/archive/90b362a99009b0289751c17f8356a5f457da8e72.tar.gz"
+python -m pip install "panelary[recommended]"
 ```
 
 ### Bundles

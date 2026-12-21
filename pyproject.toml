@@ -5,10 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "panelary"
 version = "0.5.0"
-# One line, shown on the PyPI project page and in `pip show`. Keep it a claim we
-# can defend: what it is (panel data), what is distinctive (leak-safe), and what
-# it runs on (Polars). The brand tagline is "The best methods for panel data."
-description = "The best methods for panel data: leak-safe feature engineering, econometrics and ML on Polars."
+description = "Point-in-time joins, feature engineering, econometrics and machine learning for panel data in Polars."
 requires-python = ">=3.10"
 authors = [{ name = "Sov.ai", email = "research@sov.ai" }]
 readme = "README.md"
@@ -62,7 +59,7 @@ Repository = "https://github.com/sovai-research/panelary"
 # The real docs site (mkdocs `site_url`), not the repo root.
 Documentation = "https://sovai-research.github.io/panelary/"
 # `HEAD` resolves to whatever the repository's default branch is, so this link
-# cannot rot when the default branch is renamed (it is `Wenda`, not `main`).
+# cannot rot when the default branch is renamed.
 Changelog = "https://github.com/sovai-research/panelary/blob/HEAD/CHANGELOG.md"
 Issues = "https://github.com/sovai-research/panelary/issues"
 
