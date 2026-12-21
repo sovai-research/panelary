@@ -4,7 +4,7 @@ The ``.ts`` namespace itself is registered by
 :mod:`panelary.feature_extractors._namespace`. This module only **adds**
 methods to it -- it never replaces an existing one -- and registers one
 :class:`~panelary.registry.FeatureSpec` per operator. It is imported by
-:mod:`panelary.depend`, so ``import panelary.depend`` is enough to enable::
+:mod:`panelary`, so ``import panelary`` is enough to enable::
 
     df.with_columns(pl.col("ret").ts.rolling_xi("mkt", window=60).over("ticker"))
 
@@ -28,12 +28,6 @@ from typing import Any
 
 import polars as pl
 
-from panelary.depend._rolling import (
-    rolling_dcor,
-    rolling_gcmi,
-    rolling_tail_dep,
-    rolling_xi,
-)
 from panelary.feature_extractors._namespace import FeatureExtractor
 from panelary.label._trend import trend_scan_expr
 from panelary.registry import FeatureSpec, registry
@@ -46,6 +40,8 @@ def _ts_rolling_xi(
 ) -> pl.Expr:
     """Trailing-window Chatterjee xi of this column on ``other`` (see
     :func:`panelary.depend._rolling.rolling_xi`)."""
+    from panelary.depend._rolling import rolling_xi
+
     return rolling_xi(self._expr, other, window=window)
 
 
@@ -54,6 +50,8 @@ def _ts_rolling_dcor(
 ) -> pl.Expr:
     """Trailing-window distance correlation with ``other`` (see
     :func:`panelary.depend._rolling.rolling_dcor`)."""
+    from panelary.depend._rolling import rolling_dcor
+
     return rolling_dcor(self._expr, other, window=window)
 
 
@@ -67,6 +65,8 @@ def _ts_rolling_tail_dep(
 ) -> pl.Expr:
     """Trailing-window tail dependence with ``other`` (see
     :func:`panelary.depend._rolling.rolling_tail_dep`)."""
+    from panelary.depend._rolling import rolling_tail_dep
+
     return rolling_tail_dep(self._expr, other, window=window, q=q, side=side)
 
 
@@ -75,6 +75,8 @@ def _ts_rolling_gcmi(
 ) -> pl.Expr:
     """Trailing-window Gaussian-copula MI with ``other`` (see
     :func:`panelary.depend._rolling.rolling_gcmi`)."""
+    from panelary.depend._rolling import rolling_gcmi
+
     return rolling_gcmi(self._expr, other, window=window)
 
 

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import importlib as _importlib
 import warnings
+from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 #: Kept in step with ``[project] version`` in ``pyproject.toml``; the two are
 #: asserted equal by ``tests/test_verbs.py``.
@@ -110,14 +111,6 @@ else:
         "registry",
     ]
 
-# --- Panel-native transforms ------------------------------------------------
-try:
-    from panelary import transform as transform
-except ImportError as exc:
-    _warn_unavailable("panelary.transform", exc)
-else:
-    __all__ += ["transform"]
-
 # --- Feature extraction -----------------------------------------------------
 # Importing `feature_extractors` registers the `ts` Polars namespace as a side
 # effect and exposes the bulk `extract_features` entry point.
@@ -174,39 +167,13 @@ except ImportError as exc:
 else:
     __all__ += ["label", "triple_barrier"]
 
-# --- plan 4: label weights (`weights`), event sampling and bars (`sample`), ---
-# bet sizing (`sizing`). numpy + polars only; the optional numba kernels compile
-# lazily through `_internal._jit` on first call, never at import, so these are
-# eager like `label` above.
-try:
-    from panelary import weights as weights
-except ImportError as exc:
-    _warn_unavailable("panelary.weights", exc)
-else:
-    __all__ += ["weights"]
-
+# Importing sample registers bar features.
 try:
     from panelary import sample as sample
 except ImportError as exc:
     _warn_unavailable("panelary.sample", exc)
 else:
     __all__ += ["sample"]
-
-try:
-    from panelary import sizing as sizing
-except ImportError as exc:
-    _warn_unavailable("panelary.sizing", exc)
-else:
-    __all__ += ["sizing"]
-# --- end plan 4 ------------------------------------------------------------------
-
-# --- Models & feature selection subpackages ---------------------------------
-try:
-    from panelary import models as models
-except ImportError as exc:
-    _warn_unavailable("panelary.models", exc)
-else:
-    __all__ += ["models"]
 
 # The subpackage is imported for its side effects, but deliberately **not**
 # bound to the name `select` here: the `pn.select(...)` verb wired at the
@@ -248,22 +215,6 @@ except ImportError as exc:
 else:
     __all__ += ["cluster"]
 
-# --- Feature attribution (leak-safe, panel-aware SHAP) ----------------------
-try:
-    from panelary import explain as explain
-except ImportError as exc:
-    _warn_unavailable("panelary.explain", exc)
-else:
-    __all__ += ["explain"]
-
-# --- Honest validation & selection ------------------------------------------
-try:
-    from panelary import validation as validation
-except ImportError as exc:
-    _warn_unavailable("panelary.validation", exc)
-else:
-    __all__ += ["validation"]
-
 # --- Panel & time-series econometrics ---------------------------------------
 try:
     from panelary import econ as econ
@@ -272,61 +223,20 @@ except ImportError as exc:
 else:
     __all__ += ["econ"]
 
-# --- Causal bubble, regime & change-point detection --------------------------
+# The rolling Polars methods register at import. The estimators they use
+# are needed only when a rolling expression is constructed.
 try:
-    from panelary import detect as detect
+    from panelary.namespaces import ts as _ts
 except ImportError as exc:
-    _warn_unavailable("panelary.detect", exc)
-else:
-    __all__ += ["detect"]
-
-# --- Nonlinear dependence: honest nulls, screening, rolling features --------
-# numpy + polars only (oracles are test-only). Importing it also adds the
-# `.ts.rolling_xi` / `rolling_dcor` / `rolling_tail_dep` / `rolling_gcmi` ops.
-try:
-    from panelary import depend as depend
-except ImportError as exc:
-    _warn_unavailable("panelary.depend", exc)
-else:
-    __all__ += ["depend"]
+    _warn_unavailable("panelary.namespaces.ts", exc)
 
 # --- Point-in-time compiler & borrowed-accuracy metric -----------------------
-# numpy + polars only, so it is eager like `detect` above. The package is
-# `leakage`, not `causal`: `causal` is already one of the eight verbs.
 try:
     from panelary import leakage as leakage
 except ImportError as exc:
     _warn_unavailable("panelary.leakage", exc)
 else:
     __all__ += ["leakage"]
-
-# --- Data validation: panel invariants, contracts, leak-safety --------------
-# numpy + polars only, so it is eager like `leakage` above. `quality`, not
-# `validation`: that name is the statistical layer (CPCV, DSR, bootstrap).
-try:
-    from panelary import quality as quality
-except ImportError as exc:
-    _warn_unavailable("panelary.quality", exc)
-else:
-    __all__ += ["quality"]
-
-# --- Data cleaning: dedup, canonicalisation, outliers, entity resolution ----
-# numpy + polars only (rapidfuzz is imported lazily), so eager like `quality`.
-try:
-    from panelary import clean as clean
-except ImportError as exc:
-    _warn_unavailable("panelary.clean", exc)
-else:
-    __all__ += ["clean"]
-
-# --- Synthetic panels with planted ground truth -----------------------------
-# numpy + polars only, so it is eager like `leakage` above.
-try:
-    from panelary import synth as synth
-except ImportError as exc:
-    _warn_unavailable("panelary.synth", exc)
-else:
-    __all__ += ["synth"]
 
 # --- Shape algebra: compress / lift / factorize / sketch a named axis --------
 # The subpackage init is lazy: no transform module loads until a public name is
@@ -339,11 +249,7 @@ except ImportError as exc:
 else:
     __all__ += ["shape"]
 
-# --- Remaining light-core modules -------------------------------------------
-# These cost ~0-10 ms on top of the base import and pull no optional
-# dependency (verified: sklearn/scipy/pandas/plotly stay out of sys.modules),
-# so they are imported eagerly like everything above. `detect` is separate only
-# because it is the largest of them.
+# Keep the core imports and the modules that register Polars features eager.
 for _name in (
     "core",
     "base",
@@ -352,10 +258,7 @@ for _name in (
     "imputation",
     "preprocessing",
     "seasonality",
-    "metrics",
-    "conformal",
     "cross_validation",
-    "evaluation",
 ):
     try:
         _mod = _importlib.import_module(f"panelary.{_name}")
@@ -365,6 +268,42 @@ for _name in (
         globals()[_name] = _mod
         __all__ += [_name]
 del _name
+
+# Public modules without registration work. They are still available to
+# star imports and type checkers, unlike optional extras.
+if _TYPE_CHECKING:
+    from panelary import clean as clean
+    from panelary import conformal as conformal
+    from panelary import depend as depend
+    from panelary import detect as detect
+    from panelary import evaluation as evaluation
+    from panelary import explain as explain
+    from panelary import metrics as metrics
+    from panelary import models as models
+    from panelary import quality as quality
+    from panelary import sizing as sizing
+    from panelary import synth as synth
+    from panelary import transform as transform
+    from panelary import validation as validation
+    from panelary import weights as weights
+
+_DEFERRED_EXPORTS = (
+    "clean",
+    "conformal",
+    "depend",
+    "detect",
+    "evaluation",
+    "explain",
+    "metrics",
+    "models",
+    "quality",
+    "sizing",
+    "synth",
+    "transform",
+    "validation",
+    "weights",
+)
+__all__ += _DEFERRED_EXPORTS
 
 # --- The golden path: eight top-level verbs ---------------------------------
 # One verb per task, uniform signature, thin facade over the subpackages above
@@ -445,8 +384,8 @@ _LAZY_SUBMODULES = (
 
 
 def __getattr__(name: str):
-    """Resolve heavy submodules on first access (PEP 562)."""
-    if name in _LAZY_SUBMODULES:
+    """Resolve deferred and optional modules on first access (PEP 562)."""
+    if name in _LAZY_SUBMODULES or name in _DEFERRED_EXPORTS:
         _mod = _importlib.import_module(f"panelary.{name}")
         globals()[name] = _mod  # cache: __getattr__ is not called again
         return _mod
@@ -455,4 +394,4 @@ def __getattr__(name: str):
 
 def __dir__() -> list[str]:
     """Include the lazy submodules in tab-completion and ``dir()``."""
-    return sorted(set(globals()) | set(_LAZY_SUBMODULES))
+    return sorted(set(globals()) | set(_LAZY_SUBMODULES) | set(_DEFERRED_EXPORTS))
