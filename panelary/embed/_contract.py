@@ -68,7 +68,7 @@ __all__ = [
 EMBED_STATE_VERSION: int = 1
 
 _DTYPES: dict[str, tuple[Any, Any]] = {
-    "float16": (np.float16, pl.Float16),
+    "float16": (np.float16, getattr(pl, "Float16", None)),
     "float32": (np.float32, pl.Float32),
     "float64": (np.float64, pl.Float64),
 }
@@ -363,6 +363,11 @@ def emit_embedding(
     column). ``values`` is cast to the storage ``dtype`` only here.
     """
     np_dt, pl_dt = _DTYPES[dtype]
+    if pl_dt is None:
+        raise ValueError(
+            f"Polars {pl.__version__} cannot store Float16 embeddings. "
+            "Choose dtype='float32' or dtype='float64'."
+        )
     n, width = values.shape
     if output == "array":
         stored = np.ascontiguousarray(values.astype(np_dt, copy=False))
