@@ -486,7 +486,7 @@ def bars(
     )
 
 
-registry.register(
+registry._register(
     FeatureSpec(
         name="bars",
         namespace="sample",

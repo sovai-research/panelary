@@ -57,30 +57,34 @@ HFA and the factor-count selectors need nothing beyond ``numpy`` + ``polars``;
 
 from __future__ import annotations
 
-import warnings
+from typing import TYPE_CHECKING
 
-from panelary.reduce._estimators import (
-    HFAFactors,
-    ICAFactors,
-    PCAFactors,
-    RobustPCAFactors,
-    pca_factors,
-)
-from panelary.reduce._hfa import hfa_cumulant_matrix, hfa_factors
-from panelary.reduce._ica import ica_factors
-from panelary.reduce._n_factors import bai_ng, eigenvalue_ratio, n_factors
-from panelary.reduce._robust import robust_pca_factors
-from panelary.reduce.factors import StatisticalFactors
-from panelary.reduce.pca import (
-    PanelFactorAnalysis,
-    PanelKernelPCA,
-    PanelNMF,
-    PanelPCA,
-    PanelRandomProjection,
-    PanelSVD,
-    reduce_features,
-)
-from panelary.reduce.xs import CrossSectionalPCA
+from panelary._internal._exports import deferred_exports as _deferred_exports
+
+if TYPE_CHECKING:
+    from panelary.reduce._estimators import (
+        HFAFactors,
+        ICAFactors,
+        PCAFactors,
+        RobustPCAFactors,
+        pca_factors,
+    )
+    from panelary.reduce._hfa import hfa_cumulant_matrix, hfa_factors
+    from panelary.reduce._ica import ica_factors
+    from panelary.reduce._n_factors import bai_ng, eigenvalue_ratio, n_factors
+    from panelary.reduce._robust import robust_pca_factors
+    from panelary.reduce.factors import StatisticalFactors
+    from panelary.reduce.pca import (
+        PanelFactorAnalysis,
+        PanelKernelPCA,
+        PanelNMF,
+        PanelPCA,
+        PanelRandomProjection,
+        PanelSVD,
+        PanelUMAP,
+        reduce_features,
+    )
+    from panelary.reduce.xs import CrossSectionalPCA
 
 __all__ = [
     "PanelPCA",
@@ -105,18 +109,34 @@ __all__ = [
     "n_factors",
     "bai_ng",
     "eigenvalue_ratio",
+    "PanelUMAP",
 ]
 
-# PanelUMAP is defined unconditionally (its `umap-learn` import is deferred to
-# fit time), but we still guard the export so the subpackage stays importable no
-# matter what, mirroring the top-level optional-component pattern.
-try:
-    from panelary.reduce.pca import PanelUMAP
-except ImportError as exc:  # pragma: no cover - defensive
-    warnings.warn(
-        f"Panelary: optional component 'PanelUMAP' is unavailable "
-        f"({exc.__class__.__name__}: {exc}).",
-        stacklevel=2,
-    )
-else:
-    __all__.append("PanelUMAP")
+__getattr__, __dir__ = _deferred_exports(
+    globals(),
+    {
+        "_estimators": (
+            "HFAFactors",
+            "ICAFactors",
+            "PCAFactors",
+            "RobustPCAFactors",
+            "pca_factors",
+        ),
+        "_hfa": ("hfa_cumulant_matrix", "hfa_factors"),
+        "_ica": ("ica_factors",),
+        "_n_factors": ("bai_ng", "eigenvalue_ratio", "n_factors"),
+        "_robust": ("robust_pca_factors",),
+        "factors": ("StatisticalFactors",),
+        "pca": (
+            "PanelFactorAnalysis",
+            "PanelKernelPCA",
+            "PanelNMF",
+            "PanelPCA",
+            "PanelRandomProjection",
+            "PanelSVD",
+            "reduce_features",
+            "PanelUMAP",
+        ),
+        "xs": ("CrossSectionalPCA",),
+    },
+)

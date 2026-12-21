@@ -44,64 +44,67 @@ last-digit outputs may differ from the reference C implementation.
 
 from __future__ import annotations
 
-# `_namespace` is imported for its side effect: it registers the
-# `pl.col(...).catch22` expression namespace.
+from typing import TYPE_CHECKING
+
+from panelary._internal._exports import deferred_exports as _deferred_exports
 from panelary.catch22 import _namespace
-from panelary.catch22._catalogue import (
-    CATCH22_FUNCS,
-    CATCH22_NAMES,
-    CATCH24_EXTRA_NAMES,
-    _compute,
-    _resolve_names,
-    catch22_all,
-    catch22_all_expr,
-    catch22_batch,
-    catch22_features,
-)
-from panelary.catch22._features import (
-    CO_Embed2_Dist_tau_d_expfit_meandiff,
-    CO_f1ecac,
-    CO_FirstMin_ac,
-    CO_HistogramAMI_even_2_5,
-    CO_trev_1_num,
-    DN_HistogramMode_5,
-    DN_HistogramMode_10,
-    DN_OutlierInclude_n_001_mdrmd,
-    DN_OutlierInclude_p_001_mdrmd,
-    FC_LocalSimple_mean1_tauresrat,
-    FC_LocalSimple_mean3_stderr,
-    IN_AutoMutualInfoStats_40_gaussian_fmmi,
-    MD_hrv_classic_pnn40,
-    PD_PeriodicityWang_th0_01,
-    SB_BinaryStats_diff_longstretch0,
-    SB_BinaryStats_mean_longstretch1,
-    SB_MotifThree_quantile_hh,
-    SB_TransitionMatrix_3ac_sumdiagcov,
-    SC_FluctAnal_2_dfa_50_1_2_logi_prop_r1,
-    SC_FluctAnal_2_rsrangefit_50_1_logi_prop_r1,
-    SP_Summaries_welch_rect_area_5_1,
-    SP_Summaries_welch_rect_centroid,
-    _fluctuation_analysis,
-    _histogram_mode,
-    _outlier_include,
-    _welch_cumulative,
-    _welch_spectrum,
-)
-from panelary.catch22._helpers import (
-    _acf,
-    _as_1d,
-    _bspline_design,
-    _coarsegrain_quantile,
-    _first_zero_ac,
-    _histcounts,
-    _line_sse,
-    _local_simple_residuals,
-    _longest_run,
-    _lsq_spline_fit,
-    _num_bins_auto,
-    _pair_counts,
-    _zscore,
-)
+
+if TYPE_CHECKING:
+    from panelary.catch22._catalogue import (
+        CATCH22_FUNCS,
+        CATCH22_NAMES,
+        CATCH24_EXTRA_NAMES,
+        _compute,
+        _resolve_names,
+        catch22_all,
+        catch22_all_expr,
+        catch22_batch,
+        catch22_features,
+    )
+    from panelary.catch22._features import (
+        CO_Embed2_Dist_tau_d_expfit_meandiff,
+        CO_f1ecac,
+        CO_FirstMin_ac,
+        CO_HistogramAMI_even_2_5,
+        CO_trev_1_num,
+        DN_HistogramMode_5,
+        DN_HistogramMode_10,
+        DN_OutlierInclude_n_001_mdrmd,
+        DN_OutlierInclude_p_001_mdrmd,
+        FC_LocalSimple_mean1_tauresrat,
+        FC_LocalSimple_mean3_stderr,
+        IN_AutoMutualInfoStats_40_gaussian_fmmi,
+        MD_hrv_classic_pnn40,
+        PD_PeriodicityWang_th0_01,
+        SB_BinaryStats_diff_longstretch0,
+        SB_BinaryStats_mean_longstretch1,
+        SB_MotifThree_quantile_hh,
+        SB_TransitionMatrix_3ac_sumdiagcov,
+        SC_FluctAnal_2_dfa_50_1_2_logi_prop_r1,
+        SC_FluctAnal_2_rsrangefit_50_1_logi_prop_r1,
+        SP_Summaries_welch_rect_area_5_1,
+        SP_Summaries_welch_rect_centroid,
+        _fluctuation_analysis,
+        _histogram_mode,
+        _outlier_include,
+        _welch_cumulative,
+        _welch_spectrum,
+    )
+    from panelary.catch22._helpers import (
+        _acf,
+        _as_1d,
+        _bspline_design,
+        _coarsegrain_quantile,
+        _first_zero_ac,
+        _histcounts,
+        _line_sse,
+        _local_simple_residuals,
+        _longest_run,
+        _lsq_spline_fit,
+        _num_bins_auto,
+        _pair_counts,
+        _zscore,
+    )
 
 __all__ = [
     "CATCH22_NAMES",
@@ -134,3 +137,43 @@ __all__ = [
     "SC_FluctAnal_2_dfa_50_1_2_logi_prop_r1",
     "SC_FluctAnal_2_rsrangefit_50_1_logi_prop_r1",
 ]
+
+__getattr__, __dir__ = _deferred_exports(
+    globals(),
+    {
+        "_catalogue": (
+            "CATCH22_FUNCS",
+            "CATCH22_NAMES",
+            "CATCH24_EXTRA_NAMES",
+            "_compute",
+            "_resolve_names",
+            "catch22_all",
+            "catch22_all_expr",
+            "catch22_batch",
+            "catch22_features",
+        ),
+        "_features": (
+            "_fluctuation_analysis",
+            "_histogram_mode",
+            "_outlier_include",
+            "_welch_cumulative",
+            "_welch_spectrum",
+        ),
+        "_helpers": (
+            "_acf",
+            "_as_1d",
+            "_bspline_design",
+            "_coarsegrain_quantile",
+            "_first_zero_ac",
+            "_histcounts",
+            "_line_sse",
+            "_local_simple_residuals",
+            "_longest_run",
+            "_lsq_spline_fit",
+            "_num_bins_auto",
+            "_pair_counts",
+            "_zscore",
+        ),
+    },
+    default_module="_features",
+)

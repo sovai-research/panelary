@@ -33,3 +33,33 @@ assert pn.registry.to_records() == features
         ],
         check=True,
     )
+
+
+def test_cold_import_registers_accessors_before_loading_numerical_code() -> None:
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """
+import sys
+import polars as pl
+
+before = set(sys.modules)
+import panelary as pn
+
+expr = pl.col("v")
+assert all(hasattr(expr, name) for name in ("panel", "xs", "ts", "catch22"))
+assert "numpy" not in set(sys.modules) - before
+assert "panelary.econ" not in sys.modules
+assert "panelary.feature_extractors._stats" not in sys.modules
+
+from panelary.registry import registry
+assert registry is pn.registry
+assert {"econ", "factor", "label", "sample"} <= set(registry.namespaces())
+assert pl.DataFrame({"v": [3, 4]}).select(expr.ts.absolute_energy()).item() == 25
+from panelary.select import mrmr
+assert callable(pn.select) and pn.select.mrmr is mrmr
+""",
+        ],
+        check=True,
+    )

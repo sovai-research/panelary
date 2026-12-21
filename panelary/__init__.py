@@ -12,37 +12,87 @@ Panelary is built on the foundations of `functime <https://github.com/functime-o
 than replacing them. The project is Panelary, the distribution is ``panelary``,
 and the import convention is ``import panelary as pn``.
 
-Public symbols are imported lazily and guarded: an optional component that fails to
-import emits a warning but never breaks the rest of the package. Whatever is actually
-available is listed in :data:`__all__`.
+Polars methods are registered on import. Numerical kernels, estimators and
+optional dependencies load when their public names are first used.
 """
 
 from __future__ import annotations
 
 import importlib as _importlib
-import warnings
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 
-#: Kept in step with ``[project] version`` in ``pyproject.toml``; the two are
-#: asserted equal by ``tests/test_verbs.py``.
+# These imports install the Polars accessors and their feature descriptions.
+from panelary import catch22, feature_extractors, leakage, namespaces, shape
+from panelary.namespaces import ts as _ts
+from panelary.registry import FeatureRegistry, FeatureSpec, register_feature, registry
+
+#: Kept in step with ``[project] version`` in ``pyproject.toml``.
 __version__ = "0.5.2"
 
-__all__ = ["__version__"]
+# Load the three lightweight package initializers before binding the verbs.
+# Otherwise a later `import panelary.select` replaces the callable on its parent.
+for _name in ("select", "reduce", "cluster"):
+    _importlib.import_module(f"panelary.{_name}")
 
-# from panelary.feature_extractors import FeatureExtractor  # noqa: F401
+from panelary._internal._verbs import (
+    bubbles,
+    causal,
+    cluster,
+    features,
+    impute,
+    reduce,
+    regression,
+    select,
+)
 
+__all__ = [
+    "__version__",
+    "namespaces",
+    "FeatureRegistry",
+    "FeatureSpec",
+    "register_feature",
+    "registry",
+    "feature_extractors",
+    "catch22",
+    "leakage",
+    "shape",
+    "bubbles",
+    "causal",
+    "cluster",
+    "features",
+    "impute",
+    "reduce",
+    "regression",
+    "select",
+]
 
-def _warn_unavailable(component: str, exc: Exception) -> None:
-    """Warn that an optional Panelary component could not be imported."""
-    warnings.warn(
-        f"Panelary: optional component {component!r} is unavailable "
-        f"({exc.__class__.__name__}: {exc}). The rest of the package is unaffected.",
-        stacklevel=3,
-    )
-
-
-# --- Panelary core (leak-safe panel ML kernel) ------------------------------
-try:
+if _TYPE_CHECKING:
+    from panelary import base as base
+    from panelary import clean as clean
+    from panelary import conformal as conformal
+    from panelary import core as core
+    from panelary import cross_validation as cross_validation
+    from panelary import depend as depend
+    from panelary import detect as detect
+    from panelary import econ as econ
+    from panelary import evaluation as evaluation
+    from panelary import explain as explain
+    from panelary import factor as factor
+    from panelary import imputation as imputation
+    from panelary import label as label
+    from panelary import metrics as metrics
+    from panelary import models as models
+    from panelary import offsets as offsets
+    from panelary import preprocessing as preprocessing
+    from panelary import quality as quality
+    from panelary import sample as sample
+    from panelary import seasonality as seasonality
+    from panelary import sizing as sizing
+    from panelary import synth as synth
+    from panelary import testing as testing
+    from panelary import transform as transform
+    from panelary import validation as validation
+    from panelary import weights as weights
     from panelary.core import (
         BusinessDays,
         CombinatorialPurgedCV,
@@ -58,297 +108,66 @@ try:
         probability_of_backtest_overfitting,
         sliding_window_split,
     )
-except ImportError as exc:
-    _warn_unavailable("panelary.core", exc)
-else:
-    __all__ += [
-        "BusinessDays",
-        "CombinatorialPurgedCV",
-        "PanelEstimator",
-        "PanelFrame",
-        "PanelTransformer",
-        "Pipeline",
-        "PurgedKFold",
-        "as_panel",
-        "asof_join",
-        "deflated_sharpe_ratio",
-        "expanding_window_split",
-        "probability_of_backtest_overfitting",
-        "sliding_window_split",
-    ]
-
-# --- CPCV runner (cross_validate / validate / CVReport) ---------------------
-try:
-    from panelary.core.model_selection import (
-        CVReport,
-        cross_validate,
-        validate,
-    )
-except ImportError as exc:
-    _warn_unavailable("panelary.core.model_selection runner", exc)
-else:
-    __all__ += ["CVReport", "cross_validate", "validate"]
-
-# --- Feature registry + expression namespaces -------------------------------
-# Importing `namespaces` registers the `.panel` / `.xs` Polars expression and
-# frame namespaces as a side effect (idempotent).
-try:
-    from panelary import namespaces as namespaces
-    from panelary.registry import (
-        FeatureRegistry,
-        FeatureSpec,
-        register_feature,
-        registry,
-    )
-except ImportError as exc:
-    _warn_unavailable("panelary.namespaces/registry", exc)
-else:
-    __all__ += [
-        "namespaces",
-        "FeatureRegistry",
-        "FeatureSpec",
-        "register_feature",
-        "registry",
-    ]
-
-# --- Feature extraction -----------------------------------------------------
-# Importing `feature_extractors` registers the `ts` Polars namespace as a side
-# effect and exposes the bulk `extract_features` entry point.
-try:
-    from panelary import feature_extractors as feature_extractors
-except ImportError as exc:
-    _warn_unavailable("panelary.feature_extractors", exc)
-else:
-    __all__ += ["feature_extractors"]
-    try:
-        from panelary.feature_extractors import extract_features
-    except ImportError as exc:
-        _warn_unavailable("panelary.feature_extractors.extract_features", exc)
-    else:
-        __all__ += ["extract_features"]
-
-# --- CAFE imputation --------------------------------------------------------
-try:
-    from panelary.preprocessing import cafe_impute
-except ImportError as exc:
-    _warn_unavailable("panelary.preprocessing.cafe_impute", exc)
-else:
-    __all__ += ["cafe_impute"]
-
-try:
+    from panelary.core.model_selection import CVReport, cross_validate, validate
+    from panelary.feature_extractors import extract_features
     from panelary.imputation import CafeImputer
-except ImportError as exc:
-    _warn_unavailable("panelary.imputation.CafeImputer", exc)
-else:
-    __all__ += ["CafeImputer"]
-
-# --- Leakage verifier -------------------------------------------------------
-try:
-    from panelary.testing import assert_no_lookahead
-except ImportError as exc:
-    _warn_unavailable("panelary.testing.assert_no_lookahead", exc)
-else:
-    __all__ += ["assert_no_lookahead"]
-
-# --- catch22 feature set (clean-room) ---------------------------------------
-try:
-    from panelary import catch22 as catch22
-except ImportError as exc:
-    _warn_unavailable("panelary.catch22", exc)
-else:
-    __all__ += ["catch22"]
-
-# --- Labeling (triple-barrier) ----------------------------------------------
-try:
-    from panelary import label as label
     from panelary.label import triple_barrier
-except ImportError as exc:
-    _warn_unavailable("panelary.label", exc)
-else:
-    __all__ += ["label", "triple_barrier"]
+    from panelary.preprocessing import cafe_impute
+    from panelary.testing import assert_no_lookahead
 
-# Importing sample registers bar features.
-try:
-    from panelary import sample as sample
-except ImportError as exc:
-    _warn_unavailable("panelary.sample", exc)
-else:
-    __all__ += ["sample"]
-
-# The subpackage is imported for its side effects, but deliberately **not**
-# bound to the name `select` here: the `pn.select(...)` verb wired at the
-# bottom owns it. Binding the module too would leave type checkers seeing
-# `pn.select` as a module and reporting "Module not callable" at every call
-# site. `from panelary.select import mrmr` and `pn.select.mrmr` both work.
-try:
-    _importlib.import_module("panelary.select")
-except ImportError as exc:
-    _warn_unavailable("panelary.select", exc)
-else:
-    __all__ += ["select"]
-
-# --- Cross-sectional / factor evaluation ------------------------------------
-try:
-    from panelary import factor as factor
-except ImportError as exc:
-    _warn_unavailable("panelary.factor", exc)
-else:
-    __all__ += ["factor"]
-
-# --- Dimensionality reduction -----------------------------------------------
-# Imported for its side effects only; the `pn.reduce(...)` verb owns the name
-# (see the note on `select` above).
-try:
-    _importlib.import_module("panelary.reduce")
-except ImportError as exc:
-    _warn_unavailable("panelary.reduce", exc)
-else:
-    __all__ += ["reduce"]
-
-# --- Clustering -------------------------------------------------------------
-# Imported for its side effects only; the `pn.cluster(...)` verb owns the name
-# (see the note on `select` above).
-try:
-    _importlib.import_module("panelary.cluster")
-except ImportError as exc:
-    _warn_unavailable("panelary.cluster", exc)
-else:
-    __all__ += ["cluster"]
-
-# --- Panel & time-series econometrics ---------------------------------------
-try:
-    from panelary import econ as econ
-except ImportError as exc:
-    _warn_unavailable("panelary.econ", exc)
-else:
-    __all__ += ["econ"]
-
-# The rolling Polars methods register at import. The estimators they use
-# are needed only when a rolling expression is constructed.
-try:
-    from panelary.namespaces import ts as _ts
-except ImportError as exc:
-    _warn_unavailable("panelary.namespaces.ts", exc)
-
-# --- Point-in-time compiler & borrowed-accuracy metric -----------------------
-try:
-    from panelary import leakage as leakage
-except ImportError as exc:
-    _warn_unavailable("panelary.leakage", exc)
-else:
-    __all__ += ["leakage"]
-
-# --- Shape algebra: compress / lift / factorize / sketch a named axis --------
-# The subpackage init is lazy: no transform module loads until a public name is
-# first read, so this costs only the init (and `_tensor`, which `cluster` already
-# needs).
-try:
-    from panelary import shape as shape
-except ImportError as exc:
-    _warn_unavailable("panelary.shape", exc)
-else:
-    __all__ += ["shape"]
-
-# Keep the core imports and the modules that register Polars features eager.
-for _name in (
-    "core",
-    "base",
-    "testing",
-    "offsets",
-    "imputation",
-    "preprocessing",
-    "seasonality",
-    "cross_validation",
-):
-    try:
-        _mod = _importlib.import_module(f"panelary.{_name}")
-    except ImportError as exc:  # pragma: no cover - depends on the install
-        _warn_unavailable(f"panelary.{_name}", exc)
-    else:
-        globals()[_name] = _mod
-        __all__ += [_name]
-del _name
-
-# Public modules without registration work. They are still available to
-# star imports and type checkers, unlike optional extras.
-if _TYPE_CHECKING:
-    from panelary import clean as clean
-    from panelary import conformal as conformal
-    from panelary import depend as depend
-    from panelary import detect as detect
-    from panelary import evaluation as evaluation
-    from panelary import explain as explain
-    from panelary import metrics as metrics
-    from panelary import models as models
-    from panelary import quality as quality
-    from panelary import sizing as sizing
-    from panelary import synth as synth
-    from panelary import transform as transform
-    from panelary import validation as validation
-    from panelary import weights as weights
-
+# These exports remain available to star imports and tab completion.
 _DEFERRED_EXPORTS = (
+    "base",
     "clean",
     "conformal",
+    "core",
+    "cross_validation",
     "depend",
     "detect",
+    "econ",
     "evaluation",
     "explain",
+    "factor",
+    "imputation",
+    "label",
     "metrics",
     "models",
+    "offsets",
+    "preprocessing",
     "quality",
+    "sample",
+    "seasonality",
     "sizing",
     "synth",
+    "testing",
     "transform",
     "validation",
     "weights",
 )
-__all__ += _DEFERRED_EXPORTS
-
-# --- The golden path: eight top-level verbs ---------------------------------
-# One verb per task, uniform signature, thin facade over the subpackages above
-# (see `panelary/_internal/_verbs.py`). This block must stay **last**, because `select`,
-# `cluster` and `reduce` are also subpackage names and the verb is what
-# `pn.select` / `pn.cluster` / `pn.reduce` must resolve to.
-#
-# Nothing is lost to that collision: those three verbs are `_SubpackageVerb`
-# instances, which forward any attribute they lack to the module of the same
-# name. So `pn.select(df, ...)`, `pn.select.mrmr`, `from panelary.select import
-# mrmr` and `import panelary.select as s` all work. The other five verbs shadow
-# nothing and are plain functions.
-#
-# `_verbs` imports polars, numpy and every subpackage *inside* the function
-# bodies, so wiring it here costs ~0 ms of import time.
-try:
-    from panelary._internal._verbs import (
-        bubbles,
-        causal,
-        cluster,
-        features,
-        impute,
-        reduce,
-        regression,
-        select,
-    )
-except ImportError as exc:  # pragma: no cover - defensive
-    _warn_unavailable("panelary._internal._verbs", exc)
-else:
-    # `cluster` / `reduce` / `select` are already in `__all__` as subpackages;
-    # the name now resolves to the verb, so don't list it twice.
-    __all__ += [
-        _verb
-        for _verb in (
-            "bubbles",
-            "causal",
-            "cluster",
-            "features",
-            "impute",
-            "reduce",
-            "regression",
-            "select",
-        )
-        if _verb not in __all__
-    ]
+_DEFERRED_SYMBOLS = {
+    "BusinessDays": "core",
+    "CombinatorialPurgedCV": "core",
+    "PanelEstimator": "core",
+    "PanelFrame": "core",
+    "PanelTransformer": "core",
+    "Pipeline": "core",
+    "PurgedKFold": "core",
+    "as_panel": "core",
+    "asof_join": "core",
+    "deflated_sharpe_ratio": "core",
+    "expanding_window_split": "core",
+    "probability_of_backtest_overfitting": "core",
+    "sliding_window_split": "core",
+    "CVReport": "core.model_selection",
+    "cross_validate": "core.model_selection",
+    "validate": "core.model_selection",
+    "extract_features": "feature_extractors",
+    "cafe_impute": "preprocessing",
+    "CafeImputer": "imputation",
+    "assert_no_lookahead": "testing",
+    "triple_barrier": "label",
+}
+__all__ += [*_DEFERRED_EXPORTS, *_DEFERRED_SYMBOLS]
 
 #: Submodules that are reachable as ``pn.<name>`` but are **not** imported
 #: eagerly, because doing so would violate the light-core guarantee. Measured
@@ -384,14 +203,18 @@ _LAZY_SUBMODULES = (
 
 
 def __getattr__(name: str):
-    """Resolve deferred and optional modules on first access (PEP 562)."""
+    """Resolve and cache public names on first access (PEP 562)."""
     if name in _LAZY_SUBMODULES or name in _DEFERRED_EXPORTS:
-        _mod = _importlib.import_module(f"panelary.{name}")
-        globals()[name] = _mod  # cache: __getattr__ is not called again
-        return _mod
-    raise AttributeError(f"module 'panelary' has no attribute {name!r}")
+        value = _importlib.import_module(f"panelary.{name}")
+    elif name in _DEFERRED_SYMBOLS:
+        module = _importlib.import_module(f"panelary.{_DEFERRED_SYMBOLS[name]}")
+        value = getattr(module, name)
+    else:
+        raise AttributeError(f"module 'panelary' has no attribute {name!r}")
+    globals()[name] = value
+    return value
 
 
 def __dir__() -> list[str]:
     """Include the lazy submodules in tab-completion and ``dir()``."""
-    return sorted(set(globals()) | set(_LAZY_SUBMODULES) | set(_DEFERRED_EXPORTS))
+    return sorted(set(globals()) | set(_LAZY_SUBMODULES) | set(__all__))

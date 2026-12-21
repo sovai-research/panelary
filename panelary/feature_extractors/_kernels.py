@@ -13,12 +13,8 @@ from collections.abc import Callable, Mapping
 import numpy as np
 import polars as pl
 
-try:  # polars>=1.0 moved type aliases to the private `_typing` module
-    from polars._typing import ClosedInterval  # noqa: F401  (re-exported below)
-except ImportError:  # pragma: no cover - older polars
-    from polars.type_aliases import ClosedInterval  # noqa: F401
-
 from panelary._internal._jit import lazy_njit
+from panelary._internal._type_aliases import ClosedInterval as ClosedInterval
 
 
 def ricker(points: int, a: float) -> np.ndarray:

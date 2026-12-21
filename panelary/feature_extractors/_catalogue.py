@@ -122,7 +122,7 @@ _TS_SCALAR_AGGS: dict[str, Callable[[pl.Expr], pl.Expr]] = {
 # a green result here means the probe data was uninformative, not that the
 # operator is row-safe.
 for _name, _params in _TS_SCALAR_AGG_SPECS.items():
-    registry.register(
+    registry._register(
         FeatureSpec(
             name=_name,
             namespace="ts",

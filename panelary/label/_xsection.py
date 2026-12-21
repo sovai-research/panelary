@@ -340,4 +340,4 @@ for _s in (
         {"price": str, "horizon": int, "q": int, "mode": str, "lookback": int},
     ),
 ):
-    registry.register(_s)
+    registry._register(_s)

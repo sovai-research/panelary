@@ -407,7 +407,7 @@ def imbalance_bars(
     )
 
 
-registry.register(
+registry._register(
     FeatureSpec(
         name="imbalance_bars",
         namespace="sample",

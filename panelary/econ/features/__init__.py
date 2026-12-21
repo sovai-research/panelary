@@ -277,7 +277,7 @@ _REALIZED_SPECS: tuple[_FeatureSpec, ...] = (
     ),
 )
 for _spec in _REALIZED_SPECS:
-    _registry.register(_spec)
+    _registry._register(_spec)
 
 # --- OHLC volatility, spreads and low-frequency liquidity (plan 5, M1-M3) ----
 # One self-contained block (imports, __all__, registry registration) so it merges
@@ -305,5 +305,5 @@ __all__ += [
     "fht_spread",
 ]
 for _spec in (*_RANGE_SPECS, *_SPREAD_SPECS, *_LIQUIDITY_SPECS):
-    _registry.register(_spec)
+    _registry._register(_spec)
 del _spec

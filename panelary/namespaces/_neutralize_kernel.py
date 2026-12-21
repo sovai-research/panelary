@@ -35,9 +35,12 @@ more than one cross-section — is what makes that guarantee checkable.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
-import numpy as np
 import polars as pl
+
+if TYPE_CHECKING:
+    import numpy as np
 
 __all__ = ["build_design", "cross_section_residuals"]
 
@@ -68,6 +71,8 @@ def build_design(
         The source column names, numeric first then categorical — the grouping
         that produced ``design``'s column blocks (not one name per column).
     """
+    import numpy as np
+
     schema = df.schema
     numeric_cols = [f for f in factors if schema[f].is_numeric()]
     cat_cols = [f for f in factors if not schema[f].is_numeric()]
@@ -116,6 +121,8 @@ def cross_section_residuals(
     numpy.ndarray
         Shape ``(df.height,)``, dtype ``float64``, ``NaN`` where undefined.
     """
+    import numpy as np
+
     n = df.height
     y_full = df.get_column(target).to_numpy().astype(np.float64)
 

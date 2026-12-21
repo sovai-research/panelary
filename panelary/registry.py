@@ -16,11 +16,9 @@ collection of Polars expressions into an auditable, machine-introspectable
   for the agent layer / ``llms.txt`` (:meth:`FeatureRegistry.to_llms_txt`), and
   a provenance/license :meth:`FeatureRegistry.audit`.
 
-The registry is deliberately decoupled from the implementations: namespaces
-register their specs at import time via :func:`register_feature` or
-:meth:`FeatureRegistry.register`, but the registry itself imports nothing from
-the rest of Panelary. This keeps it cheap, side-effect-free, and safe to import
-from anywhere (including the pure-Python, Rust-free build).
+The shared registry loads the numerical feature modules on first use. Polars
+namespaces can register their specs immediately without importing estimators.
+Standalone registries start empty and never load the built-in catalogue.
 
 Examples
 --------
@@ -47,6 +45,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
+from functools import cached_property
 from typing import Any
 
 __all__ = [
@@ -300,7 +299,17 @@ class FeatureRegistry:
     """
 
     def __init__(self) -> None:
-        self._specs: dict[str, FeatureSpec] = {}
+        self._entries: dict[str, FeatureSpec] = {}
+
+    @cached_property
+    def _specs(self) -> dict[str, FeatureSpec]:
+        # Only the shared catalogue needs the built-ins. Their modules write
+        # directly to _entries so registration never recursively reads the
+        # catalogue while another module is still being imported.
+        if self is registry:
+            from panelary import econ, factor, label, sample  # noqa: F401
+
+        return self._entries
 
     # -- registration --------------------------------------------------------
 
@@ -330,12 +339,17 @@ class FeatureRegistry:
             If a *different* spec is already registered under ``spec.name`` and
             ``overwrite`` is ``False``.
         """
+        # Load all built-ins before checking a user-supplied name for conflicts.
+        _ = self._specs
+        return self._register(spec, overwrite=overwrite)
+
+    def _register(self, spec: FeatureSpec, *, overwrite: bool = False) -> FeatureSpec:
         if not isinstance(spec, FeatureSpec):
             raise TypeError(
                 f"FeatureRegistry.register expected a FeatureSpec, got "
                 f"{type(spec).__name__!r}."
             )
-        existing = self._specs.get(spec.name)
+        existing = self._entries.get(spec.name)
         if existing is not None and not overwrite:
             if existing == spec:
                 return existing  # idempotent re-registration
@@ -345,7 +359,7 @@ class FeatureRegistry:
                 f"new namespace={spec.namespace!r}). Pass overwrite=True to "
                 f"replace it, or choose a unique name."
             )
-        self._specs[spec.name] = spec
+        self._entries[spec.name] = spec
         return spec
 
     # -- lookup --------------------------------------------------------------

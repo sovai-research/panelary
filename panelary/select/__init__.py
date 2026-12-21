@@ -29,18 +29,23 @@ Unsupervised (no target ``y``; still leak-safe, selection frozen at fit time):
 
 from __future__ import annotations
 
-from panelary.select._methods import MRMRSelector, mda, mdi, mrmr
-from panelary.select._refit_shapley import RefitShapleyReport, refit_shapley
-from panelary.select._unsupervised import (
-    CorrelationSelector,
-    PFASelector,
-    VarianceSelector,
-    correlation,
-    pfa,
-    projection_importance,
-    select_top,
-    variance,
-)
+from typing import TYPE_CHECKING
+
+from panelary._internal._exports import deferred_exports as _deferred_exports
+
+if TYPE_CHECKING:
+    from panelary.select._methods import MRMRSelector, mda, mdi, mrmr
+    from panelary.select._refit_shapley import RefitShapleyReport, refit_shapley
+    from panelary.select._unsupervised import (
+        CorrelationSelector,
+        PFASelector,
+        VarianceSelector,
+        correlation,
+        pfa,
+        projection_importance,
+        select_top,
+        variance,
+    )
 
 __all__ = [
     "mrmr",
@@ -58,3 +63,21 @@ __all__ = [
     "VarianceSelector",
     "CorrelationSelector",
 ]
+
+__getattr__, __dir__ = _deferred_exports(
+    globals(),
+    {
+        "_methods": ("MRMRSelector", "mda", "mdi", "mrmr"),
+        "_refit_shapley": ("RefitShapleyReport", "refit_shapley"),
+        "_unsupervised": (
+            "CorrelationSelector",
+            "PFASelector",
+            "VarianceSelector",
+            "correlation",
+            "pfa",
+            "projection_importance",
+            "select_top",
+            "variance",
+        ),
+    },
+)

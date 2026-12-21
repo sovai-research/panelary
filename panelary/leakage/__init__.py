@@ -50,11 +50,9 @@ Examples
 
 from __future__ import annotations
 
-from panelary.leakage._borrowed import (
-    BorrowedAccuracyReport,
-    Component,
-    borrowed_accuracy,
-)
+from typing import TYPE_CHECKING
+
+from panelary._internal._exports import deferred_exports as _deferred_exports
 from panelary.leakage._compile import (
     audit,
     audit_features,
@@ -69,6 +67,13 @@ from panelary.leakage._types import (
     LeakageRefused,
     Verdict,
 )
+
+if TYPE_CHECKING:
+    from panelary.leakage._borrowed import (
+        BorrowedAccuracyReport,
+        Component,
+        borrowed_accuracy,
+    )
 
 __all__ = [
     "BorrowedAccuracyReport",
@@ -85,3 +90,10 @@ __all__ = [
     "borrowed_accuracy",
     "causalize",
 ]
+
+__getattr__, __dir__ = _deferred_exports(
+    globals(),
+    {
+        "_borrowed": ("BorrowedAccuracyReport", "Component", "borrowed_accuracy"),
+    },
+)

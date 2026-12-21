@@ -569,7 +569,7 @@ def trend_scanning(
 # --------------------------------------------------------------------------- #
 # Registry
 # --------------------------------------------------------------------------- #
-registry.register(
+registry._register(
     FeatureSpec(
         name="trend_scanning",
         namespace="label",
