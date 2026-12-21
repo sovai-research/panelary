@@ -79,7 +79,7 @@ jobs:
           uv pip install -e ".[docs]"
 
       - name: mkdocs build --strict
-        run: uv run mkdocs build --strict
+        run: uv run --no-sync mkdocs build --strict
 
       - name: Upload Pages artifact
         # Only the default-branch build is ever deployed, but uploading on PRs
