@@ -60,6 +60,8 @@ concurrency:
 permissions:
   contents: read
 
+# Use the explicit uv pip installs in each job. Resolving the full project
+# here also pulls in optional CUDA build metadata on CPU runners.
 jobs:
   # ---------------------------------------------------------------------------
   # Build the universal wheel + sdist. Pure Python: one artifact set, no matrix.
@@ -82,7 +84,7 @@ jobs:
         run: |
           uv venv
           uv pip install build
-          uv run python -m build
+          uv run --no-sync python -m build
 
       - name: Verify the distribution is universal and pure-Python
         run: |
@@ -97,7 +99,7 @@ jobs:
       - name: Check metadata with twine
         run: |
           uv pip install twine
-          uv run twine check dist/*
+          uv run --no-sync twine check dist/*
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

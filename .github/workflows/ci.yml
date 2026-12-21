@@ -29,6 +29,8 @@ concurrency:
 permissions:
   contents: read
 
+# Use the explicit uv pip installs in each job. Resolving the full project
+# here also pulls in optional CUDA build metadata on CPU runners.
 jobs:
   # ---------------------------------------------------------------------------
   # Lint + format (ruff). Fast, runs on a single runner.
@@ -107,7 +109,7 @@ jobs:
           MYPY_BASELINE: "1040"
         run: |
           set +e
-          uv run mypy panelary > mypy.log 2>&1
+          uv run --no-sync mypy panelary > mypy.log 2>&1
           STATUS=$?
           set -e
           tail -n 30 mypy.log
@@ -175,7 +177,7 @@ jobs:
 
       - name: Run tests
         # The 40-minute forecasting suite runs nightly, not per-PR.
-        run: uv run pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
+        run: uv run --no-sync pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
 
   # ---------------------------------------------------------------------------
   # Extras matrix (Wave 4): prove the bare core works and the extras light up.
@@ -240,7 +242,7 @@ jobs:
 
       - name: Guardrails (import hygiene, dependency drift, wheel shape)
         run: |
-          uv run pytest -q \
+          uv run --no-sync pytest -q \
             tests/test_import_hygiene.py \
             tests/test_dependency_drift.py \
             tests/test_wheel_guardrails.py
@@ -248,7 +250,7 @@ jobs:
       - name: Show optional-feature availability
         # Prints which optional modules resolved in this variant, so the log
         # itself is evidence that `[recommended]`/`[all]` really light up.
-        run: uv run python benchmarks/show_capabilities.py
+        run: uv run --no-sync python benchmarks/show_capabilities.py
 
       - name: Run suite (bare core subset)
         if: matrix.variant.label == 'bare core []'
@@ -258,7 +260,7 @@ jobs:
         # importorskip) and `tests/test_cross_validation.py` (264 tests, no
         # optional imports) were both stale and have been dropped.
         run: |
-          uv run pytest -q -n auto --dist loadfile \
+          uv run --no-sync pytest -q -n auto --dist loadfile \
             --ignore=tests/test_forecasting.py \
             --ignore=tests/test_benchmarks.py \
             --ignore=tests/test_evaluation.py \
@@ -275,7 +277,7 @@ jobs:
 
       - name: Run suite (with extras)
         if: matrix.variant.label != 'bare core []'
-        run: uv run pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
+        run: uv run --no-sync pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
 
   # ---------------------------------------------------------------------------
   # Packaging: build the universal wheel + sdist once and archive them, so the
@@ -306,7 +308,7 @@ jobs:
         run: |
           uv venv
           uv pip install build
-          uv run python -m build
+          uv run --no-sync python -m build
 
       - name: Assert the wheel is universal
         run: |
@@ -353,7 +355,7 @@ jobs:
           uv pip install -e ".[recommended]" pandas pyarrow
 
       - name: Panelary vs pandas
-        run: uv run python benchmarks/bench_vs_pandas.py
+        run: uv run --no-sync python benchmarks/bench_vs_pandas.py
 
       - name: Hotspot profile (small sizes)
-        run: uv run python benchmarks/bench_hotspots.py --rows 200000
+        run: uv run --no-sync python benchmarks/bench_hotspots.py --rows 200000
