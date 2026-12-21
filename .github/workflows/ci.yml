@@ -29,8 +29,8 @@ concurrency:
 permissions:
   contents: read
 
-# Use the explicit uv pip installs in each job. Resolving the full project
-# here also pulls in optional CUDA build metadata on CPU runners.
+# Use each job's uv pip environment as installed. Re-resolving the project
+# here pulls GPU dependencies into jobs that never requested them.
 jobs:
   # ---------------------------------------------------------------------------
   # Lint + format (ruff). Fast, runs on a single runner.
@@ -164,16 +164,12 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Create venv & install (dev + recommended + test-only deps)
-        # pandas and pyarrow are *test-only* dependencies: tests/conftest.py
-        # builds pandas fixtures and calls `pl.from_pandas(...)` (line 49),
-        # which needs pyarrow for anything but simple numpy-backed columns.
-        # Neither may ever become a runtime dependency --
-        # tests/test_import_hygiene.py enforces that.
+        # Exercise the dev extra's pandas and pyarrow dependencies in CI.
         # `build` + `hatchling`: tests/test_wheel_guardrails.py builds the wheel
         # with `--no-isolation` and skips itself unless both are importable.
         run: |
           uv venv
-          uv pip install -e ".[dev,recommended]" pandas pyarrow build hatchling
+          uv pip install -e ".[dev,recommended]" build hatchling
 
       - name: Run tests
         # The 40-minute forecasting suite runs nightly, not per-PR.
@@ -313,8 +309,9 @@ jobs:
       - name: Assert the wheel is universal
         run: |
           ls -l dist/
-          test "$(ls dist/*.whl | wc -l)" -eq 1
-          ls dist/*.whl | grep -q 'py3-none-any\.whl'
+          set -- dist/*.whl
+          test "$#" -eq 1
+          [[ -f "$1" && "$1" == *-py3-none-any.whl ]]
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

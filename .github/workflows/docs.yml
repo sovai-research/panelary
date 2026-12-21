@@ -41,8 +41,6 @@ concurrency:
 permissions:
   contents: read
 
-# Use the explicit uv pip installs in each job. Resolving the full project
-# here also pulls in optional CUDA build metadata on CPU runners.
 jobs:
   # ---------------------------------------------------------------------------
   # Strict build. Runs on every PR and push; uploads the site as a Pages
