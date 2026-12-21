@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING as _TYPE_CHECKING
 
 #: Kept in step with ``[project] version`` in ``pyproject.toml``; the two are
 #: asserted equal by ``tests/test_verbs.py``.
-__version__ = "0.5.1"
+__version__ = "0.5.2"
 
 __all__ = ["__version__"]
 

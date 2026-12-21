@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "panelary"
-version = "0.5.1"
+version = "0.5.2"
 description = "Point-in-time joins, feature engineering, econometrics and machine learning for panel data in Polars."
 requires-python = ">=3.10"
 authors = [{ name = "Sov.ai", email = "research@sov.ai" }]

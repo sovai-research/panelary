@@ -17,6 +17,13 @@ on top — it interoperates with functime and Nixtla rather than replacing them.
 0.4.0 and earlier keep the names that were true when they were written — see the note
 above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
+## [0.5.2] — 2026-12-21
+
+- Fixed-effects transforms keep input row order when Polars runs the
+  offset lookups in parallel. This keeps residuals aligned with the input.
+- Panelary registers the Polars methods at startup and loads 14 analysis
+  modules on first use. Public names and feature records are unchanged.
+
 ## [0.5.1] — 2026-12-21
 
 - A zero share now contributes zero entropy on older Polars versions while
