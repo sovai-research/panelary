@@ -1,2 +1,5 @@
 *.html linguist-vendored
 *.ipynb linguist-vendored
+
+# The test datasets stay in full checkouts. Keep them out of source installs.
+/data export-ignore
