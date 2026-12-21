@@ -52,6 +52,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from inspect import signature
 
 import numpy as np
 import polars as pl
@@ -721,6 +722,9 @@ class HDFETransformer(PanelTransformer):
         # Build one lookup frame per absorbed dimension, then join.
         exprs: list[pl.Expr] = []
         contribs: dict[str, list[pl.Expr]] = {c: [] for c in self.columns}
+        # Parallel joins can reorder residuals relative to the caller's rows.
+        # Early Polars 1.x preserved the left order without a keyword.
+        order_option = "maintain_order" in signature(pl.LazyFrame.join).parameters
         for dim_idx, col in enumerate(self.absorb):
             state = self.offsets_[col]
             levels = state["levels"]
@@ -734,7 +738,10 @@ class HDFETransformer(PanelTransformer):
                     },
                 }
             ).lazy()
-            lf = lf.join(lut, on=col, how="left")
+            if order_option:
+                lf = lf.join(lut, on=col, how="left", maintain_order="left")
+            else:
+                lf = lf.join(lut, on=col, how="left")
             for j, src in enumerate(self.columns):
                 name = f"__off_{dim_idx}_{j}"
                 expr = pl.col(name)
