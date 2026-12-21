@@ -1,6 +1,6 @@
 # Panelary
 
-> The best methods for panel data. Leak-safe, Polars-native feature engineering and ML for panel data (many entities observed over time). Panelary is a panel-first (entity x time) data-science toolkit with an sklearn-familiar API, lazy Polars execution, and correctness-by-construction: no lookahead, ever. Version 0.5.0 is pure Python (the Rust extension was dropped in 0.4.0) and ships a single universal `py3-none-any` wheel with `py.typed`. Built on the foundations of functime (Apache-2.0) and licensed Apache-2.0.
+> The best methods for panel data. Leak-safe, Polars-native feature engineering and ML for panel data (many entities observed over time). Panelary is a panel-first (entity x time) data-science toolkit with an sklearn-familiar API, lazy Polars execution, and correctness-by-construction: no lookahead, ever. Version 0.5.1 is pure Python (the Rust extension was dropped in 0.4.0) and ships a single universal `py3-none-any` wheel with `py.typed`. Built on the foundations of functime (Apache-2.0) and licensed Apache-2.0.
 
 Workflow: impute -> engineer -> label -> select -> reduce -> model -> validate, with no lookahead at any stage.
 
@@ -41,7 +41,7 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 - Expression namespaces: operators are called as `pl.col(...).<namespace>.<name>(...)` across the `panel`, `xs`, `ts` and `factor` namespaces. `.panel` implies `.over(entity)`; `.xs` implies `.over(time)`. Typed `.pyi` stubs ship in the wheel.
 - Operator registry: `pn.registry` holds a `FeatureSpec` per operator recording signature, input/output shape, tier, `panel_safe`/`leakage_safe` flags, and provenance/license. `registry.to_records()` serialises it, `registry.to_llms_txt()` renders a machine-readable operator catalogue, and `registry.audit()` checks that every operator is permissively licensed. 60 operators are registered by `import panelary` (`ts`=46, `xs`=7, `factor`=4, `panel`=3); `panelary.shape` registers 10 more in a `shape` namespace on first use, and `panelary.evolve` 52 in `evolve`.
 
-## Shipped modules (0.5.0)
+## Shipped modules (0.5.1)
 
 - `pn.core` — the correctness kernel: `PanelFrame`, leak-safe `Pipeline`, `PanelTransformer`/`PanelEstimator` protocols, purged model selection.
 - `pn.transform` — panel-native, leak-safe preprocessing transformers: `TimeSeriesScaler`, `CrossSectionalScaler`, `CrossSectionalRank`, `Neutralize`, `FracDiff`.

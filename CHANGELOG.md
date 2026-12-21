@@ -17,6 +17,13 @@ on top — it interoperates with functime and Nixtla rather than replacing them.
 0.4.0 and earlier keep the names that were true when they were written — see the note
 above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
+## [0.5.1] — 2026-12-21
+
+- A zero share now contributes zero entropy on older Polars versions while
+  still counting towards the size of the cross-section.
+- Benford correlation reads the first nonzero decimal digit consistently
+  across platforms. Correlation remains undefined (NaN) for uniform digit counts.
+
 ## First Panelary release on PyPI (0.5.0)
 
 This upload includes the changes below since the September source milestone,
