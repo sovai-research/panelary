@@ -47,10 +47,12 @@ wheel:  ## Build the universal py3-none-any wheel + sdist
 	$(BUILD)
 
 test:  ## Run the test suite in parallel (skips the slow forecasting file)
+	# Measure cold imports before other workers compete for CPU and disk.
+	$(PY) -m pytest -q tests/test_import_hygiene.py
 	# `-n auto --dist loadfile` takes the suite from 15+ minutes to ~67 s on
 	# 8 cores. loadfile (not loadscope) keeps each file on one worker, which
 	# matters for the fixtures that build a shared panel per module.
-	$(PY) -m pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
+	$(PY) -m pytest -q -n auto --dist loadfile --ignore=tests/test_import_hygiene.py --ignore=tests/test_forecasting.py
 
 lint:  ## ruff check + ruff format --check (same versions as CI / pre-commit)
 	ruff check .
