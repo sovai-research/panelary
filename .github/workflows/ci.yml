@@ -182,11 +182,17 @@ jobs:
         # the Polars and Panelary probes.
         run: uv run --no-sync pytest -q tests/test_import_hygiene.py
 
+      - name: Check fractional differencing and panel invariants before parallel tests
+        # Both modules contain wall-clock assertions. Keep other pytest workers
+        # off the runner until the assertions finish.
+        run: uv run --no-sync pytest -q tests/test_fracdiff_perf.py tests/test_panel_invariants.py
+
       - name: Run remaining tests
         # The slow forecasting suite is outside the per-PR matrix.
         run: >-
           uv run --no-sync pytest -q -n auto --dist loadfile
           --ignore=tests/test_import_hygiene.py --ignore=tests/test_forecasting.py
+          --ignore=tests/test_fracdiff_perf.py --ignore=tests/test_panel_invariants.py
 
   # ---------------------------------------------------------------------------
   # Extras matrix (Wave 4): prove the bare core works and the extras light up.
@@ -256,6 +262,9 @@ jobs:
             tests/test_dependency_drift.py \
             tests/test_wheel_guardrails.py
 
+      - name: Check fractional differencing and panel invariants before parallel tests
+        run: uv run --no-sync pytest -q tests/test_fracdiff_perf.py tests/test_panel_invariants.py
+
       - name: Show optional-feature availability
         # Prints which optional modules resolved in this variant, so the log
         # itself is evidence that `[recommended]`/`[all]` really light up.
@@ -263,7 +272,7 @@ jobs:
 
       - name: Run suite (bare core subset)
         if: matrix.variant.label == 'bare core []'
-        # Import hygiene already ran in Guardrails, before the parallel work.
+        # Import and timing checks already ran before the parallel work.
         # The remaining ignores cover optional dependencies and forecasting.
         # Keep this list minimal: an entry for a file that DOES run bare-core
         # silently costs coverage. `tests/test_plotting.py` (guards itself with
@@ -272,6 +281,8 @@ jobs:
         run: |
           uv run --no-sync pytest -q -n auto --dist loadfile \
             --ignore=tests/test_import_hygiene.py \
+            --ignore=tests/test_fracdiff_perf.py \
+            --ignore=tests/test_panel_invariants.py \
             --ignore=tests/test_forecasting.py \
             --ignore=tests/test_benchmarks.py \
             --ignore=tests/test_evaluation.py \
@@ -288,10 +299,11 @@ jobs:
 
       - name: Run suite (with extras)
         if: matrix.variant.label != 'bare core []'
-        # Import hygiene already ran in Guardrails.
+        # Import and timing checks already ran before the parallel work.
         run: >-
           uv run --no-sync pytest -q -n auto --dist loadfile
           --ignore=tests/test_import_hygiene.py --ignore=tests/test_forecasting.py
+          --ignore=tests/test_fracdiff_perf.py --ignore=tests/test_panel_invariants.py
 
   # ---------------------------------------------------------------------------
   # Packaging: build the universal wheel + sdist once and archive them, so the
