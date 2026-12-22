@@ -576,7 +576,7 @@ _TEMPLATES: dict[str, Callable[[pl.Expr, int], pl.Expr]] = {
 def _order_by_payload(time: str) -> Any:
     """The ``Over.order_by`` payload Polars itself emits for ``order_by=time``."""
     probe = pl.col("__x__").cum_sum().over("__g__", order_by=time)
-    return _serialize(probe)["Over"]["order_by"]
+    return payload_of(_serialize(probe))["order_by"]
 
 
 # --------------------------------------------------------------------------- #

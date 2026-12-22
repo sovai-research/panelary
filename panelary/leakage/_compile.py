@@ -302,6 +302,30 @@ def _record_trusted_leaf(
     )
 
 
+def _legacy_over(payload: Any) -> bool:
+    """Recognise only the ordinary group window emitted by Polars 1.35."""
+    if not isinstance(payload, dict):
+        return False
+    order = payload.get("order_by")
+    return (
+        set(payload) == {"function", "partition_by", "order_by", "options"}
+        and payload["options"] == {"Over": "GroupsToRows"}
+        and isinstance(payload["partition_by"], list)
+        and bool(payload["partition_by"])
+        and all(node_kind(k) is not None for k in payload["partition_by"])
+        and (
+            order is None
+            or (
+                isinstance(order, list)
+                and len(order) == 2
+                and node_kind(order[0]) == "Column"
+                and isinstance(order[1], dict)
+                and order[1].get("descending") is False
+            )
+        )
+    )
+
+
 def _walk(
     node: Any,
     rules: Mapping[str, Rule],
@@ -320,6 +344,10 @@ def _walk(
         )
         return node
 
+    # Older Polars also used Window for rolling windows. Only the exact
+    # .over() variant uses the Over rule, including its scope and child checks.
+    if kind == "Window" and _legacy_over(node["Window"]):
+        kind = "Over"
     rule = rules.get(kind)
     if rule is None:
         # Invariant 1. Unknown means unproven, and unproven means refused.
@@ -410,6 +438,8 @@ def _walk(
             findings,
         )
         return {key: payload}
+    if key == "Window" and kind == "Over" and node_kind(rewritten) == "Over":
+        return {"Window": rewritten["Over"]}
     return rewritten
 
 
