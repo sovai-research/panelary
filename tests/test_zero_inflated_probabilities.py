@@ -7,6 +7,7 @@ import polars as pl
 import pytest
 
 from panelary.forecasting import censored_model, zero_inflated_model
+from panelary.forecasting._reduction import make_y_lag
 from panelary.preprocessing import scale
 
 
@@ -73,6 +74,19 @@ def test_direct_horizons_keep_their_own_fitted_regressors():
     np.testing.assert_allclose(
         out["sales"] / out["threshold_proba"], [1, 3, 5, 1, 3, 5], rtol=1e-6
     )
+
+
+def test_lag_history_uses_the_latest_dates_after_an_unordered_join():
+    rows = pl.DataFrame(
+        {
+            "id": ["B", "A", "A", "B", "B", "A"],
+            "time": [3, 2, 1, 1, 2, 3],
+            "sales__lag_1": [30, 2, 1, 10, 20, 3],
+        }
+    )
+    latest = make_y_lag(rows, "sales", 2).collect().sort("id")
+    assert latest["time"].to_list() == [[2, 3], [2, 3]]
+    assert latest["sales__lag_1"].to_list() == [[2, 3], [20, 30]]
 
 
 def test_ensemble_averages_the_two_probabilities_for_each_entity_and_date():
