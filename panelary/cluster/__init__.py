@@ -18,39 +18,33 @@ cluster-count heuristic).
 Ported from Sov.ai's ``core_kshape.py`` / ``clustering.py`` (first-party; reuse
 authorized) with the original leaks removed -- see :mod:`._tensor`.
 
-Public symbols are guarded: if an optional dependency (e.g. scikit-learn) is
-missing, the affected symbol is simply omitted from :data:`__all__` rather than
-breaking the import.
+The numerical implementations load on first access.
 """
 
 from __future__ import annotations
 
-import warnings
+from typing import TYPE_CHECKING
 
-__all__: list[str] = []
+from panelary._internal._exports import deferred_exports as _deferred_exports
 
-
-def _warn_unavailable(component: str, exc: Exception) -> None:
-    warnings.warn(
-        f"panelary.cluster: optional component {component!r} is "
-        f"unavailable ({exc.__class__.__name__}: {exc}).",
-        stacklevel=3,
-    )
-
-
-# Numpy-only k-Shape engine + utilities (no optional deps).
-try:
+if TYPE_CHECKING:
     from panelary.cluster._kshape import ncc, sbd
-    from panelary.cluster.kshape import KShapeClusterer, k_from_n_entities
-except ImportError as exc:  # pragma: no cover - defensive
-    _warn_unavailable("kshape", exc)
-else:
-    __all__ += ["KShapeClusterer", "k_from_n_entities", "ncc", "sbd"]
-
-# Cross-sectional clusterer (needs scikit-learn, imported lazily inside fit).
-try:
     from panelary.cluster.cross_sectional import CrossSectionalClusterer
-except ImportError as exc:  # pragma: no cover - defensive
-    _warn_unavailable("cross_sectional", exc)
-else:
-    __all__ += ["CrossSectionalClusterer"]
+    from panelary.cluster.kshape import KShapeClusterer, k_from_n_entities
+
+__all__ = [
+    "KShapeClusterer",
+    "k_from_n_entities",
+    "ncc",
+    "sbd",
+    "CrossSectionalClusterer",
+]
+
+__getattr__, __dir__ = _deferred_exports(
+    globals(),
+    {
+        "_kshape": ("ncc", "sbd"),
+        "kshape": ("KShapeClusterer", "k_from_n_entities"),
+        "cross_sectional": ("CrossSectionalClusterer",),
+    },
+)

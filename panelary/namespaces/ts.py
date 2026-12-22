@@ -29,7 +29,6 @@ from typing import Any
 import polars as pl
 
 from panelary.feature_extractors._namespace import FeatureExtractor
-from panelary.label._trend import trend_scan_expr
 from panelary.registry import FeatureSpec, registry
 
 __all__ = ["ROLLING_SPECS", "TREND_SPECS"]
@@ -93,6 +92,8 @@ def _ts_trend_scan(
     ``min_window, min_window+step, ..., <= max_window`` ending at each row;
     ``output`` is ``"t"``, ``"horizon"`` or ``"slope"`` (see
     :func:`panelary.label._trend.trend_scan_expr`)."""
+    from panelary.label._trend import trend_scan_expr
+
     return trend_scan_expr(
         self._expr,
         min_window=min_window,
@@ -153,7 +154,7 @@ ROLLING_SPECS: tuple[FeatureSpec, ...] = (
 )
 
 for _s in ROLLING_SPECS:
-    registry.register(_s)
+    registry._register(_s)
 
 #: The trend-scan spec (the causal look-back feature; the forward label
 #: ``label.trend_scanning`` is registered in :mod:`panelary.label._trend`).
@@ -166,4 +167,4 @@ TREND_SPECS: tuple[FeatureSpec, ...] = (
 )
 
 for _s in TREND_SPECS:
-    registry.register(_s)
+    registry._register(_s)

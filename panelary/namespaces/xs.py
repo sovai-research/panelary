@@ -1134,7 +1134,7 @@ def register() -> None:
                 raise
 
     for spec in _SPECS:
-        registry.register(spec)
+        registry._register(spec)
 
 
 def _is_registered(cls: type, name: str) -> bool:

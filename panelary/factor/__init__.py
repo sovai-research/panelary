@@ -148,4 +148,4 @@ _SPECS: tuple[FeatureSpec, ...] = (
 )
 
 for _spec in _SPECS:
-    registry.register(_spec)
+    registry._register(_spec)

@@ -50,25 +50,26 @@ Examples
 
 from __future__ import annotations
 
-from panelary.leakage._borrowed import (
-    BorrowedAccuracyReport,
-    Component,
-    borrowed_accuracy,
-)
-from panelary.leakage._compile import (
-    audit,
-    audit_features,
-    causalize,
-)
-from panelary.leakage._types import (
-    Classification,
-    CompileResult,
-    Context,
-    FeatureSetAudit,
-    Finding,
-    LeakageRefused,
-    Verdict,
-)
+from typing import TYPE_CHECKING
+
+from panelary._internal._exports import deferred_exports as _deferred_exports
+
+if TYPE_CHECKING:
+    from panelary.leakage._borrowed import (
+        BorrowedAccuracyReport,
+        Component,
+        borrowed_accuracy,
+    )
+    from panelary.leakage._compile import audit, audit_features, causalize
+    from panelary.leakage._types import (
+        Classification,
+        CompileResult,
+        Context,
+        FeatureSetAudit,
+        Finding,
+        LeakageRefused,
+        Verdict,
+    )
 
 __all__ = [
     "BorrowedAccuracyReport",
@@ -85,3 +86,14 @@ __all__ = [
     "borrowed_accuracy",
     "causalize",
 ]
+
+# Keep pn.leakage available on import without building the compiler's data
+# classes until the first audit or direct access to one of the exported types.
+__getattr__, __dir__ = _deferred_exports(
+    globals(),
+    {
+        "_borrowed": ("BorrowedAccuracyReport", "Component", "borrowed_accuracy"),
+        "_compile": ("audit", "audit_features", "causalize"),
+    },
+    default_module="_types",
+)

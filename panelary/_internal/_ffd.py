@@ -23,8 +23,12 @@ Learning* (Wiley, 2018), Chapter 5.
 
 from __future__ import annotations
 
-import numpy as np
+from typing import TYPE_CHECKING
+
 import polars as pl
+
+if TYPE_CHECKING:
+    import numpy as np
 
 __all__ = [
     "DEFAULT_THRESHOLD",
@@ -110,6 +114,8 @@ def ffd_weights(
         non-finite, or the kernel fails to decay below ``threshold`` within
         :data:`SAFETY_MAX_WIDTH` terms while ``max_width`` is ``None``.
     """
+    import numpy as np
+
     if threshold <= 0:
         raise ValueError(f"`threshold` must be positive, got {threshold!r}.")
     if max_width is not None and max_width < 1:
@@ -207,6 +213,8 @@ def frac_diff_expr(
     Interior ``null`` inputs are treated as ``0`` inside the convolution,
     matching the historical ``sum_horizontal`` zero-fill behaviour.
     """
+    import numpy as np
+
     if weights is None:
         if d is None:
             raise ValueError("frac_diff_expr requires either `d` or `weights`.")
