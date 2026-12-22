@@ -176,7 +176,10 @@ def test_benford_scientific_vs_plain_are_identical():
             0.00006,
         ],
     )
-    assert np.isclose(benford_correlation(sci), benford_correlation(plain))
+    # Each leading digit occurs once, so both correlations are undefined.
+    assert np.isclose(
+        benford_correlation(sci), benford_correlation(plain), equal_nan=True
+    )
 
 
 def test_max_drawdown_module_equals_namespace():

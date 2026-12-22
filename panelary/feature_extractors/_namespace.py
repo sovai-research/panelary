@@ -12,65 +12,7 @@ import math
 
 import polars as pl
 
-from panelary._internal._type_aliases import DetrendMethod
-
-from ._kernels import ClosedInterval, _cusum_events, _lempel_ziv_complexity_batch
-from ._stats import (
-    absolute_energy,
-    absolute_maximum,
-    absolute_sum_of_changes,
-    autocorrelation,
-    benford_correlation,
-    binned_entropy,
-    c3,
-    change_quantiles,
-    cid_ce,
-    count_above,
-    count_above_mean,
-    count_below,
-    count_below_mean,
-    energy_ratios,
-    first_location_of_maximum,
-    first_location_of_minimum,
-    harmonic_mean,
-    has_duplicate,
-    has_duplicate_max,
-    has_duplicate_min,
-    index_mass_quantile,
-    large_standard_deviation,
-    last_location_of_maximum,
-    last_location_of_minimum,
-    linear_trend,
-    longest_losing_streak,
-    longest_streak_above,
-    longest_streak_above_mean,
-    longest_streak_below,
-    longest_streak_below_mean,
-    longest_winning_streak,
-    max_abs_change,
-    mean_abs_change,
-    mean_change,
-    mean_n_absolute_max,
-    mean_second_derivative_central,
-    number_crossings,
-    number_peaks,
-    percent_reoccurring_points,
-    percent_reoccurring_values,
-    permutation_entropy,
-    range_change,
-    range_count,
-    range_over_mean,
-    ratio_beyond_r_sigma,
-    ratio_n_unique_to_length,
-    root_mean_square,
-    streak_length_stats,
-    sum_reoccurring_points,
-    sum_reoccurring_values,
-    symmetry_looking,
-    time_reversal_asymmetry_statistic,
-    var_gt_std,
-    variation_coefficient,
-)
+from panelary._internal._type_aliases import ClosedInterval, DetrendMethod
 
 
 @pl.api.register_expr_namespace("ts")
@@ -86,6 +28,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import absolute_energy
+
         return absolute_energy(self._expr)
 
     def absolute_maximum(self) -> pl.Expr:
@@ -96,6 +40,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import absolute_maximum
+
         return absolute_maximum(self._expr)
 
     def absolute_sum_of_changes(self) -> pl.Expr:
@@ -106,6 +52,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import absolute_sum_of_changes
+
         return absolute_sum_of_changes(self._expr)
 
     def autocorrelation(self, n_lags: int) -> pl.Expr:
@@ -122,6 +70,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import autocorrelation
+
         return autocorrelation(self._expr, n_lags)
 
     def root_mean_square(self) -> pl.Expr:
@@ -132,6 +82,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import root_mean_square
+
         return root_mean_square(self._expr)
 
     def benford_correlation(self) -> pl.Expr:
@@ -143,6 +95,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import benford_correlation
+
         return benford_correlation(self._expr)
 
     def binned_entropy(self, bin_count: int = 10) -> pl.Expr:
@@ -159,6 +113,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import binned_entropy
+
         return binned_entropy(self._expr, bin_count)
 
     def c3(self, n_lags: int) -> pl.Expr:
@@ -174,6 +130,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import c3
+
         return c3(self._expr, n_lags)
 
     def change_quantiles(
@@ -196,6 +154,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import change_quantiles
+
         return change_quantiles(self._expr, q_low, q_high, is_abs)
 
     def cid_ce(self, normalize: bool = False) -> pl.Expr:
@@ -215,6 +175,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import cid_ce
+
         return cid_ce(self._expr, normalize)
 
     def count_above(self, threshold: float = 0.0) -> pl.Expr:
@@ -230,6 +192,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import count_above
+
         return count_above(self._expr, threshold)
 
     def count_above_mean(self) -> pl.Expr:
@@ -240,6 +204,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import count_above_mean
+
         return count_above_mean(self._expr)
 
     def count_below(self, threshold: float = 0.0) -> pl.Expr:
@@ -255,6 +221,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import count_below
+
         return count_below(self._expr, threshold)
 
     def count_below_mean(self) -> pl.Expr:
@@ -265,6 +233,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import count_below_mean
+
         return count_below_mean(self._expr)
 
     def energy_ratios(self, n_chunks: int = 10) -> pl.Expr:
@@ -281,6 +251,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import energy_ratios
+
         return energy_ratios(self._expr, n_chunks)
 
     def first_location_of_maximum(self) -> pl.Expr:
@@ -292,6 +264,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import first_location_of_maximum
+
         return first_location_of_maximum(self._expr)
 
     def first_location_of_minimum(self) -> pl.Expr:
@@ -303,6 +277,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import first_location_of_minimum
+
         return first_location_of_minimum(self._expr)
 
     def has_duplicate(self) -> pl.Expr:
@@ -313,6 +289,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import has_duplicate
+
         return has_duplicate(self._expr)
 
     def has_duplicate_max(self) -> pl.Expr:
@@ -323,6 +301,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import has_duplicate_max
+
         return has_duplicate_max(self._expr)
 
     def has_duplicate_min(self) -> pl.Expr:
@@ -333,6 +313,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import has_duplicate_min
+
         return has_duplicate_min(self._expr)
 
     def index_mass_quantile(self, q: float) -> pl.Expr:
@@ -349,6 +331,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import index_mass_quantile
+
         return index_mass_quantile(self._expr, q)
 
     def large_standard_deviation(self, ratio: float = 0.25) -> pl.Expr:
@@ -366,6 +350,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import large_standard_deviation
+
         return large_standard_deviation(self._expr, ratio)
 
     def last_location_of_maximum(self) -> pl.Expr:
@@ -377,6 +363,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import last_location_of_maximum
+
         return last_location_of_maximum(self._expr)
 
     def last_location_of_minimum(self) -> pl.Expr:
@@ -388,6 +376,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import last_location_of_minimum
+
         return last_location_of_minimum(self._expr)
 
     def lempel_ziv_complexity(
@@ -416,6 +406,8 @@ class FeatureExtractor:
         https://github.com/Naereen/Lempel-Ziv_Complexity/tree/master
         https://en.wikipedia.org/wiki/Lempel%E2%80%93Ziv_complexity
         """
+        from ._kernels import _lempel_ziv_complexity_batch
+
         out = (self._expr > threshold).map_batches(
             _lempel_ziv_complexity_batch,
             return_dtype=pl.UInt32,
@@ -433,6 +425,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import linear_trend
+
         return linear_trend(self._expr)
 
     def detrend(self, method: DetrendMethod = "linear") -> pl.Expr:
@@ -469,6 +463,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import longest_streak_above_mean
+
         return longest_streak_above_mean(self._expr)
 
     def longest_streak_below_mean(self) -> pl.Expr:
@@ -479,6 +475,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import longest_streak_below_mean
+
         return longest_streak_below_mean(self._expr)
 
     def longest_streak_above(self, threshold: float) -> pl.Expr:
@@ -496,6 +494,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import longest_streak_above
+
         return longest_streak_above(self._expr, threshold)
 
     def longest_streak_below(self, threshold: float) -> pl.Expr:
@@ -513,6 +513,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import longest_streak_below
+
         return longest_streak_below(self._expr, threshold)
 
     def mean_abs_change(self) -> pl.Expr:
@@ -523,6 +525,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import mean_abs_change
+
         return mean_abs_change(self._expr)
 
     def max_abs_change(self) -> pl.Expr:
@@ -533,6 +537,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import max_abs_change
+
         return max_abs_change(self._expr)
 
     def mean_change(self) -> pl.Expr:
@@ -543,6 +549,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import mean_change
+
         return mean_change(self._expr)
 
     def mean_n_absolute_max(self, n_maxima: int) -> pl.Expr:
@@ -558,6 +566,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import mean_n_absolute_max
+
         return mean_n_absolute_max(self._expr, n_maxima)
 
     def mean_second_derivative_central(self) -> pl.Expr:
@@ -568,6 +578,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import mean_second_derivative_central
+
         return mean_second_derivative_central(self._expr)
 
     def number_crossings(self, crossing_value: float = 0.0) -> pl.Expr:
@@ -586,6 +598,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import number_crossings
+
         return number_crossings(self._expr, crossing_value)
 
     def percent_reoccurring_points(self) -> pl.Expr:
@@ -604,6 +618,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import percent_reoccurring_points
+
         return percent_reoccurring_points(self._expr)
 
     def percent_reoccurring_values(self) -> pl.Expr:
@@ -621,6 +637,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import percent_reoccurring_values
+
         return percent_reoccurring_values(self._expr)
 
     def number_peaks(self, support: int) -> pl.Expr:
@@ -649,6 +667,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import number_peaks
+
         return number_peaks(self._expr, support)
 
     def permutation_entropy(
@@ -676,6 +696,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import permutation_entropy
+
         return permutation_entropy(self._expr, tau, n_dims, base)
 
     def range_count(
@@ -697,6 +719,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import range_count
+
         return range_count(self._expr, lower, upper, closed)
 
     def ratio_beyond_r_sigma(self, ratio: float = 0.25) -> pl.Expr:
@@ -712,6 +736,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import ratio_beyond_r_sigma
+
         return ratio_beyond_r_sigma(self._expr, ratio)
 
     # Originally named: `sum_of_reoccurring_data_points`
@@ -728,6 +754,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import sum_reoccurring_points
+
         return sum_reoccurring_points(self._expr)
 
     # Originally named: `sum_of_reoccurring_values`
@@ -745,6 +773,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import sum_reoccurring_values
+
         return sum_reoccurring_values(self._expr)
 
     def symmetry_looking(self, ratio: float = 0.25) -> pl.Expr:
@@ -762,6 +792,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import symmetry_looking
+
         return symmetry_looking(self._expr, ratio)
 
     def time_reversal_asymmetry_statistic(self, n_lags: int) -> pl.Expr:
@@ -777,6 +809,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import time_reversal_asymmetry_statistic
+
         return time_reversal_asymmetry_statistic(self._expr, n_lags)
 
     def variation_coefficient(self) -> pl.Expr:
@@ -787,6 +821,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import variation_coefficient
+
         return variation_coefficient(self._expr)
 
     def var_gt_std(self, ddof: int = 1) -> pl.Expr:
@@ -802,6 +838,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import var_gt_std
+
         return var_gt_std(self._expr, ddof)
 
     def harmonic_mean(self) -> pl.Expr:
@@ -812,6 +850,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import harmonic_mean
+
         return harmonic_mean(self._expr)
 
     def range_over_mean(self) -> pl.Expr:
@@ -822,6 +862,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import range_over_mean
+
         return range_over_mean(self._expr)
 
     def range_change(self, percentage: bool = True) -> pl.Expr:
@@ -837,6 +879,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import range_change
+
         return range_change(self._expr, percentage)
 
     def streak_length_stats(self, above: bool, threshold: float) -> pl.Expr:
@@ -860,6 +904,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import streak_length_stats
+
         return streak_length_stats(self._expr, above, threshold)
 
     def longest_winning_streak(self) -> pl.Expr:
@@ -871,6 +917,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import longest_winning_streak
+
         return longest_winning_streak(self._expr)
 
     def longest_losing_streak(self) -> pl.Expr:
@@ -882,6 +930,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import longest_losing_streak
+
         return longest_losing_streak(self._expr)
 
     def ratio_n_unique_to_length(self) -> pl.Expr:
@@ -892,6 +942,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+        from ._stats import ratio_n_unique_to_length
+
         return ratio_n_unique_to_length(self._expr)
 
     def cusum(
@@ -926,6 +978,8 @@ class FeatureExtractor:
         -------
         An expression of the output
         """
+
+        from ._kernels import _cusum_events
 
         def _batch(s: pl.Series) -> pl.Series:
             events = _cusum_events(

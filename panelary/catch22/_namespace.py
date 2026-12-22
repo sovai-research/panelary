@@ -9,8 +9,6 @@ from __future__ import annotations
 
 import polars as pl
 
-from ._catalogue import _compute, _resolve_names
-
 # ---------------------------------------------------------------------------
 # Optional, double-registration-guarded Polars namespace: ``expr.catch22``
 # ---------------------------------------------------------------------------
@@ -26,6 +24,8 @@ if not hasattr(pl.Expr, "catch22"):
 
             Use inside ``group_by(...).agg(...)``; see :func:`catch22_all_expr`.
             """
+            from ._catalogue import _compute, _resolve_names
+
             names = _resolve_names("all", catch24)
             struct_dtype = pl.Struct([pl.Field(n, pl.Float64) for n in names])
 
