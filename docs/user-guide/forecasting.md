@@ -339,6 +339,12 @@ forecasters: the classifier predicts whether the target falls above or below a
 threshold, and the final forecast is the probability-weighted average of the
 above-threshold and below-threshold forecasters.
 
+For a nonnegative target, `zero_inflated_model` returns the forecast and
+`threshold_proba`, the estimated probability of a positive value for that
+entity and horizon. If you transform the target, the classifier uses zero on
+the transformed scale. The probability stays between zero and one when the
+forecast is converted back to its original units.
+
 ```python
 import polars as pl
 from panelary.forecasting import censored_model
