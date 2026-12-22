@@ -106,6 +106,10 @@ class Forecaster(Model):
         Additional keyword arguments passed into underlying sklearn-compatible regressor.
     """
 
+    # Auxiliary forecasts share the target's entity and horizon, but must
+    # never go through the inverse target transform.
+    _prediction_extras: tuple[str, ...] = ()
+
     def __init__(
         self,
         freq: str | None,
@@ -240,27 +244,30 @@ class Forecaster(Model):
         y_pred_vals = predict_autoreg(self.state, fh=fh, X=X)
         # BUG: Exploding list[date] errogenously casts
         # into integer series but only for LazyFrame explode
+        index = [entity_col, time_col]
         y_pred = y_pred_vals.join(future_ranges, on=entity_col, how="left").select(
-            [entity_col, time_col, target_col]
+            [*index, target_col, *self._prediction_extras]
         )
         if fh > 1:
-            y_pred = y_pred.explode(pl.all().exclude(entity_col))
+            y_pred = y_pred.explode([time_col, target_col, *self._prediction_extras])
         else:
             # BUG: Cannot explode list[date] and list[f32] with only single element
             # Raises: exploded columns must have matching element counts
-            y_pred = y_pred.with_columns(
-                [
-                    pl.col(time_col).list.last(),
-                    pl.col(target_col).list.last(),
-                ]
-            )
+            y_pred = y_pred.with_columns(pl.all().exclude(entity_col).list.last())
 
         # Invert target transforms
         if self.target_transform is not None:
+            if self._prediction_extras:
+                extras = y_pred.select([*index, *self._prediction_extras]).with_columns(
+                    pl.col(time_col).cast(schema[time_col])
+                )
+                y_pred = y_pred.select([*index, target_col])
             for transf in reversed(self.fitted_target_transform):
                 y_pred = y_pred.with_columns(
                     pl.col(time_col).cast(schema[time_col])
                 ).pipe(transf.invert)
+            if self._prediction_extras:
+                y_pred = y_pred.lazy().collect().join(extras, on=index, how="left")
         y_pred = y_pred.lazy().collect().pipe(self._reset_string_cache)
         return y_pred
 

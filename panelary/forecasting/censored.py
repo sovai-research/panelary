@@ -74,14 +74,19 @@ class censored_model(Forecaster):
             ]
         )
         fitted_classifier = self.classify(X=X_to_numpy(X_final), y=y_to_numpy(y_final))
+
         # 2. Fit forecast model on non-zeros
-        censored_regressor = CensoredRegressor(
-            threshold=self.threshold,
-            regress=self.regress,
-            predict_proba=fitted_classifier.predict_proba,
-        )
+        # Each direct horizon needs its own fitted regressor. Reusing the
+        # same instance overwrites earlier horizons on each call to fit.
+        def fit_regressor(X, y):
+            return CensoredRegressor(
+                threshold=self.threshold,
+                regress=self.regress,
+                predict_proba=fitted_classifier.predict_proba,
+            ).fit(X, y)
+
         forecast_artifacts = fit_autoreg(
-            regress=censored_regressor.fit,
+            regress=fit_regressor,
             lags=self.lags,
             y=y,
             X=X,
@@ -94,7 +99,9 @@ class censored_model(Forecaster):
 
 
 class zero_inflated_model(censored_model):
-    """Censored forecaster with threshold at 0."""
+    """Forecast at threshold zero and report P(y > 0) as `threshold_proba`."""
+
+    _prediction_extras = ("threshold_proba",)
 
     def __init__(
         self,

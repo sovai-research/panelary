@@ -233,16 +233,15 @@ def predict_recursive(
         return x_y_slice
 
     is_censored = getattr(regressor, "is_censored", False)
-    weights = np.zeros((fh, len(y_lag))) if is_censored else None
+    weights = np.empty((len(y_lag), fh), dtype=np.float32) if is_censored else None
 
     for i in range(fh):
         # 1. Get most recent features
         x_y_slice = _get_x_y_slice(y_lag=y_lag, i=i)
         # 2. Predict
         y_pred_i = regressor.predict(x_y_slice)
-        if is_censored:
-            y_pred_i, weights_i = y_pred_i
-            weights[i] = weights_i
+        if weights is not None:
+            y_pred_i, weights[:, i] = y_pred_i
         # 3. Update AR structure
         y_shifted = [
             pl.col(lag_cols[i]).alias(lag_cols[i + 1])
@@ -254,11 +253,10 @@ def predict_recursive(
     pred_cols = [entity_col, pl.col(lead_col).list.tail(fh).alias(state.target)]
     y_pred = y_lag.select(pred_cols)
 
-    if is_censored:
-        weights = pl.DataFrame(np.stack(weights, axis=1).astype(np.float32)).select(
-            pl.concat_list(pl.all()).alias("threshold_proba")
+    if weights is not None:
+        y_pred = y_pred.with_columns(
+            pl.Series("threshold_proba", weights).arr.to_list()
         )
-        y_pred = pl.concat([y_pred, weights], how="horizontal")
 
     return y_pred
 
@@ -289,9 +287,9 @@ def predict_direct(state, fh: int, X: pl.DataFrame | None = None) -> pl.DataFram
     lags = (y_lag.width - 1) - max_horizons
 
     n_entities = len(y_lag)
-    y_pred = np.empty((n_entities, fh))
-    is_censored = getattr(regressors[0], "predict_proba", None)
-    weights = np.zeros((fh, n_entities)) if is_censored else None
+    predictions = np.empty((n_entities, fh))
+    is_censored = getattr(regressors[0], "is_censored", False)
+    weights = np.empty((n_entities, fh), dtype=np.float32) if is_censored else None
 
     for i in range(fh):
         selected_lags = range(i + 1, lags + i)
@@ -303,22 +301,20 @@ def predict_direct(state, fh: int, X: pl.DataFrame | None = None) -> pl.DataFram
         # Predict
         y_pred_i = regressors[i].predict(x)
         # Censored forecast adjustment
-        if is_censored:
-            y_pred_i, weights_i = y_pred_i
-            weights[i] = weights_i
-        y_pred[:, i] = y_pred_i
+        if weights is not None:
+            y_pred_i, weights[:, i] = y_pred_i
+        predictions[:, i] = y_pred_i
 
     y_pred = (
-        pl.DataFrame(y_pred)
+        pl.DataFrame(predictions)
         .select(pl.concat_list(pl.all()).alias(target_col))
         .with_columns(y_lag.get_column(entity_col))
         .select([entity_col, target_col])
     )
-    if is_censored:
-        weights = pl.DataFrame(np.stack(weights, axis=1).astype()).select(
-            pl.concat_list(pl.all()).alias("threshold_proba")
+    if weights is not None:
+        y_pred = y_pred.with_columns(
+            pl.Series("threshold_proba", weights).arr.to_list()
         )
-        y_pred = pl.concat([y_pred, weights], how="horizontal")
 
     return y_pred
 
@@ -345,22 +341,23 @@ def predict_autoreg(
     elif strategy == "direct":
         y_pred = predict_direct(**predict_kwargs)
     elif strategy == "ensemble":
-        target_col = state.target
-        y_pred_rec = predict_recursive(**predict_kwargs).rename(
-            {target_col: "recursive"}
-        )
-        y_pred_dir = predict_direct(**predict_kwargs).rename({target_col: "direct"})
+        y_pred_rec = predict_recursive(**predict_kwargs)
+        y_pred_dir = predict_direct(**predict_kwargs)
+        outputs = [c for c in y_pred_rec.columns if c != state.entity]
         y_pred = (
-            y_pred_rec.join(y_pred_dir, on=state.entity)
-            .explode(["recursive", "direct"])
+            y_pred_rec.join(y_pred_dir, on=state.entity, suffix="_direct")
+            .explode([*outputs, *[f"{c}_direct" for c in outputs]])
             .select(
                 [
                     state.entity,
-                    ((pl.col("recursive") + pl.col("direct")) / 2).alias(target_col),
+                    *[
+                        ((pl.col(c) + pl.col(f"{c}_direct")) / 2).alias(c)
+                        for c in outputs
+                    ],
                 ]
             )
             .group_by(state.entity)
-            .agg(target_col)
+            .agg(outputs)
         )
     else:
         raise ValueError(f"Cannot recognize `strategy` '{strategy}'")
