@@ -256,7 +256,8 @@ class TestResidualMode:
             fwd=pl.col("style") + 0.5 * noise,
             copy=pl.col("style") * 1.0,
         )
-        cfg = evolve.EvolveConfig(population=20, generations=2, n_islands=1, seed=2)
+        # Large enough for the holdout to have its five formulas on any Polars.
+        cfg = evolve.EvolveConfig(population=40, generations=3, n_islands=1, seed=2)
         res = evolve.evolve_features(
             frame,
             target="fwd",
