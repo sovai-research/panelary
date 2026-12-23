@@ -17,6 +17,33 @@ on top — it interoperates with functime and Nixtla rather than replacing them.
 0.4.0 and earlier keep the names that were true when they were written — see the note
 above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
+## [Unreleased]
+
+### Fixed — `panelary.evolve`
+
+- The search keeps its best formulas. The population is now sorted before the
+  elites and the migrants are taken; before, both were the first rows of an
+  unsorted list, so the best formula of a generation could be lost.
+- `reset_every` works. The weaker half of the islands restarts from the best
+  formula and new random ones, as documented; before, the setting did nothing.
+- The noise bar holds for labels of several periods. The decoys behind
+  `expected_max_under_null` had no memory, so with overlapping labels pure noise
+  beat the bar almost every time. They are now the search's own formulas, moved
+  in time.
+- `polars>=1.33.0` is required. On older releases the evolve tests fail. A CI
+  job now runs them on exactly the lower bound.
+
+### Added — `panelary.evolve`
+
+- `evolve_features(horizon=, mode=, library=)`. `horizon` is the length of the
+  label in periods: it widens the purge between folds and blanks the last search
+  labels that reach into the holdout. `mode="residual"` scores a formula on what
+  it adds to the columns named in `library`.
+- `TrialLedger.save`, `.load` and `.merge`, so that the number of trials can be
+  counted over several runs. `EvolveResult.trials` holds the ledger of a search
+  and `evolve_features(trials=)` goes on from an earlier one. Ledgers of other
+  dates, targets, horizons or modes refuse to merge.
+
 ## [0.5.2] — 2026-12-21
 
 - Fixed-effects transforms keep input row order when Polars runs the

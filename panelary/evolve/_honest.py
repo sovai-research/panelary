@@ -80,8 +80,10 @@ Problem." *Journal of Financial Data Science*, 1(1).
 
 from __future__ import annotations
 
+import json
 import math
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
@@ -234,6 +236,10 @@ class TrialLedger:
         correlation out of the common trend, which would collapse ``N_hat``
         toward 1 and make the deflation vanish. This is WorldQuant's stated
         convention and it is not optional.
+    scope : dict, optional
+        What the trials were scored on: dates, target, horizon, mode. Ledgers
+        with a different scope refuse to :meth:`merge`. ``evolve_features``
+        fills it in.
 
     Examples
     --------
@@ -267,6 +273,7 @@ class TrialLedger:
         "_scores",
         "_series_len",
         "reservoir_size",
+        "scope",
         "seed",
         "series_kind",
     )
@@ -277,6 +284,7 @@ class TrialLedger:
         reservoir_size: int = 2000,
         seed: int = 0,
         series_kind: Literal["returns", "cumulative"] = "returns",
+        scope: dict[str, Any] | None = None,
     ) -> None:
         if reservoir_size < 2:
             raise ValueError(f"`reservoir_size` must be >= 2, got {reservoir_size}.")
@@ -287,6 +295,7 @@ class TrialLedger:
         self.reservoir_size = int(reservoir_size)
         self.seed = int(seed)
         self.series_kind = series_kind
+        self.scope = dict(scope or {})
         self._rng = np.random.default_rng(seed)
 
         # exact running moments (Welford)
@@ -412,6 +421,163 @@ class TrialLedger:
             self._reservoir[j] = arr
             self._reservoir_keys[j] = key
             self._reservoir_scores[j] = score
+
+    # -- across runs ------------------------------------------------------- #
+    def save(self, path: str | Path) -> None:
+        """Write the whole ledger to one ``.npz`` file.
+
+        ``N`` has to count every trial on the same data, also those of earlier
+        runs and of other people. Save each run and :meth:`merge` them.
+        """
+        meta = {
+            "reservoir_size": self.reservoir_size,
+            "seed": self.seed,
+            "series_kind": self.series_kind,
+            "scope": self.scope,
+            "rng": self._rng.bit_generator.state,
+            "keys": self._key,
+            "reservoir_keys": self._reservoir_keys,
+            "best_key": self._best_key,
+            "best_generation": self._best_generation,
+            "n_series_seen": self._n_series_seen,
+            "mean": self._mean,
+            "m2": self._m2,
+        }
+        arrays = {
+            "scores": self._scores,
+            "held_out": self._held_out,
+            "complexity": self._complexity,
+            "generation": self._generation,
+            "reservoir_scores": self._reservoir_scores,
+        }
+        if self._reservoir is not None:
+            arrays["reservoir"] = self._reservoir[: len(self._reservoir_keys)]
+        if self._best_series is not None:
+            arrays["best_series"] = self._best_series
+        with Path(path).open("wb") as f:
+            np.savez_compressed(f, meta=np.array(json.dumps(meta)), **arrays)
+
+    @classmethod
+    def load(cls, path: str | Path) -> TrialLedger:
+        """Read a ledger written by :meth:`save`. Recording can go on from there."""
+        with np.load(Path(path), allow_pickle=False) as data:
+            meta = json.loads(str(data["meta"]))
+            arrays = {k: data[k] for k in data.files if k != "meta"}
+        out = cls(
+            reservoir_size=meta["reservoir_size"],
+            seed=meta["seed"],
+            series_kind=meta["series_kind"],
+            scope=meta["scope"],
+        )
+        out._rng.bit_generator.state = meta["rng"]
+        out._n = len(meta["keys"])
+        out._mean, out._m2 = meta["mean"], meta["m2"]
+        out._key = meta["keys"]
+        out._scores = arrays["scores"].tolist()
+        out._held_out = arrays["held_out"].tolist()
+        out._complexity = [int(x) for x in arrays["complexity"]]
+        out._generation = [int(x) for x in arrays["generation"]]
+        out._n_series_seen = meta["n_series_seen"]
+        out._best_series = arrays.get("best_series")
+        if out._n:
+            out._best_score = max(out._scores)
+            out._best_key = meta["best_key"]
+            out._best_generation = meta["best_generation"]
+        if "reservoir" in arrays:
+            out._set_reservoir(
+                arrays["reservoir"],
+                meta["reservoir_keys"],
+                arrays["reservoir_scores"].tolist(),
+            )
+        return out
+
+    def _set_reservoir(
+        self, series: np.ndarray, keys: list[int], scores: list[float]
+    ) -> None:
+        self._series_len = int(series.shape[1])
+        self._reservoir = np.empty((self.reservoir_size, self._series_len))
+        self._reservoir[: len(keys)] = series
+        self._reservoir_keys = list(keys)
+        self._reservoir_scores = list(scores)
+
+    def merge(self, other: TrialLedger) -> TrialLedger:
+        """A new ledger that holds the trials of both; neither is changed.
+
+        ``M``, the score variance and the best trial are exact. The sampled
+        series are drawn from both samples in proportion to how many series
+        each side has seen, so the result is a fair sample of all trials.
+
+        Raises
+        ------
+        ValueError
+            If the two differ in ``scope``, kind of series or their length.
+            Correlation and PBO compare trials date by date, so both searches
+            must have been scored on the same dates and the same label.
+        """
+        if self.scope != other.scope:
+            keys = sorted(self.scope.keys() | other.scope.keys())
+            odd = {
+                k: (self.scope.get(k), other.scope.get(k))
+                for k in keys
+                if self.scope.get(k) != other.scope.get(k)
+            }
+            raise ValueError(f"cannot merge ledgers of different searches: {odd}")
+        if self.series_kind != other.series_kind:
+            raise ValueError(
+                f"cannot merge a {other.series_kind!r} ledger into a "
+                f"{self.series_kind!r} one."
+            )
+        lengths = {x for x in (self._series_len, other._series_len) if x is not None}
+        if len(lengths) > 1:
+            raise ValueError(
+                f"cannot merge series of length {self._series_len} and "
+                f"{other._series_len}: the ledgers cover different dates."
+            )
+        out = TrialLedger(
+            reservoir_size=self.reservoir_size,
+            seed=self.seed,
+            series_kind=self.series_kind,
+            scope=self.scope,
+        )
+        out._n = self._n + other._n
+        if out._n:
+            delta = other._mean - self._mean
+            out._mean = self._mean + delta * other._n / out._n
+            out._m2 = self._m2 + other._m2 + delta**2 * self._n * other._n / out._n
+        for name in ("_key", "_scores", "_held_out", "_complexity", "_generation"):
+            setattr(out, name, getattr(self, name) + getattr(other, name))
+        top = other if other._best_score > self._best_score else self
+        out._best_score = top._best_score
+        out._best_key = top._best_key
+        out._best_series = top._best_series
+        out._best_generation = top._best_generation
+
+        seen_a, seen_b = self._n_series_seen, other._n_series_seen
+        out._n_series_seen = seen_a + seen_b
+        if self._reservoir is None and other._reservoir is None:
+            return out
+        size = min(
+            out.reservoir_size,
+            out._n_series_seen,
+            # A side that dropped series can only speak for its own capacity.
+            *(
+                x.reservoir_size
+                for x in (self, other)
+                if x._n_series_seen > len(x._reservoir_keys)
+            ),
+        )
+        from_a = int(out._rng.hypergeometric(seen_a, seen_b, size))
+        series, keys, scores = [], [], []
+        for side, n in ((self, from_a), (other, size - from_a)):
+            if side._reservoir is None or n == 0:
+                continue
+            have = len(side._reservoir_keys)
+            for i in np.sort(out._rng.choice(have, size=n, replace=False)):
+                series.append(side._reservoir[i])
+                keys.append(side._reservoir_keys[i])
+                scores.append(side._reservoir_scores[i])
+        out._set_reservoir(np.vstack(series), keys, scores)
+        return out
 
     # -- exact scalars ------------------------------------------------------ #
     def __len__(self) -> int:

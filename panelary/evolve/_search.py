@@ -22,8 +22,8 @@ Per generation, per island:
 6. Offer every candidate to the MAP-Elites archive.
 
 Islands migrate on a ring every ``migration_every`` generations and may be
-reset (worst half reseeded from a survivor's elite) every ``reset_every``
-generations -- FunSearch's anti-convergence mechanism, which is the closest
+reset (worst half restarted around a survivor's best formula) every
+``reset_every`` generations -- FunSearch's anti-convergence mechanism, which is the closest
 published analogue to the alpha-crowding problem.
 
 Why the defaults are small
@@ -50,9 +50,9 @@ the search found nothing, and the report says so in words.
 from __future__ import annotations
 
 import warnings
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 import polars as pl
@@ -60,6 +60,7 @@ import polars as pl
 from ._types import Descriptors, EvalContext, FitnessResult, Genome, Unit
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
+    from ._honest import TrialLedger
     from ._select import Archive
 
 __all__ = ["EvolveConfig", "EvolveResult", "evolve_features"]
@@ -86,7 +87,8 @@ class EvolveConfig:
     downsample : float
         Fraction of cases each epsilon-lexicase selection event sees.
     migration_every, reset_every : int or None
-        Ring migration and island-reset cadences, in generations.
+        Ring migration and island-reset cadences, in generations. A reset
+        restarts the worse half of the islands around a survivor's best.
     noise_features : int
         Number of zero-skill decoys (half within-date shuffles of the base
         columns, half Gaussian) scored through the identical path once the
@@ -132,6 +134,8 @@ class EvolveResult:
     library: list[tuple[Genome, FitnessResult, str]] = field(default_factory=list)
     archive: Archive | None = None
     ledger: dict[str, Any] = field(default_factory=dict)
+    #: Every trial behind ``ledger``. Save it, or pass it to the next search.
+    trials: TrialLedger | None = None
     diagnostics: dict[str, Any] = field(default_factory=dict)
     pareto: np.ndarray | None = None
     context: EvalContext | None = None
@@ -230,11 +234,16 @@ def evolve_features(
     entity: str | None = None,
     time: str | None = None,
     config: EvolveConfig | None = None,
+    horizon: int = 1,
+    mode: Literal["ic", "residual"] = "ic",
+    library: Sequence[str] | None = None,
+    trials: TrialLedger | None = None,
 ) -> EvolveResult:
     """Evolve a decorrelated pool of leak-safe panel features.
 
     The search space is closed over Panelary's leak-safe operator grammar, so
-    a look-ahead feature is not merely penalised -- it is unconstructible. Every
+    a look-ahead feature is not merely penalised -- it is unconstructible from
+    columns that are themselves past-only. Every
     candidate is scored under purged, embargoed cross-validation, every
     evaluation is counted, and the result carries a deflated statistic.
 
@@ -245,17 +254,35 @@ def evolve_features(
         are required.
     target : str
         Column holding the forward-looking label. Build it with
-        :func:`panelary.factor.forward_return` so the horizon is
-        explicit -- the embargo is derived from it.
+        :func:`panelary.factor.forward_return` and pass the same number as
+        ``horizon``.
     base_columns : sequence of str, optional
         Terminals the grammar may use. Defaults to every numeric column that
-        is not the target or a key.
+        is not the target, a key or part of ``library``. Pass them when the
+        panel holds a second label: every other column counts as an input.
     base_units : sequence of str, optional
         Semantic unit per base column. Inferred from column names if omitted.
     entity, time : str, optional
         Panel keys, when ``panel`` is not a :class:`~panelary.PanelFrame`.
     config : EvolveConfig, optional
         Search budget and operators.
+    horizon : int, default=1
+        Periods the label looks ahead. The cross-validation purges and
+        embargoes this many dates around every test fold, and the last
+        ``horizon`` search dates lose their label, because it reaches into
+        the holdout. A label of ``h`` periods scored with the default of 1
+        leaks between folds.
+    mode : {"ic", "residual"}, default="ic"
+        ``"ic"`` scores a formula on its own. ``"residual"`` scores what it
+        adds to ``library``, see :class:`PanelEvaluator`.
+    library : sequence of str, optional
+        Panel columns that are already known, for example style factors.
+        Required by ``mode="residual"``.
+    trials : TrialLedger, optional
+        The trials of earlier searches on the same data, from
+        ``EvolveResult.trials`` or :meth:`TrialLedger.load`. They count in the
+        deflation of this one. Refused if they come from other dates, another
+        target, ``horizon`` or ``mode``.
 
     Returns
     -------
@@ -276,7 +303,7 @@ def evolve_features(
     --------
     >>> import panelary as pn  # doctest: +SKIP
     >>> res = pn.evolve.evolve_features(  # doctest: +SKIP
-    ...     panel, target="fwd_ret_5d", entity="ticker", time="date"
+    ...     panel, target="fwd_ret_5d", horizon=5, entity="ticker", time="date"
     ... )
     >>> print(res.summary())  # doctest: +SKIP
     >>> res.to_frame()  # doctest: +SKIP
@@ -302,11 +329,16 @@ def evolve_features(
     rng = np.random.default_rng(cfg.seed)
 
     lf, entity_col, time_col = _resolve_panel(panel, entity, time)
-    search_lf, holdout_lf = _time_split(lf, time_col, cfg.holdout_frac)
+    known = list(library or ())
+    if mode == "residual" and not known:
+        raise ValueError("mode='residual' needs `library`, the columns to add to.")
+    search_lf, holdout_lf = _time_split(
+        lf, time_col, cfg.holdout_frac, target=target, horizon=horizon
+    )
     cols = (
         list(base_columns)
         if base_columns
-        else _numeric_columns(lf, exclude={target, entity_col, time_col})
+        else _numeric_columns(lf, exclude={target, entity_col, time_col, *known})
     )
     if not cols:
         raise ValueError("no base columns available; pass `base_columns` explicitly.")
@@ -318,8 +350,30 @@ def evolve_features(
         time=time_col,
     )
     grammar = default_grammar(units)
-    evaluator = PanelEvaluator(search_lf, ctx=ctx, target=target, seed=cfg.seed)
-    ledger = TrialLedger(seed=cfg.seed)
+    evaluator = PanelEvaluator(
+        search_lf,
+        ctx=ctx,
+        target=target,
+        horizon=horizon,
+        mode=mode,
+        library=known or None,
+        seed=cfg.seed,
+    )
+    first, last = (
+        search_lf.select(a=pl.col(time_col).min(), b=pl.col(time_col).max())
+        .collect()
+        .row(0)
+    )
+    ledger = TrialLedger(
+        seed=cfg.seed,
+        scope={
+            "first": str(first),
+            "last": str(last),
+            "target": target,
+            "horizon": int(horizon),
+            "mode": mode,
+        },
+    )
     # Bin on the three axes that actually vary during a search. `horizon` is
     # not separately reported by the evaluator, and `max_corr` is identically
     # zero until a library is seeded -- including degenerate axes does not add
@@ -347,8 +401,8 @@ def evolve_features(
         seed=cfg.seed,
     )
 
-    islands = [
-        ramped_population(
+    def fresh_island() -> list[Genome]:
+        return ramped_population(
             ctx,
             grammar,
             size=cfg.population,
@@ -357,17 +411,25 @@ def evolve_features(
             max_genes=cfg.n_genes,
             max_depth=cfg.max_depth,
         )
-        for _ in range(cfg.n_islands)
-    ]
+
+    islands = [fresh_island() for _ in range(cfg.n_islands)]
 
     seen: set[int] = set()
     is_scores: list[float] = []
     oos_scores: list[float] = []
     n_failed = 0
 
+    n_elite = max(1, int(cfg.elite_frac * cfg.population))
     for gen in range(cfg.generations):
+        best = np.full(cfg.n_islands, -np.inf)
         for k, pop in enumerate(islands):
             results = evaluator.evaluate(pop)
+            # Best first. Elitism, migration and resets all take the head of
+            # an island, so the head has to be its best.
+            order = np.argsort([-r.score for r in results], kind="stable")
+            pop = [pop[i] for i in order]
+            results = [results[i] for i in order]
+            best[k] = results[0].score
             for genome, res in zip(pop, results, strict=True):
                 # Split the per-case scores temporally to get an honest
                 # in-sample / held-out pair. Cases are ordered (fold x time
@@ -417,6 +479,7 @@ def evolve_features(
                 cfg,
                 rng,
                 seen,
+                n_elite=n_elite,
                 mutate=mutate,
                 crossover=subgraph_crossover,
                 canonical=canonical_form,
@@ -424,7 +487,9 @@ def evolve_features(
             )
 
         if cfg.migration_every and (gen + 1) % cfg.migration_every == 0:
-            islands = _migrate(islands, rng)
+            islands = _migrate(islands, n_elite)
+        if cfg.reset_every and (gen + 1) % cfg.reset_every == 0:
+            islands = _reset(islands, best, fresh_island, rng)
 
     library = _select_library(archive, ctx, cfg, to_infix, complexity)
 
@@ -434,22 +499,34 @@ def evolve_features(
     # "signal" on pure noise, which is precisely the self-deception this module
     # exists to prevent.
     diagnostics = _holdout_diagnostics(
-        archive, holdout_lf, ctx, target=target, seed=cfg.seed, search_lf=search_lf
+        archive,
+        holdout_lf,
+        ctx,
+        target=target,
+        seed=cfg.seed,
+        search_lf=search_lf,
+        library=known if mode == "residual" else (),
     )
     diagnostics.setdefault("n_search_candidates", len(is_scores))
     # The null the ledger deflates against. Without decoys it falls back to
     # the variance of the trials' own scores, which is the null variance only
     # if no trial has skill -- once the search breeds variants of a real
     # signal, that variance measures the signal and the bar rises with it.
-    decoys = (
-        evaluator._noise_results(
+    decoys: list[FitnessResult] = []
+    if cfg.noise_features > 0 and horizon > 1:
+        # An empty archive means that nothing scored above zero.
+        elites = [g for g, _s, _d in archive.elites()] or islands[0]
+        decoys = evaluator._decoys_with_memory(
+            elites[: cfg.noise_features], cfg.noise_features, seed=cfg.seed
+        )
+    elif cfg.noise_features > 0:
+        decoys = evaluator._noise_results(
             n_shuffled=cfg.noise_features - cfg.noise_features // 2,
             n_gaussian=cfg.noise_features // 2,
             seed=cfg.seed,
         )
-        if cfg.noise_features > 0
-        else []
-    )
+    if trials is not None:
+        ledger = trials.merge(ledger)
     summary = ledger.summary(
         null_scores=np.asarray([d.score for d in decoys], dtype=np.float64),
         null_series=(np.vstack([d.per_case for d in decoys]) if decoys else None),
@@ -459,6 +536,7 @@ def evolve_features(
         library=library,
         archive=archive,
         ledger=summary,
+        trials=ledger,
         diagnostics=diagnostics,
         context=ctx,
     )
@@ -505,6 +583,7 @@ def _breed(
     rng: np.random.Generator,
     seen: set[int],
     *,
+    n_elite: int,
     mutate: Any,
     crossover: Any,
     canonical: Any,
@@ -515,9 +594,16 @@ def _breed(
     Duplicate rejection is cheap and matters more than it looks: a GP
     population is typically 60-90% semantic duplicates, and every duplicate is
     a wasted CV evaluation *and* an extra trial the ledger has to deflate for.
+
+    ``pop`` is sorted best first. Its best ``n_elite`` distinct formulas
+    survive unchanged, in that order.
     """
-    n_elite = max(1, int(cfg.elite_frac * cfg.population))
-    nxt: list[Genome] = [canonical(g) for g in pop[:n_elite]]
+    elites: dict[int, Genome] = {}
+    for g in map(canonical, pop):
+        if len(elites) == n_elite:
+            break
+        elites.setdefault(key(g), g)
+    nxt = list(elites.values())
     guard = 0
     while len(nxt) < cfg.population and guard < cfg.population * 20:
         guard += 1
@@ -544,23 +630,41 @@ def _breed(
     return nxt
 
 
-def _migrate(
-    islands: list[list[Genome]], rng: np.random.Generator
-) -> list[list[Genome]]:
-    """Ring migration: each island receives the head of its neighbour.
+def _migrate(islands: list[list[Genome]], n_elite: int) -> list[list[Genome]]:
+    """Ring migration: each island receives the elites of its neighbour.
 
-    Kept deliberately simple. Islands exist here to slow convergence onto one
-    crowded region of alpha space, which is the failure mode the independent
-    AlphaEval benchmark measured across every published miner.
+    The elites are the head of the island (see :func:`_breed`); they replace
+    its tail. Kept deliberately simple. Islands exist here to slow convergence
+    onto one crowded region of alpha space, which is the failure mode the
+    independent AlphaEval benchmark measured across every published miner.
     """
     n = len(islands)
     if n < 2:
         return islands
-    share = max(1, len(islands[0]) // 20)
     out = [list(pop) for pop in islands]
     for i in range(n):
-        donor = islands[(i - 1) % n]
-        out[i][-share:] = donor[:share]
+        out[i][-n_elite:] = islands[(i - 1) % n][:n_elite]
+    return out
+
+
+def _reset(
+    islands: list[list[Genome]],
+    best: np.ndarray,
+    fresh_island: Callable[[], list[Genome]],
+    rng: np.random.Generator,
+) -> list[list[Genome]]:
+    """Restart the worse half of the islands around a survivor's best formula.
+
+    ``best`` is each island's best score in the generation just evaluated.
+    With a single island there is nothing to restart from.
+    """
+    n = len(islands)
+    ranked = [int(i) for i in np.argsort(-best, kind="stable")]
+    survivors, losers = ranked[: n - n // 2], ranked[n - n // 2 :]
+    out = list(islands)
+    for i in losers:
+        founder = islands[int(rng.choice(survivors))][0]
+        out[i] = [founder, *fresh_island()[1:]]
     return out
 
 
@@ -648,21 +752,36 @@ def _descriptors_of(res: FitnessResult) -> Descriptors:
 
 
 def _time_split(
-    lf: pl.LazyFrame, time_col: str, frac: float
+    lf: pl.LazyFrame,
+    time_col: str,
+    frac: float,
+    *,
+    target: str | None = None,
+    horizon: int = 0,
 ) -> tuple[pl.LazyFrame, pl.LazyFrame | None]:
     """Withhold the latest ``frac`` of distinct dates from the search entirely.
 
     Split on *distinct dates*, not rows, so every entity is cut at the same
     calendar point -- a row-quantile split would leak, because entities with
     more observations would contribute later dates to the training side.
+
+    The labels of the last ``horizon`` search dates are blanked: they are made
+    of returns inside the holdout. The rows stay, as history for the windows.
     """
     if frac <= 0.0:
         return lf, None
     times = lf.select(pl.col(time_col).unique().sort()).collect().to_series().to_list()
     if len(times) < 10:
         return lf, None
-    cut = times[max(1, int(round(len(times) * (1.0 - frac)))) - 1]
-    return lf.filter(pl.col(time_col) <= cut), lf.filter(pl.col(time_col) > cut)
+    n_search = max(1, int(round(len(times) * (1.0 - frac))))
+    cut = times[n_search - 1]
+    search_lf = lf.filter(pl.col(time_col) <= cut)
+    if target is not None and horizon > 0:
+        first_blank = times[max(0, n_search - horizon)]
+        search_lf = search_lf.with_columns(
+            pl.when(pl.col(time_col) < first_blank).then(pl.col(target)).alias(target)
+        )
+    return search_lf, lf.filter(pl.col(time_col) > cut)
 
 
 def _holdout_diagnostics(
@@ -673,6 +792,7 @@ def _holdout_diagnostics(
     target: str,
     seed: int,
     search_lf: pl.LazyFrame,
+    library: Sequence[str] = (),
     max_candidates: int = 200,
 ) -> dict[str, Any]:
     """Score archive elites on unseen dates and correlate against search score.
@@ -701,6 +821,10 @@ def _holdout_diagnostics(
       held-out date instead of all-null. Every operator is causal, so a value
       on a held-out date reads nothing later than that date; and only
       held-out dates' targets are ever scored.
+
+    With ``library`` the target is what those columns leave over, by a fit on
+    the search dates. It is the target the search used in ``mode="residual"``;
+    the raw one would credit a formula with the skill of the known columns.
     """
     if holdout_lf is None:
         return {
@@ -731,12 +855,12 @@ def _holdout_diagnostics(
             genomes,
             ctx,
             pl.concat([search_lf, holdout_lf], how="vertical"),
-            keep=(target,),
+            keep=(target, *library),
             drop_intermediates=True,
         )
         uniq = list(dict.fromkeys(cols))
         frame = out_lf.select(
-            [pl.col(ctx.time), pl.col(target), *[pl.col(c) for c in uniq]]
+            [pl.col(c) for c in (ctx.time, target, *library, *uniq)]
         ).collect()
     except pl.exceptions.PolarsError as exc:
         error = f"{type(exc).__name__}: {exc}"
@@ -752,6 +876,11 @@ def _holdout_diagnostics(
     y = frame[target].to_numpy()
     # `rank_ic_series` returns one IC per distinct date, in sorted order.
     is_held = np.isin(np.unique(times), held_dates.to_numpy())
+    if library:
+        y = y.astype(np.float64)
+        fit = np.flatnonzero(np.isfinite(y) & ~np.isin(times, held_dates.to_numpy()))
+        known = frame.select(pl.col(library).cast(pl.Float64)).to_numpy()
+        y = _fitness._ridge_leftover(known, y, fit, 1.0)
     oriented: dict[str, float] = {}
     for c in uniq:
         ic = _fitness.rank_ic_series(frame[c].to_numpy(), y, by_time=times)

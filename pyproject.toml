@@ -50,7 +50,8 @@ classifiers = [
 # `recommended` extra restores the old batteries-included experience.
 dependencies = [
   "numpy",
-  "polars>=1.0.0",
+  # 1.33 is the oldest release on which the tests of `panelary.evolve` pass.
+  "polars>=1.33.0",
 ]
 
 [project.urls]
