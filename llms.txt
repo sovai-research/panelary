@@ -12,7 +12,7 @@ Project URLs:
 ## Naming and install
 
 - Project/brand name: Panelary. Distribution and Python import name: `panelary` (one name, no alias). The conventional import is `import panelary as pn`. The pre-0.4.0 names `polars_features` and `PanelKit` are retired and no longer resolve.
-- Requires Python >= 3.10. Mandatory dependencies are only `numpy` and `polars>=1.29.0`; everything heavier is an optional extra.
+- Requires Python >= 3.10. Mandatory dependencies are only `numpy` and `polars>=1.33.0`; everything heavier is an optional extra.
 - Install with `python -m pip install panelary`. In the same environment use `python -m pip install "panelary[recommended]"` for the batteries-included set (`ml`, `scipy`, `seasonality`, `cafe`), or `[all]` for every real feature extra. There are 23 extras: `ml`, `scipy`, `progress`, `seasonality`, `forecasting`, `automl`, `lightgbm`, `catboost`, `xgboost`, `ann`, `fast`, `llm`, `gpu`, `viz`, `cafe`, `dimreduce`, `explain`, `schema`, `fuzzy`, the bundles `recommended` and `all`, and the toolchains `docs` and `dev`.
 - A missing optional dependency raises an actionable error naming the extra to install (via `panelary._internal._deps.require`), never a bare ImportError.
 

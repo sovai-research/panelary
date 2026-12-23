@@ -714,7 +714,12 @@ def _descriptors_of(res: FitnessResult) -> Descriptors:
 
 
 def _time_split(
-    lf: pl.LazyFrame, time_col: str, frac: float, *, target: str, horizon: int
+    lf: pl.LazyFrame,
+    time_col: str,
+    frac: float,
+    *,
+    target: str | None = None,
+    horizon: int = 0,
 ) -> tuple[pl.LazyFrame, pl.LazyFrame | None]:
     """Withhold the latest ``frac`` of distinct dates from the search entirely.
 
@@ -732,9 +737,9 @@ def _time_split(
         return lf, None
     n_search = max(1, int(round(len(times) * (1.0 - frac))))
     cut = times[n_search - 1]
-    first_blank = times[max(0, n_search - horizon)] if horizon else None
     search_lf = lf.filter(pl.col(time_col) <= cut)
-    if first_blank is not None:
+    if target is not None and horizon > 0:
+        first_blank = times[max(0, n_search - horizon)]
         search_lf = search_lf.with_columns(
             pl.when(pl.col(time_col) < first_blank).then(pl.col(target)).alias(target)
         )

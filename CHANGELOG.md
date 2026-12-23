@@ -26,7 +26,7 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
   unsorted list, so the best formula of a generation could be lost.
 - `reset_every` works. The weaker half of the islands restarts from the best
   formula and new random ones, as documented; before, the setting did nothing.
-- `polars>=1.29.0` is required. On older releases the evolve tests fail. A CI
+- `polars>=1.33.0` is required. On older releases the evolve tests fail. A CI
   job now runs them on exactly the lower bound.
 
 ### Added — `panelary.evolve`
