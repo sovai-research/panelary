@@ -173,6 +173,42 @@ class TestHorizon:
         assert int(ev._time_values.max()) + h <= last_search_date
 
 
+def test_decoys_swing_as_much_as_real_formulas_under_a_long_label() -> None:
+    """Fresh noise has no memory, so its average IC barely moves; formulas do."""
+    h, n_times, n_entities = 13, 240, 40
+    rng = np.random.default_rng(0)
+    cols = {}
+    for name in "abcdefghijkl":
+        x = rng.standard_normal((n_times, n_entities))
+        for t in range(1, n_times):
+            x[t] = 0.97 * x[t - 1] + np.sqrt(1 - 0.97**2) * x[t]
+        cols[name] = x.ravel()
+    ret = np.cumsum(rng.standard_normal((n_times + h + 1, n_entities)), axis=0)
+    frame = pl.DataFrame(
+        {
+            "entity": np.tile(np.arange(n_entities), n_times),
+            "time": np.repeat(np.arange(n_times), n_entities),
+            "fwd": (ret[h + 1 :] - ret[1 : n_times + 1]).ravel(),
+            **cols,
+        }
+    )
+    ctx = evolve.EvalContext(base_columns=tuple(cols), base_units=("any",) * 12, **KEYS)
+    ev = _fitness.PanelEvaluator(frame, ctx=ctx, target="fwd", horizon=h)
+    ranks = [
+        evolve.Genome(genes=(evolve.Gene("cs_rank", (i,), 0),), n_base=12, out_slot=-1)
+        for i in range(12)
+    ]
+
+    def swing(results: list[Any]) -> float:
+        return float(np.sqrt(np.mean([r.score**2 for r in results])))
+
+    real = swing(ev.evaluate(ranks))
+    decoys = swing(ev._decoys_with_memory(ranks, 40, seed=1))
+    fresh = swing(ev._noise_results(n_shuffled=20, n_gaussian=20, seed=1))
+    assert 0.6 < decoys / real < 1.7, (real, decoys)
+    assert fresh < 0.5 * real, (real, fresh)
+
+
 @pytest.mark.usefixtures("quick")
 class TestResidualMode:
     """Bug: the evaluator could score marginal value, the search could not ask."""
@@ -211,6 +247,26 @@ class TestResidualMode:
             **KEYS,
         )
         assert res.context.base_columns == ("a", "b")
+
+    def test_the_holdout_does_not_credit_the_known_column(self) -> None:
+        """The search scored the residual, the holdout the raw label."""
+        frame = _panel(n_times=150)
+        noise = np.random.default_rng(1).standard_normal(frame.height)
+        frame = frame.with_columns(
+            fwd=pl.col("style") + 0.5 * noise,
+            copy=pl.col("style") * 1.0,
+        )
+        cfg = evolve.EvolveConfig(population=20, generations=2, n_islands=1, seed=2)
+        res = evolve.evolve_features(
+            frame,
+            target="fwd",
+            base_columns=["copy"],
+            config=cfg,
+            mode="residual",
+            library=["style"],
+            **KEYS,
+        )
+        assert abs(res.diagnostics["holdout_mean_ic"]) < 0.1
 
     def test_residual_mode_without_a_library_is_refused(self) -> None:
         with pytest.raises(ValueError, match="library"):
@@ -274,6 +330,29 @@ class TestLedgerAcrossRuns:
         share = np.mean([k < 2000 for k in merged._reservoir_keys])
         assert len(merged._reservoir_keys) == 64
         assert share == pytest.approx(0.75, abs=0.15)
+
+    @pytest.mark.usefixtures("quick")
+    def test_a_search_hands_its_trials_to_the_next(self, tmp_path: Any) -> None:
+        cfg = evolve.EvolveConfig(population=6, generations=2, n_islands=1, seed=0)
+        kw = {"target": "fwd", "base_columns": ["a", "b"], "config": cfg, **KEYS}
+        first = evolve.evolve_features(_panel(), **kw)
+        assert first.trials.n_trials == first.ledger["n_trials"] == 12
+        first.trials.save(tmp_path / "first.npz")
+        second = evolve.evolve_features(
+            _panel(), trials=TrialLedger.load(tmp_path / "first.npz"), **kw
+        )
+        assert second.trials.n_trials == second.ledger["n_trials"] == 24
+
+        # Series are averages per fold, so they are equally long for any panel:
+        # only the scope can tell that these are other searches.
+        others = {
+            "last": (_panel(n_times=120), {}),
+            "horizon": (_panel(), {"horizon": 2}),
+            "mode": (_panel(), {"mode": "residual", "library": ["style"]}),
+        }
+        for name, (frame, more) in others.items():
+            with pytest.raises(ValueError, match=name):
+                evolve.evolve_features(frame, trials=first.trials, **kw, **more)
 
     def test_ledgers_over_different_periods_do_not_mix(self) -> None:
         a = self._filled(5, 1)

@@ -26,6 +26,10 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
   unsorted list, so the best formula of a generation could be lost.
 - `reset_every` works. The weaker half of the islands restarts from the best
   formula and new random ones, as documented; before, the setting did nothing.
+- The noise bar holds for labels of several periods. The decoys behind
+  `expected_max_under_null` had no memory, so with overlapping labels pure noise
+  beat the bar almost every time. They are now the search's own formulas, moved
+  in time.
 - `polars>=1.33.0` is required. On older releases the evolve tests fail. A CI
   job now runs them on exactly the lower bound.
 
@@ -36,7 +40,9 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
   labels that reach into the holdout. `mode="residual"` scores a formula on what
   it adds to the columns named in `library`.
 - `TrialLedger.save`, `.load` and `.merge`, so that the number of trials can be
-  counted over several runs.
+  counted over several runs. `EvolveResult.trials` holds the ledger of a search
+  and `evolve_features(trials=)` goes on from an earlier one. Ledgers of other
+  dates, targets, horizons or modes refuse to merge.
 
 ## [0.5.2] — 2026-12-21
 

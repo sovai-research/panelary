@@ -60,6 +60,7 @@ import polars as pl
 from ._types import Descriptors, EvalContext, FitnessResult, Genome, Unit
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
+    from ._honest import TrialLedger
     from ._select import Archive
 
 __all__ = ["EvolveConfig", "EvolveResult", "evolve_features"]
@@ -133,6 +134,8 @@ class EvolveResult:
     library: list[tuple[Genome, FitnessResult, str]] = field(default_factory=list)
     archive: Archive | None = None
     ledger: dict[str, Any] = field(default_factory=dict)
+    #: Every trial behind ``ledger``. Save it, or pass it to the next search.
+    trials: TrialLedger | None = None
     diagnostics: dict[str, Any] = field(default_factory=dict)
     pareto: np.ndarray | None = None
     context: EvalContext | None = None
@@ -234,11 +237,13 @@ def evolve_features(
     horizon: int = 1,
     mode: Literal["ic", "residual"] = "ic",
     library: Sequence[str] | None = None,
+    trials: TrialLedger | None = None,
 ) -> EvolveResult:
     """Evolve a decorrelated pool of leak-safe panel features.
 
     The search space is closed over Panelary's leak-safe operator grammar, so
-    a look-ahead feature is not merely penalised -- it is unconstructible. Every
+    a look-ahead feature is not merely penalised -- it is unconstructible from
+    columns that are themselves past-only. Every
     candidate is scored under purged, embargoed cross-validation, every
     evaluation is counted, and the result carries a deflated statistic.
 
@@ -253,7 +258,8 @@ def evolve_features(
         ``horizon``.
     base_columns : sequence of str, optional
         Terminals the grammar may use. Defaults to every numeric column that
-        is not the target, a key or part of ``library``.
+        is not the target, a key or part of ``library``. Pass them when the
+        panel holds a second label: every other column counts as an input.
     base_units : sequence of str, optional
         Semantic unit per base column. Inferred from column names if omitted.
     entity, time : str, optional
@@ -272,6 +278,11 @@ def evolve_features(
     library : sequence of str, optional
         Panel columns that are already known, for example style factors.
         Required by ``mode="residual"``.
+    trials : TrialLedger, optional
+        The trials of earlier searches on the same data, from
+        ``EvolveResult.trials`` or :meth:`TrialLedger.load`. They count in the
+        deflation of this one. Refused if they come from other dates, another
+        target, ``horizon`` or ``mode``.
 
     Returns
     -------
@@ -348,7 +359,21 @@ def evolve_features(
         library=known or None,
         seed=cfg.seed,
     )
-    ledger = TrialLedger(seed=cfg.seed)
+    first, last = (
+        search_lf.select(a=pl.col(time_col).min(), b=pl.col(time_col).max())
+        .collect()
+        .row(0)
+    )
+    ledger = TrialLedger(
+        seed=cfg.seed,
+        scope={
+            "first": str(first),
+            "last": str(last),
+            "target": target,
+            "horizon": int(horizon),
+            "mode": mode,
+        },
+    )
     # Bin on the three axes that actually vary during a search. `horizon` is
     # not separately reported by the evaluator, and `max_corr` is identically
     # zero until a library is seeded -- including degenerate axes does not add
@@ -474,22 +499,34 @@ def evolve_features(
     # "signal" on pure noise, which is precisely the self-deception this module
     # exists to prevent.
     diagnostics = _holdout_diagnostics(
-        archive, holdout_lf, ctx, target=target, seed=cfg.seed, search_lf=search_lf
+        archive,
+        holdout_lf,
+        ctx,
+        target=target,
+        seed=cfg.seed,
+        search_lf=search_lf,
+        library=known if mode == "residual" else (),
     )
     diagnostics.setdefault("n_search_candidates", len(is_scores))
     # The null the ledger deflates against. Without decoys it falls back to
     # the variance of the trials' own scores, which is the null variance only
     # if no trial has skill -- once the search breeds variants of a real
     # signal, that variance measures the signal and the bar rises with it.
-    decoys = (
-        evaluator._noise_results(
+    decoys: list[FitnessResult] = []
+    if cfg.noise_features > 0 and horizon > 1:
+        # An empty archive means that nothing scored above zero.
+        elites = [g for g, _s, _d in archive.elites()] or islands[0]
+        decoys = evaluator._decoys_with_memory(
+            elites[: cfg.noise_features], cfg.noise_features, seed=cfg.seed
+        )
+    elif cfg.noise_features > 0:
+        decoys = evaluator._noise_results(
             n_shuffled=cfg.noise_features - cfg.noise_features // 2,
             n_gaussian=cfg.noise_features // 2,
             seed=cfg.seed,
         )
-        if cfg.noise_features > 0
-        else []
-    )
+    if trials is not None:
+        ledger = trials.merge(ledger)
     summary = ledger.summary(
         null_scores=np.asarray([d.score for d in decoys], dtype=np.float64),
         null_series=(np.vstack([d.per_case for d in decoys]) if decoys else None),
@@ -499,6 +536,7 @@ def evolve_features(
         library=library,
         archive=archive,
         ledger=summary,
+        trials=ledger,
         diagnostics=diagnostics,
         context=ctx,
     )
@@ -754,6 +792,7 @@ def _holdout_diagnostics(
     target: str,
     seed: int,
     search_lf: pl.LazyFrame,
+    library: Sequence[str] = (),
     max_candidates: int = 200,
 ) -> dict[str, Any]:
     """Score archive elites on unseen dates and correlate against search score.
@@ -782,6 +821,10 @@ def _holdout_diagnostics(
       held-out date instead of all-null. Every operator is causal, so a value
       on a held-out date reads nothing later than that date; and only
       held-out dates' targets are ever scored.
+
+    With ``library`` the target is what those columns leave over, by a fit on
+    the search dates. It is the target the search used in ``mode="residual"``;
+    the raw one would credit a formula with the skill of the known columns.
     """
     if holdout_lf is None:
         return {
@@ -812,12 +855,12 @@ def _holdout_diagnostics(
             genomes,
             ctx,
             pl.concat([search_lf, holdout_lf], how="vertical"),
-            keep=(target,),
+            keep=(target, *library),
             drop_intermediates=True,
         )
         uniq = list(dict.fromkeys(cols))
         frame = out_lf.select(
-            [pl.col(ctx.time), pl.col(target), *[pl.col(c) for c in uniq]]
+            [pl.col(c) for c in (ctx.time, target, *library, *uniq)]
         ).collect()
     except pl.exceptions.PolarsError as exc:
         error = f"{type(exc).__name__}: {exc}"
@@ -833,6 +876,11 @@ def _holdout_diagnostics(
     y = frame[target].to_numpy()
     # `rank_ic_series` returns one IC per distinct date, in sorted order.
     is_held = np.isin(np.unique(times), held_dates.to_numpy())
+    if library:
+        y = y.astype(np.float64)
+        fit = np.flatnonzero(np.isfinite(y) & ~np.isin(times, held_dates.to_numpy()))
+        known = frame.select(pl.col(library).cast(pl.Float64)).to_numpy()
+        y = _fitness._ridge_leftover(known, y, fit, 1.0)
     oriented: dict[str, float] = {}
     for c in uniq:
         ic = _fitness.rank_ic_series(frame[c].to_numpy(), y, by_time=times)

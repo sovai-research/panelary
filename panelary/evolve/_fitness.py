@@ -1121,6 +1121,40 @@ def noise_matrix(
     return np.column_stack(cols)
 
 
+def _shifted_in_time(
+    values: np.ndarray,
+    *,
+    time_code: np.ndarray,
+    entity_code: np.ndarray,
+    n_out: int,
+    seed: int,
+) -> np.ndarray:
+    """``n_out`` columns of ``values``, each moved in time by a long random stretch.
+
+    The noise of :func:`noise_matrix` is drawn afresh on every date. A real
+    formula has memory, and under a label of several periods that memory makes
+    its average IC swing far more than fresh noise does. These columns keep the
+    memory: every entity's own history moves by the same number of dates, a
+    quarter to three quarters of the sample, and wraps around at the end.
+
+    A row whose shifted date the entity does not have becomes NaN.
+    """
+    rng = np.random.default_rng(seed)
+    n_rows, k = values.shape
+    if k == 0 or n_rows == 0:
+        return np.empty((n_rows, 0), dtype=np.float64)
+    n_times, n_ent = int(time_code.max()) + 1, int(entity_code.max()) + 1
+    where = np.full(n_times * n_ent, -1, dtype=np.int64)
+    where[time_code * n_ent + entity_code] = np.arange(n_rows)
+    out = np.empty((n_rows, n_out), dtype=np.float64)
+    order = np.concatenate([rng.permutation(k) for _ in range(-(-n_out // k))])
+    for j in range(n_out):
+        lag = int(rng.integers(max(1, n_times // 4), max(2, 3 * n_times // 4 + 1)))
+        src = where[((time_code + lag) % n_times) * n_ent + entity_code]
+        out[:, j] = np.where(src >= 0, values[src, order[j]], np.nan)
+    return out
+
+
 # --------------------------------------------------------------------------- #
 # Behaviour descriptors
 # --------------------------------------------------------------------------- #
@@ -1250,6 +1284,25 @@ def descriptors(
     return out[0] if single else out
 
 
+def _ridge_leftover(
+    library: np.ndarray, y: np.ndarray, train_rows: np.ndarray, alpha: float
+) -> np.ndarray:
+    """``y`` minus a ridge fit on ``library``, fitted on ``train_rows`` only."""
+    x = np.nan_to_num(library, nan=0.0)
+    xt = np.column_stack([np.ones(x.shape[0]), x])
+    a = xt[train_rows]
+    b = y[train_rows]
+    gram = a.T @ a + alpha * np.eye(xt.shape[1], dtype=np.float64)
+    rhs = a.T @ b
+    try:
+        # Trailing-axis form: NumPy 2.0 mis-solves `solve(A, b)` when the
+        # length of `b` matches the batch dimension (AGENTS.md invariant 4).
+        beta = np.linalg.solve(gram, rhs[..., None])[..., 0]
+    except np.linalg.LinAlgError:  # pragma: no cover - degenerate library
+        beta = np.linalg.lstsq(gram, rhs, rcond=None)[0]
+    return y - xt @ beta
+
+
 # --------------------------------------------------------------------------- #
 # The leak-safe harness
 # --------------------------------------------------------------------------- #
@@ -1335,7 +1388,11 @@ class PanelEvaluator:
     mode : {"ic", "residual"}, keyword-only, default "ic"
         ``"ic"`` scores the signal directly. ``"residual"`` scores it against
         the residual of a per-fold baseline fitted on the library features —
-        OpenFE's "score by residual reduction, not refit".
+        OpenFE's "score by residual reduction, not refit". The baseline is one
+        straight line through all training rows. It does not remove a library
+        feature that works through its rank or changes over time: a copy of
+        such a feature still scores. Pass a target from which the known
+        features are already removed when that matters.
     base_model : {"ridge", "lightgbm"}, keyword-only, default "ridge"
         Baseline for ``mode="residual"``. The pure-numpy ridge is the default so
         the core stays numpy+polars; LightGBM is routed through
@@ -1657,19 +1714,7 @@ class PanelEvaluator:
         """
         if self._library.shape[1] == 0:
             return self.y - self.y[train_rows].mean()
-        x = np.nan_to_num(self._library, nan=0.0)
-        xt = np.column_stack([np.ones(x.shape[0]), x])
-        a = xt[train_rows]
-        b = self.y[train_rows]
-        gram = a.T @ a + self.ridge_alpha * np.eye(xt.shape[1], dtype=np.float64)
-        rhs = a.T @ b
-        try:
-            # Trailing-axis form: NumPy 2.0 mis-solves `solve(A, b)` when the
-            # length of `b` matches the batch dimension (AGENTS.md invariant 4).
-            beta = np.linalg.solve(gram, rhs[..., None])[..., 0]
-        except np.linalg.LinAlgError:  # pragma: no cover - degenerate library
-            beta = np.linalg.lstsq(gram, rhs, rcond=None)[0]
-        return self.y - xt @ beta
+        return _ridge_leftover(self._library, self.y, train_rows, self.ridge_alpha)
 
     def _lightgbm_residual(self, train_rows: np.ndarray) -> np.ndarray:
         """Optional LightGBM baseline with an ``init_score`` warm start.
@@ -1974,6 +2019,24 @@ class PanelEvaluator:
         )
         return np.array([r.score for r in results], dtype=np.float64)
 
+    def _decoys_with_memory(
+        self, genomes: Sequence[Genome], n: int, *, seed: int
+    ) -> list[FitnessResult]:
+        """The formulas themselves, moved in time: decoys for overlapping labels.
+
+        See :func:`_shifted_in_time`. With a label of one period, fresh noise
+        (:meth:`_noise_results`) is as good and needs no formulas.
+        """
+        values = self._materialise(genomes)
+        noise = _shifted_in_time(
+            values,
+            time_code=self.time_code,
+            entity_code=self.entity_code,
+            n_out=n,
+            seed=seed,
+        )
+        return self._score_all_folds(noise)
+
     def _noise_results(
         self, *, n_shuffled: int, n_gaussian: int, seed: int | None = None
     ) -> list[FitnessResult]:
@@ -1996,6 +2059,9 @@ class PanelEvaluator:
             n_gaussian=n_gaussian,
             seed=self.seed if seed is None else seed,
         )
+        return self._score_all_folds(noise)
+
+    def _score_all_folds(self, noise: np.ndarray) -> list[FitnessResult]:
         if noise.shape[1] == 0:
             return []
         saved = self.halving

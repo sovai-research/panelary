@@ -236,6 +236,10 @@ class TrialLedger:
         correlation out of the common trend, which would collapse ``N_hat``
         toward 1 and make the deflation vanish. This is WorldQuant's stated
         convention and it is not optional.
+    scope : dict, optional
+        What the trials were scored on: dates, target, horizon, mode. Ledgers
+        with a different scope refuse to :meth:`merge`. ``evolve_features``
+        fills it in.
 
     Examples
     --------
@@ -269,6 +273,7 @@ class TrialLedger:
         "_scores",
         "_series_len",
         "reservoir_size",
+        "scope",
         "seed",
         "series_kind",
     )
@@ -279,6 +284,7 @@ class TrialLedger:
         reservoir_size: int = 2000,
         seed: int = 0,
         series_kind: Literal["returns", "cumulative"] = "returns",
+        scope: dict[str, Any] | None = None,
     ) -> None:
         if reservoir_size < 2:
             raise ValueError(f"`reservoir_size` must be >= 2, got {reservoir_size}.")
@@ -289,6 +295,7 @@ class TrialLedger:
         self.reservoir_size = int(reservoir_size)
         self.seed = int(seed)
         self.series_kind = series_kind
+        self.scope = dict(scope or {})
         self._rng = np.random.default_rng(seed)
 
         # exact running moments (Welford)
@@ -426,6 +433,7 @@ class TrialLedger:
             "reservoir_size": self.reservoir_size,
             "seed": self.seed,
             "series_kind": self.series_kind,
+            "scope": self.scope,
             "rng": self._rng.bit_generator.state,
             "keys": self._key,
             "reservoir_keys": self._reservoir_keys,
@@ -459,6 +467,7 @@ class TrialLedger:
             reservoir_size=meta["reservoir_size"],
             seed=meta["seed"],
             series_kind=meta["series_kind"],
+            scope=meta["scope"],
         )
         out._rng.bit_generator.state = meta["rng"]
         out._n = len(meta["keys"])
@@ -501,10 +510,18 @@ class TrialLedger:
         Raises
         ------
         ValueError
-            If the two hold different kinds of series, or series of another
-            length. Correlation and PBO compare trials date by date, so both
-            searches must have been scored on the same dates.
+            If the two differ in ``scope``, kind of series or their length.
+            Correlation and PBO compare trials date by date, so both searches
+            must have been scored on the same dates and the same label.
         """
+        if self.scope != other.scope:
+            keys = sorted(self.scope.keys() | other.scope.keys())
+            odd = {
+                k: (self.scope.get(k), other.scope.get(k))
+                for k in keys
+                if self.scope.get(k) != other.scope.get(k)
+            }
+            raise ValueError(f"cannot merge ledgers of different searches: {odd}")
         if self.series_kind != other.series_kind:
             raise ValueError(
                 f"cannot merge a {other.series_kind!r} ledger into a "
@@ -520,6 +537,7 @@ class TrialLedger:
             reservoir_size=self.reservoir_size,
             seed=self.seed,
             series_kind=self.series_kind,
+            scope=self.scope,
         )
         out._n = self._n + other._n
         if out._n:
