@@ -61,6 +61,17 @@ nav:
     - The background-set leak: concepts/attribution-leakage.md
     - Point-in-time compilation: concepts/point-in-time.md
   - Leakage & Correctness: leakage.md
+  - Pyra models (one CPU):
+    - Which one do I need?: user-guide/pyra/index.md
+    - Fill gaps: user-guide/pyra/impute.md
+    - Group similar things: user-guide/pyra/cluster.md
+    - Map complex data: user-guide/pyra/map.md
+    - Forecast many series: user-guide/pyra/forecast.md
+    - Spot odd readings: user-guide/pyra/detect.md
+    - Watch a live stream: user-guide/pyra/monitor.md
+    - Find where things changed: user-guide/pyra/change.md
+    - Choose useful columns: user-guide/pyra/select.md
+    - Predict from a table: user-guide/pyra/boost.md
   - User Guide:
     - Feature Engineering: user-guide/features.md
     - Imputation (CAFE): user-guide/imputation.md
@@ -109,6 +120,7 @@ nav:
   - API Reference:
     - PanelFrame: api-reference/panel-frame.md
     - registry: api-reference/registry.md
+    - pyra: api-reference/pyra.md
     - feature_extraction: api-reference/feature-extractors.md
     - catch22: api-reference/catch22.md
     - preprocessing: api-reference/preprocessing.md
