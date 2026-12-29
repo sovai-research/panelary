@@ -4,7 +4,7 @@
 
 > **Status (2026-09-29): not started — plan only.**
 > Sibling plan 9 of 10 (sibling boundaries are listed below). M1 (drawdowns) has a
-> plausible engine caller. **M2 and later do not have one yet.** AGENTS.md's rule
+> plausible engine caller. **M2 and later do not have one yet.** The caller rule
 > ("no new public surface without a named caller in the engine and a test in the
 > engine") therefore blocks them until the engine names one. See **Caller**.
 
@@ -1049,7 +1049,7 @@ is amended with the measured number rather than quietly relaxed.
 
 ## Milestones
 
-Each milestone is shippable alone. **Gate: AGENTS.md. M2 and later start only once the
+Each milestone is shippable alone. **Gate: the caller rule. M2 and later start only once the
 engine names a caller with a test** (see Caller). Within that gate the order is fixed.
 
 | M | Contents | Ships | Exit criterion |
@@ -1111,25 +1111,19 @@ Each of these is resolved by a benchmark, not an opinion.
 
 ## Caller
 
-**AGENTS.md: "No new public surface without a named caller in the engine, and a test in
-the engine that exercises it."** This plan is honest about where it stands.
+**Caller rule** (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)):
+**"No new public surface without a named caller in the engine, and a test in the engine
+that exercises it."** "The engine" is the first caller's codebase. This plan is honest about where it stands.
 
-- **M1 (drawdowns): candidate caller
-  `vedex-engine/src/vedex/generate/family_computation.py`.**
-  - The COMPUTATION family (metric `COMPUTATION_FIDELITY`) has three templates today:
-    `return_window`, `agency_fy_obligation` and `weekly_sum`.
-  - Templates such as `max_drawdown_window` or `time_under_water` need **one fixed,
-    documented definition** so a gold answer is reproducible. The definition has to pin
+- **M1 (drawdowns): candidate caller: the engine's computation checks.**
+  - Checks such as `max_drawdown_window` or `time_under_water` need **one fixed,
+    documented definition** so a reference answer is reproducible. The definition has to pin
     down the ratio convention, whether the window is inclusive, and the tie at the peak.
   - `pn.risk` supplies that definition, and the engine test is a golden-answer test for
-    the new template.
-  - The engine's firewall forbids product imports only in `diagnose/` (and LLM or
-    generate imports in `score/`), so `generate/` may import it. The engine owner must
-    confirm.
-  - Gold answers are computed from ledger facts. Nothing here touches sealed questions.
-- **M2–M4 (GARCH, GARCH-EVT): no caller today.** The natural home is
-  `vedex-engine/src/vedex/quant/`, which AGENTS.md names but which **does not exist
-  yet**. A plausible use is a check that recomputes a system's volatility or VaR claim
+    the new check.
+  - The engine owner must confirm.
+- **M2–M4 (GARCH, GARCH-EVT): no caller today.** The natural home is a
+  package of quantitative checks in the engine, which **does not exist yet**. A plausible use is a check that recomputes a system's volatility or VaR claim
   under the causal reference and the leaky full-sample reference, and reports which one
   it matches, as `Evidence(kind=STATIC_ANALYSIS)`. **Do not start M2 until that check is
   specified in the engine with a test.**

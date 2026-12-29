@@ -71,7 +71,7 @@ observations, median of 30 draws.
 
 Nothing in the sample-covariance row raises an error. At N > W the matrix is
 singular. `pinv` returns weights, and those weights carry **2,095×** the minimum
-variance. That is the "silently wrong" failure mode the Vedex engine tests for.
+variance. That is a "silently wrong" failure: nothing warns the user.
 
 No single estimator dominates: a 1-factor model wins at N=100 *in this
 factor-structured population*. The product decision therefore has two parts:
@@ -700,7 +700,7 @@ global state does not exist, because there is no cross-date `fit`.
 ## 7. Tests
 
 `--strict-markers` is on; no new marker (`slow` and `benchmark` exist). Fixtures are
-synthetic only (`pn.synth` or local generators). **Never** real sealed data.
+synthetic only (`pn.synth` or local generators).
 
 ### 7.1 `tests/test_covariance_kernels.py`
 
@@ -919,34 +919,24 @@ estimate-out core. M2 is where the as-of promise is proven.
 
 ## 12. Caller, and boundaries with sibling plans
 
-### 12.1 Caller (AGENTS.md rule — flagged)
+### 12.1 Caller (caller rule — flagged)
 
-> AGENTS.md: *"No new public surface without a named caller in the engine, and a test
-> in the engine that exercises it."* **No engine caller exists today.** The user asked
+> Caller rule (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)): *"No new public surface without a named caller in the engine, and a test
+> in the engine that exercises it."* "The engine" is the first caller's codebase.
+> **No engine caller exists today.** The user asked
 > for this plan explicitly, so the rule is honoured this way: M1–M2 land as private
 > modules. `pn.covariance` is not documented, not in `mkdocs` nav, and not advertised
 > in `llms.txt` until the caller test below exists (M3 exit criterion).
 
-Most plausible caller: **`vedex-engine/src/vedex/generate/family_computation.py`**
-(the deterministic, tolerance-graded computation family, metric `COMPUTATION_FIDELITY`).
-A risk-computation template kind (trailing correlation or volatility, shrunk-covariance
+Most plausible caller: **the first caller's computation checks** (deterministic, compared
+within a tolerance). A risk-computation check (trailing correlation or volatility, shrunk-covariance
 GMV variance, absorption ratio as of a date) needs a reference calculator that is
 as-of, deterministic and prefix-invariant. That is exactly `cov.estimate` /
-`cov.rolling(...).at(date)`. Grading stays in `score/m02_computation.py`, which must not
-import `generate` and needs nothing from panelary. Generated answer keys are sealed
-ground truth. They are never written into panelary tests, fixtures or docs.
+`cov.rolling(...).at(date)`. The comparison itself needs nothing from panelary.
 
-Second candidate: **`vedex-engine/src/vedex/validity/`**, stratifying reliability
-results by as-of market state (turbulence, absorption-ratio decile) to test whether
-agents are more often silently wrong in stressed markets.
-
-**Firewall note:** `vedex/_firewall.py` forbids `diagnose/` from importing panelary.
-Cause assignment must never call this module. It may appear only later, in
-`recommend/`, as a disclosed affiliated option alongside alternatives (STRATEGY §3).
-
-Consumed by: `vedex/generate/` (reference values), then `vedex/validity/`
-(regime stratification).
-Caller: `vedex-engine/src/vedex/generate/family_computation.py`.
+Second candidate: stratifying reliability results by as-of market state (turbulence,
+absorption-ratio decile), to test whether models are more often silently wrong in
+stressed markets.
 
 ### 12.2 Boundaries with the nine sibling plans
 

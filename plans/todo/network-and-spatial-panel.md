@@ -3,7 +3,7 @@
 > **Cross-plan decisions:** [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md) overrides this plan where they differ (shared refit schedule, dense pivot, numba helper, special functions, ownership of shared files and `_internal` modules).
 
 > **Status (2026-09-29): not started — plan only.**
-> Merge-gated by the AGENTS.md caller rule. See §0 and §15: no engine caller exists
+> Merge-gated by the caller rule. See §0 and §15: no engine caller exists
 > today, so only M1 has a proposed caller and nothing past M1 should be built until
 > one is named.
 
@@ -19,11 +19,10 @@ statistics and as-of relationship graphs are not "pairwise".
 
 ## 0. The gate: read this before writing code
 
-AGENTS.md says: *"No new public surface without a named caller in the engine, and a
-test in the engine that exercises it."* I checked this on 2026-09-29. `vedex-engine/src`
-does not import `panelary` anywhere. `vedex-engine/src/vedex/_firewall.py` forbids
-`diagnose/` from importing it (`FORBIDDEN_PRODUCT`). The caller directory that
-AGENTS.md names, `vedex-engine/src/vedex/quant/`, does not exist yet. So:
+Caller rule (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)):
+*"No new public surface without a named caller in the engine, and a test in the engine
+that exercises it."* "The engine" is the first caller's codebase. Checked on 2026-09-29:
+it has no caller for this plan yet. So:
 
 * **M1** (as-of `EdgeTable`, knowledge-time validation and resolution, the `network_lag`
   kernel) has a proposed caller (§15). It merges only once that engine test exists.
@@ -1015,30 +1014,19 @@ M1 alone is shippable. Do not start M2 before M1's knowledge-time suite is green
 
 ---
 
-## 15. Caller (AGENTS.md: "No new public surface without a named caller in the engine, and a test in the engine that exercises it")
+## 15. Caller (the caller rule of §0)
 
-**Verified state.** `vedex-engine/src` has zero `panelary` imports. `diagnose/` is
-firewalled from panelary. The AGENTS-named `vedex-engine/src/vedex/quant/` does not exist.
-
-* **M1: proposed caller `vedex-engine/src/vedex/quant/`** (to be created per AGENTS.md's
-  "what to build first"). A customer's feature pipeline that uses relationship or peer data
+* **M1: proposed caller: quantitative checks in the engine** (to be created). A feature pipeline that uses relationship or peer data
   is audited by resolving its relationship table as-of. `EdgeTable.validate()` findings
   (`edges:knowledge_equals_valid_from`, `edges:classification_single_vintage`) and
   knowledge-time-invariance failures become `Evidence(kind=STATIC_ANALYSIS)` through
   `ValidationReport.to_evidence()`, next to `CompileResult.to_json()`. This is the graph
-  analogue of the as-of join AGENTS.md already prioritises. **Required before merge:** a
+  analogue of the as-of join, which has shipped. **Required before merge:** an
   engine test that constructs a small `EdgeTable` with a backfilled knowledge time and
   asserts that the finding appears in the report.
-* **M6 (CD\*, Conley): possible caller `vedex-engine/src/vedex/inference/errorbars.py`,**
-  only if its owner decides that error bars over items sharing linked entities need
-  dependence-robust inference. It is deterministic and LLM-free, so it is compatible with
-  `score/` importing it. Not assumed.
+* **M6 (CD\*, Conley): possible caller: the engine's error bars,** only if their owner decides that error bars over items sharing linked entities need
+  dependence-robust inference. It is deterministic and LLM-free. Not assumed.
 * **M2–M5 and M7: no caller identified. Do not build.**
-* Nothing here may be used to generate, store or reveal sealed ground-truth items. Any use
-  inside the engine's `generate/` is a separate sealed-side decision outside this plan.
-  Under the STRATEGY non-funnel rule, where these capabilities appear in a recommendation
-  they are disclosed as affiliated and sit alongside non-affiliated alternatives (networkx,
-  PySAL).
 
 ---
 

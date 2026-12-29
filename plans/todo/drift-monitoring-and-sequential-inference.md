@@ -100,8 +100,7 @@ are genuinely non-exchangeable. The contract response is a **persistence refusal
 ### 1.3 Peeking at fixed-n intervals destroys their guarantee
 
 This is the monitoring failure mode. We took a Bernoulli(0.10) stream, computed a
-95% Wilson interval (the interval `vedex/inference/errorbars.py:wilson_interval`
-uses), and checked it **at every step** from t = 30 to t = 10⁴. We ran 2000 paths.
+95% Wilson interval, and checked it **at every step** from t = 30 to t = 10⁴. We ran 2000 paths.
 
 | Procedure | P(truth ever excluded) | Width at t = 10⁴ | Cost, 2000 streams × 10⁴ steps |
 |---|---|---|---|
@@ -394,10 +393,9 @@ approximate, warnings`
 10. **One-shot vs sequential is explicit.** Fixed-n tests carry `sequential_valid=False`.
     Anything intended for continuous looking lives in `_sequential.py` and satisfies
     Ville's inequality.
-11. **No sealed data.** No function persists raw reference values. `to_evidence`
+11. **No reference data in the output.** No function persists raw reference values. `to_evidence`
     omits bin edges and quantiles unless `include_edges=True`, because edges are
-    quantiles of the reference and can reveal the distribution of a sensitive column
-    (STRATEGY §21).
+    quantiles of the reference and can reveal the distribution of a sensitive column.
 
 ---
 
@@ -815,7 +813,7 @@ produce non-degenerate output on the conformance probe panel of
 | T11 | Density-ratio model fitted on the calibration rows used by weighted conformal | coverage loss | three-way purged split | coverage test |
 | T12 | Label-shift confusion matrix or BCTS on the classifier's training rows | overconfident Ĉ → wrong weights | held-out source rows only | recovery test under known priors |
 | T13 | Persistent feature tested i.i.d. | §1.2: 73–95% false drift | persistence gate (invariant 9) | calibration test pins the refusal |
-| T14 | Serialising reference quantiles of a sensitive/sealed column | leaks its distribution | `include_edges=False` | evidence snapshot contains no edges |
+| T14 | Serialising reference quantiles of a sensitive column | leaks its distribution | `include_edges=False` | evidence snapshot contains no edges |
 
 ---
 
@@ -1020,10 +1018,10 @@ claims defensible.
 
 ## 13. Risks and open questions — resolve with a benchmark, not an opinion
 
-1. **Evidence kind.** The engine's `EvidenceKind` (`vedex/schema/diagnosis.py`)
-   has no "statistical-test" member. The proposal emits `"arithmetic-recheck"` (a
-   deterministic, seeded recomputation the reader can re-run) and asks the engine
-   owner. `CONTRACT.md` is frozen, and this plan must not change it.
+1. **Evidence kind.** The first caller's `EvidenceKind` has no "statistical-test"
+   member. The proposal emits `"arithmetic-recheck"` (a deterministic, seeded
+   recomputation the reader can re-run) and asks the caller's owner. This plan must
+   not change the caller's schema.
 2. **Rolling-PSI numpy cost at full panel scale** (estimated at 150 s) may force
    `fast` as the recommended path. Measure in M3 before promising more.
 3. **The AD `adinf` mapping for k = 2 at small N**: verify calibration at n = 20–50.
@@ -1047,34 +1045,31 @@ claims defensible.
 
 ## 14. Caller
 
-> **AGENTS.md rule:** *no new public surface without a named caller in the engine and
-> a test in the engine that exercises it.*
+> **Caller rule** (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)):
+> *no new public surface without a named caller in the engine and a test in the engine
+> that exercises it.* "The engine" is the first caller's codebase.
 
 The user explicitly asked for this plan. The rule still applies to **what gets
 built**, and M1–M2 are scoped to it.
 
-**Most plausible caller: `vedex-engine/src/vedex/quant/`.** It is named in
-`AGENTS.md` as panelary's consumer and **does not exist yet**.
+**Most plausible caller: a package of quantitative checks in the engine.** It **does
+not exist yet**.
 
 Concrete call sites:
 
-1. **Re-test comparability.** STRATEGY requires re-tests to use *newly generated*
-   sealed sets. `drift_report` on **non-secret question metadata** (category mix,
-   difficulty score, as-of-date distribution) between the original and the re-test
-   set certifies that the two sets are comparable. Each finding becomes
-   `Evidence(**check.to_evidence())`. The input never includes question text,
-   answers, seeds or answer-key columns (invariant 11).
-2. **Continuous monitoring of a client system's error rate.** Anytime-valid CS on 0/1
+1. **Re-test comparability.** A re-test uses a *newly generated* test set.
+   `drift_report` on the metadata of the two sets (category mix, difficulty score,
+   as-of-date distribution) shows whether they are comparable. Each finding becomes
+   `Evidence(**check.to_evidence())`. The input is metadata only (invariant 11).
+2. **Continuous monitoring of a system's error rate.** Anytime-valid CS on 0/1
    marks, `e_process_paired` for "did the remediation help?" on matched items, and an
-   e-detector on the mark stream. Today `vedex/inference/errorbars.py` computes a
-   fixed-n Wilson interval. §1.3 shows what happens when that interval is re-checked
+   e-detector on the mark stream. Today the engine computes a fixed-n Wilson
+   interval. §1.3 shows what happens when that interval is re-checked
    continuously.
 
 **Constraints and honest risk:**
-- the engine's `_firewall.py` forbids `diagnose/` from importing panelary, so these
-  calls must live in `quant/` or `report/`.
-- the engine does not depend on panelary today.
-- If the engine owner prefers a ~60-line in-repo CS in `vedex/inference/`, then M2
+- The engine does not depend on panelary today.
+- If the engine owner prefers a ~60-line CS of their own, then M2
   has **no caller** and should be kept private (`_sequential.py`, not exported) until
   one exists.
 

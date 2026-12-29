@@ -1,56 +1,51 @@
 # Installation
 
-Install Panelary from [PyPI](https://pypi.org/project/panelary/) in a fresh Python environment.
-Clone the full repository to run tests that need example datasets.
+Make a fresh Python environment and install Panelary from
+[PyPI](https://pypi.org/project/panelary/).
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install panelary
 ```
 
-With [uv](https://docs.astral.sh/uv/), run this in an active environment.
+With [uv](https://docs.astral.sh/uv/):
 
 ```bash
+uv venv
 uv pip install panelary
 ```
 
-In a uv-managed project, use `uv add` in place of `uv pip install`.
+In a uv-managed project, use `uv add panelary` instead.
 
 ## Requirements
 
-- **Python 3.10+**.
-- **NumPy and Polars** install automatically. The example on the home page runs on Polars 1 and 2.
+- **Python 3.10 or newer**, on Linux, macOS or Windows.
+- **NumPy and Polars** (1.33 or newer) install automatically.
 - **Pure Python** since 0.4.0: the distribution is a single universal `py3-none-any` wheel, so
-  there is no compiler, no Rust toolchain and no platform-specific build — it installs the same
+  there is no compiler, no Rust toolchain and no platform-specific build. It installs the same
   way on every OS and every supported Python.
+- **No GPU.** Everything runs on an ordinary CPU; the `gpu` extra is optional.
 
 ## Extras
 
-Pick individual extras or combine them in one install.
+The core install covers panels, features and leakage checks. Anything that needs a heavier
+library sits behind an extra. If one is missing, the error names the extra to install.
+
+Keep the quotes: some shells read the square brackets as a pattern.
 
 ```bash
-python -m pip install "panelary[ml]"
-python -m pip install "panelary[ml,scipy,cafe]"
-```
-
-For the complete quickstart, install the recommended extras.
-
-```bash
-python -m pip install "panelary[recommended]"
+python -m pip install "panelary[recommended]"     # the usual choice
+python -m pip install "panelary[ml,scipy,cafe]"   # or pick your own
 ```
 
 ### Bundles
 
-Most users want one of these two rather than a hand-picked list.
-
-- `recommended` — the batteries-included bundle (`ml`, `scipy`, `seasonality`, `cafe`). This
-  is the everyday install: it covers the estimators, selection, reduction, clustering and
-  scientific kernels that most of the documentation assumes.
-- `all` — every real optional feature set below, including the boosters, LLM and GPU paths.
-
-```bash
-pip install 'panelary[recommended]'   # the usual choice
-pip install 'panelary[all]'           # the kitchen sink
-```
+- `recommended` — `ml`, `scipy`, `seasonality` and `cafe`. This is the everyday install: it
+  covers the estimators, selection, reduction, clustering and scientific kernels that most of
+  the documentation assumes.
+- `all` — every feature extra below, including the boosters and LLM paths. It is a large
+  download. The `gpu` extra is included on Linux only, where its wheels exist.
 
 ### Feature sets
 
@@ -62,10 +57,14 @@ pip install 'panelary[all]'           # the kitchen sink
 | `seasonality` | holidays | Calendar/holiday seasonality effects (Fourier terms need nothing) |
 | `explain` | shap, shapiq | Attribution fallbacks in `panelary.explain` for non-booster models, plus any-order Shapley interactions |
 | `dimreduce` | umap-learn | Non-linear reduction (`reduce.PanelUMAP`); PCA/SVD/FA/NMF only need `ml` |
+| `pyra` | scipy | The [Pyra models](./user-guide/pyra/index.md): eight fast models for one CPU |
+| `pyraboost` | scipy, catboost, pandas | `PyraBoost`, the ninth |
 | `viz` | plotly | Plotting utilities |
 | `llm` | openai, anthropic, tiktoken, tenacity | LLM-powered forecast analyst |
-| `gpu` | cudf-polars-cu12 | Polars GPU engine (`.collect(engine="gpu")`) |
-| `fast` | numba | Optional JIT acceleration for the CUSUM change-point kernel |
+| `gpu` | cudf-polars-cu12 | Polars GPU engine (`.collect(engine="gpu")`); Linux with CUDA 12 |
+| `fast` | numba | Optional JIT acceleration for the CUSUM change-point kernel and other loops |
+| `schema` | dataframely | Declarative schemas for `panelary.quality` (the default validator needs nothing) |
+| `fuzzy` | rapidfuzz | Faster fuzzy string matching for `panelary.clean` (a NumPy fallback is built in) |
 | `progress` | tqdm | Progress bars in forecasting loops (a no-op without it) |
 
 ### Modelling back-ends
@@ -83,6 +82,9 @@ pip install 'panelary[all]'           # the kitchen sink
 | --- | --- |
 | `dev` | Development / CI tooling: ruff, pytest, hypothesis, mypy, pre-commit, pytest-xdist, pytest-benchmark |
 | `docs` | The MkDocs Material toolchain that builds this site |
+
+Both are for working on Panelary itself, from a clone of the repository. See
+[Contributing](./developer-guide/contributing.md).
 
 !!! note "Quickstart dependencies"
     Install `recommended` for the full [Quickstart](./quickstart.md), including

@@ -16,7 +16,7 @@ Two forms, one definition:
 
 * :func:`variogram_exprs` -- one polars expression per lag, each a native
   ``rolling_mean`` over ``W - D`` rows (no cumsum-difference; see the numerics
-  rules of ``plans/todo/ohlc-volatility-and-liquidity.md`` section 7.7). The
+  rules of ``plans/done/ohlc-volatility-and-liquidity.md`` section 7.7). The
   expressions are entity-agnostic: wrap each in ``.over(entity)``.
 * :func:`trailing_variogram` -- the numpy twin, used as the test oracle and for
   dense arrays. :func:`sample_variogram` is the whole-array version, for

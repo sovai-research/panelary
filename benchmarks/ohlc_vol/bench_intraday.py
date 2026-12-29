@@ -1,6 +1,6 @@
 """Wall-clock budgets for the intraday realized measures and ``rough_hurst``.
 
-Plan ``plans/todo/ohlc-volatility-and-liquidity.md`` section 11:
+Plan ``plans/done/ohlc-volatility-and-liquidity.md`` section 11:
 
 * intraday core battery, 98M rows: budget 8 s;
 * intraday full battery incl. RK (``H_max`` 30), PAV and TSRV, 98M rows:

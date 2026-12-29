@@ -9,7 +9,11 @@ Panelary is a Polars-native toolkit for **panel data** — many entities observe
 lazy object. Use it to build features, label events, select inputs and validate models.
 Point-in-time joins can reconstruct earlier observations when you supply release dates.
 
-[Install Panelary](./installation.md) and import it as `import panelary as pn`.
+[Install Panelary](./installation.md) with `python -m pip install panelary` and import it as
+`import panelary as pn`. It is pure Python and runs on an ordinary CPU.
+
+For fast models that need no GPU, start with [Pyra](./user-guide/pyra/index.md): fill gaps,
+group, map, forecast, spot odd readings, find changes and choose columns, each with one call.
 
 It is built on the foundations of
 [functime](https://github.com/functime-org/functime) (Apache-2.0, actively maintained) and
@@ -17,9 +21,9 @@ interoperates with functime and Nixtla rather than replacing them.
 
 ## Why Panelary
 
-- **Check for lookahead.** Sort within each entity, compare entities at a common date,
-  and fit on training folds only. Test a feature by perturbing its future inputs with
-  [`assert_no_lookahead`](#a-60-second-tour).
+- **No lookahead, and a way to check.** Work inside an entity runs in time order, comparisons
+  between entities use one date, and anything fitted sees training folds only. Test your own
+  features by perturbing their future inputs with [`assert_no_lookahead`](#a-60-second-tour).
 - **Polars-native & lazy.** Every transform is a Polars expression via the `.panel` / `.xs`
   namespaces — nothing computes until you `.collect()`, so the engine optimizes the whole
   plan.
@@ -73,7 +77,7 @@ classes when you want the full parameter surface.
 
 | Stage | Verb | What it covers |
 | --- | --- | --- |
-| Fill gaps | `pn.impute` | Point-in-time imputation, CAFE and simpler baselines |
+| Fill gaps | `pn.impute` | Point-in-time imputation: CAFE, PyraImpute and simpler baselines |
 | Engineer | `pn.features` | Bulk and per-column leak-safe feature generation |
 | Narrow | `pn.select` | Feature selection under purged cross-validation |
 | Compress | `pn.reduce` | Latent factors and dimensionality reduction |
@@ -133,7 +137,7 @@ On top of it, Panelary adds the leak-safe panel layer:
 
 ## Where to next
 
-- **[Installation](./installation.md)** — pip, optional extras, and version notes.
+- **[Installation](./installation.md)** — pip, uv and the optional extras.
 - **[Quickstart](./quickstart.md)** — a runnable 5-minute tour end to end.
 - **[Leakage & correctness-by-construction](./leakage.md)** — the contracts, in depth.
 - **[Interactions](./concepts/interactions.md)** — higher-order structure in the data (HFA) and in the model (Shapley interactions).

@@ -12,7 +12,7 @@
 > DQ test over-rejects, so `var_backtest` uses its Monte Carlo null. Not built: M7 (retrofit
 > SPA/MCS onto the count-matrix engine), Acerbi–Székely Z3, LW (2008) Table 3 fixtures
 > (data unavailable), DGJ asymptotic CORP bands. The user directed integration, which
-> overrides the AGENTS.md caller gate for this plan; M2 (CORP) is the drop-in successor to
+> overrides the caller rule (§12) for this plan; M2 (CORP) is the drop-in successor to
 > the engine's binned ECE (see `docs/user-guide/calibration-and-risk-backtests.md`).
 
 Extends the honest-validation layer (`panelary/validation/`) with the statistics that
@@ -85,8 +85,7 @@ T = 5,000 dates with a shared studentized bootstrap in about a second" true on a
   `pit_histogram`.
 - There is no FDR procedure that estimates the null proportion (π₀), which is the
   luck-versus-skill question across many agents or strategies.
-- **the engine's M07 calibration metric (`vedex-engine/src/vedex/inference/calibration.py::ece`)
-  is binned ECE.** Dimitriadis, Gneiting & Jordan (2021) show that binned reliability is
+- **The first caller's calibration metric is binned ECE.** Dimitriadis, Gneiting & Jordan (2021) show that binned reliability is
   unstable: bin count and bin edges change the verdict. CORP (PAV-based) is the stable
   replacement, and it comes with an exact MCB/DSC/UNC score decomposition.
 
@@ -891,12 +890,12 @@ The benchmark script `benchmarks/bench_forecast_eval.py` reproduces every row.
 ## 10. Milestones
 
 Each milestone ships independently, with its own tests, docs section, and exports. The
-AGENTS.md gate (§12) decides what becomes public.
+caller rule (§12) decides what becomes public.
 
 | M | Contents | Ships | Gate |
 |---|---|---|---|
 | **M1** | `_results`, `_hac`, `_resample`, `_sharpe` (all methods, pairwise and M-vs-benchmark, log-variance, calibration of b, Lo annualisation); suffix-max `romano_wolf` | Sharpe CIs and difference tests that hold their size under fat tails and serial correlation; the roadmap item closes | `test_validation_sharpe_calibration.py` green (slow suite) |
-| **M2** | `_calibration`: PAV (+ numba), `corp_reliability`, `murphy_diagram` | stable reliability diagrams and the score decomposition; the engine's M07 has a drop-in successor to binned ECE | PAV parity against both oracles |
+| **M2** | `_calibration`: PAV (+ numba), `corp_reliability`, `murphy_diagram` | stable reliability diagrams and the score decomposition; the first caller has a drop-in successor to its binned ECE | PAV parity against both oracles |
 | **M3** | `_forecast_compare`, `_gr_tables`, `loss_panel`, `_dm_columns` | nested, conditional, and unstable forecast comparison on panels | GR tables verified; prefix-invariance suite green |
 | **M4** | `_risk_backtest` (Kupiec exact, Christoffersen MC, DQ, AS Z1/Z2, FZ0, QLIKE, `var_backtest`) | honest VaR/ES backtests with exact small-sample nulls | size tests at T = 250 green |
 | **M5** | `storey_pi0`, `benjamini_hochberg(pi0=)`, `luck_versus_skill`, `alpha_bootstrap`, `significance_hurdle` | luck vs skill across many strategies or agents | KTWW vs FF2010 calibration test green |
@@ -906,7 +905,7 @@ AGENTS.md gate (§12) decides what becomes public.
 Order rationale:
 
 - M1 is the core of the request and unlocks the shared engine.
-- M2 has the **only caller that exists today** (the engine's M07), and it can move to first
+- M2 has the **only caller that exists today** (the first caller's calibration metric), and it can move to first
   if the orchestrator enforces the caller rule strictly.
 - M4 can run in parallel with M3 once M1's `_results` / `_hac` exist.
 - Do not start M7 before M1's engine tests are green.
@@ -943,8 +942,6 @@ Order rationale:
    - "Ledoit–Wolf": the Sharpe test here versus shrinkage in sibling 3.
    - "Variance ratio": the LW log-variance test here versus the Lo–MacKinlay random-walk
      VR test. The latter is not in scope, and the docs must say so.
-   - "Truepoint" versus the RIA: resolved on 2026-11-23, when the engine was renamed the
-     Vedex engine. This plan never shipped the old name.
 9. **Shared primitives with siblings.**
    - `_hac.py` (column LRV) and `_resample.py` (count matrix, CBB) are proposed as the
      single homes. Siblings 2 (sequential tests on loss differentials) and 9 (GARCH
@@ -960,21 +957,21 @@ Order rationale:
 
 ## 12. Caller
 
-**AGENTS.md rule:** *"No new public surface without a named caller in the engine, and a
-test in the engine that exercises it."* The user asked for this plan explicitly, but the
+**Caller rule** (see [`00-cross-plan-coordination.md`](../todo/00-cross-plan-coordination.md)):
+*"No new public surface without a named caller in the engine, and a test in the engine that
+exercises it."* "The engine" is the first caller's codebase. The user asked for this plan explicitly, but the
 rule still governs exports. Every function in §4.3 ships **private** (`_`-prefixed,
 unexported) until its caller and engine test exist. Only then is it added to
 `validation.__all__`.
 
 | Capability | Most plausible caller | Status |
 |---|---|---|
-| `corp_reliability`, `murphy_diagram` | `vedex-engine/src/vedex/inference/calibration.py` (M07: binned `ece` today; `aurc` is a Wave-2 stub) and `vedex-engine/src/vedex/validity/calibration_check.py` | **the caller exists.** Engine test: CORP MCB/DSC/UNC on a synthetic confidence/correctness fixture (never sealed data) |
-| Sharpe inference, VaR/ES backtests, forecast-comparison tests | `vedex-engine/src/vedex/quant/` (AGENTS.md's named caller, not yet created): re-testing an assessed financial AI's quantitative claims ("beats the benchmark", "VaR is calibrated"). `EvaluationResult.to_dict()` becomes `Evidence` | caller planned, not built |
-| `luck_versus_skill`, `storey_pi0`, `benjamini_hochberg(pi0=)` | assessments over many agents or models: what share of apparent outperformance survives the FDR | plausible, via the engine's `inference/` |
+| `corp_reliability`, `murphy_diagram` | the first caller's calibration metric (binned `ece` today) and its calibration check | **the caller exists.** Engine test: CORP MCB/DSC/UNC on a synthetic confidence/correctness fixture |
+| Sharpe inference, VaR/ES backtests, forecast-comparison tests | the first caller's quantitative checks (not yet created): re-testing a model's quantitative claims ("beats the benchmark", "VaR is calibrated"). `EvaluationResult.to_dict()` becomes a report record | caller planned, not built |
+| `luck_versus_skill`, `storey_pi0`, `benjamini_hochberg(pi0=)` | comparisons over many agents or models: what share of apparent outperformance survives the FDR | plausible, not built |
 | in-repo consumers | `evolve.TrialLedger` (HAC SE into DSR via `sharpe_std=`); `core.model_selection.cross_validate` (path-Sharpe CIs); `embed.baseline_report` (`oos_r2` with a CW p-value) | internal; does not satisfy the rule by itself |
 
-No sealed ground-truth questions, seeds, or answer keys appear in any test, fixture, or
-doc produced under this plan.
+Every test and fixture produced under this plan uses synthetic or public data.
 
 ---
 

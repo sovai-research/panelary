@@ -4,13 +4,12 @@
 
 > **Status (2026-09-29): not started — plan only.**
 >
-> **Gate (read first).** `AGENTS.md`: *"No new public surface without a named caller in
-> the engine, and a test in the engine that exercises it."* No such caller exists today
-> (verified: `vedex-engine/src/vedex/` has no `quant/` package; `diagnose/` is
-> forbidden from importing `panelary` by `vedex/_firewall.py::FORBIDDEN_PRODUCT`).
-> This plan is therefore **M0-gated**: nothing below M0 starts until the engine owner
-> accepts (or replaces) the caller proposed in §12. It also ranks behind the AGENTS.md
-> "what to build first" items (`CompileResult.to_json`, pipeline `audit()`, as-of join).
+> **Gate (read first).** Caller rule (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)):
+> *"No new public surface without a named caller in the engine, and a test in the engine
+> that exercises it."* "The engine" is the first caller's codebase. No such caller exists
+> today. This plan is therefore **M0-gated**: nothing below M0 starts until the engine owner
+> accepts (or replaces) the caller proposed in §12. It also ranks behind three items that
+> have since shipped (`CompileResult.to_json`, pipeline `audit()`, as-of join).
 
 Pure **numpy + polars** in every default path. No scipy, no PyWavelets, no sklearn in
 any import that a default path reaches. `numba` only through the existing `fast` extra,
@@ -1087,22 +1086,17 @@ Sequencing: B blocks all others, and A blocks D's DCCA-vs-wavelet comparison onl
 
 **Status: none exists** (see the gate at the top of this file). Proposed, for the engine owner to accept or reject:
 
-- **Where:** `vedex-engine/src/vedex/quant/series_descriptors.py` (new). Not in
-  `diagnose/`, which is firewalled from panelary.
-- **What:** for each generated item in the computation and temporal families
-  (`generate/family_computation.py`, e.g. the `return_window` template), compute
-  point-in-time descriptors of the underlying public series as of the item's date:
+- **Where:** a new series-descriptor module in the engine.
+- **What:** for each computation or as-of question, compute point-in-time descriptors
+  of the underlying public series as of the question's date:
   `haar_hurst`, `permutation_entropy`, `ordinal_complexity`, `higuchi_fd`.
-- **Why:** they become stratification covariates for `inference/errorbars.py`. That
-  answers a question the product leads with: *is the assessed AI silently wrong more
-  often on high-entropy, anti-persistent windows?*
-- **Engine test:** `vedex-engine/tests/quant/test_series_descriptors.py`. It asserts
-  bitwise-identical descriptors across two runs (deterministic re-runs), and that a
+- **Why:** they become stratification covariates for the error bars. That answers:
+  *is a model silently wrong more often on high-entropy, anti-persistent windows?*
+- **Engine test:** asserts bitwise-identical descriptors across two runs (deterministic re-runs), and that a
   descriptor for as-of date d is unchanged when data after d is appended
   (`panelary.testing.assert_prefix_invariant`).
-- **Sealing:** descriptors are computed inside the sealed pipeline and never published
-  per item. A per-item descriptor could fingerprint which series and windows are in a
-  sealed set (STRATEGY §21). Aggregates only.
+- **Privacy:** publish aggregates only. A per-question descriptor could reveal which
+  series and windows a private test set uses.
 
 ---
 

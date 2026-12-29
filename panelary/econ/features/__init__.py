@@ -217,7 +217,7 @@ __all__ = [
 
 # --------------------------------------------------------------------------- #
 # Intraday realized measures, HAR extensions, rough volatility
-# (plans/todo/ohlc-volatility-and-liquidity.md, milestones M4-M6)
+# (plans/done/ohlc-volatility-and-liquidity.md, milestones M4-M6)
 # --------------------------------------------------------------------------- #
 from panelary.econ.features._realized import (  # noqa: E402
     intraday_realized_measures,

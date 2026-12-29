@@ -14,10 +14,9 @@ Quick reference (details and caveats in `AGENTS.md`):
 ```bash
 uv venv && uv pip install -e ".[dev,recommended]"    # setup
 ruff check . && ruff format --check .                # lint  (~0.1s)
-mypy panelary                                        # types (blocking in CI)
+mypy panelary                                        # types (~1,000 known errors; do not add any)
 pytest tests/test_<area>.py -q                       # iterate on one file
-pytest -q -n auto --dist loadfile -m "not slow"      # full gate (~1 min on 8 cores)
-make check                                           # all three, in sequence
+make test                                            # the suite as CI runs it (many minutes)
 ```
 
 The package is `panelary` — PyPI distribution, import name and all. The
