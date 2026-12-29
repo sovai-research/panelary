@@ -141,6 +141,19 @@ def level_and_change(
     return level, change
 
 
+def _computed(*results: Any) -> None:
+    """Stop when a result overflowed.
+
+    The numbers are checked, and not NumPy's floating point flags: NumPy 2.0 to
+    2.2 on recent Macs raises those for matrix products that are fine.
+    """
+    if not all(np.isfinite(x).all() for x in results):
+        raise FloatingPointError(
+            "The history is too large to forecast the next step in floating point. "
+            "Divide the target and its anchor by a constant."
+        )
+
+
 def paired(z: np.ndarray) -> tuple[np.ndarray, int, int, float]:
     """Mix the two forecasts by their errors on up to 50 later dates.
 
@@ -151,8 +164,9 @@ def paired(z: np.ndarray) -> tuple[np.ndarray, int, int, float]:
     holdout = min(size // 3, 50)
     length = size - holdout
     lag = min(28, (length - 1) // 2)
-    with np.errstate(over="raise", invalid="raise", divide="raise"):
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
         level, change = level_and_change(z, length, lag, holdout)
+        _computed(level, change)
         diff = change - level
         residual = z[:, length:] - level
         # Minimize ||residual - share * diff||^2 on [0, 1]. Common rescaling leaves
@@ -165,6 +179,7 @@ def paired(z: np.ndarray) -> tuple[np.ndarray, int, int, float]:
         share = float(np.clip(np.sum(diff * residual) / denom, 0, 1)) if denom else 0.0
         level, change = level_and_change(z, size, lag, 1)
         forecast = level + share * (change - level)
+        _computed(share, forecast)
         return forecast[:, 0], lag, holdout, share
 
 
@@ -215,8 +230,9 @@ class Autoregression:
                 validation_dates=holdout,
                 change_share=share,
             )
-        with np.errstate(over="raise", invalid="raise"):
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
             prediction, lags = pooled_change(z, balanced=balanced)
+        _computed(prediction)
         weight = 0.4 if balanced else 0.3
         return cls(ids, key, last, prediction, lags, weight, balanced)
 

@@ -89,7 +89,7 @@ def standardise(
     if decay is not None:
         z *= np.tile(decay, channels)
         ok &= _unit(z, np.linalg.norm(z, axis=1))
-    return z, ok
+    return z, np.asarray(ok)
 
 
 def _unit(z: np.ndarray, norm: np.ndarray) -> np.ndarray:
@@ -168,7 +168,7 @@ def fit(
         label = np.arange(n)
     else:
         size = min(n, max(64, min(256, 8 * k), k))
-        rows = np.arange(n)
+        rows: np.ndarray = np.arange(n)
         if size < n:
             rows = np.random.default_rng(seed).choice(n, size, replace=False)
         some = z if size == n else z[rows]

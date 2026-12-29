@@ -53,7 +53,7 @@ class _Bank:
             self.winters["holt_winters_log"] = mb.winters_fit(logs, m, blank=False)
             self.winters["holt_winters"] = mb.winters_fit(ys, m, blank=True)
         width = max(m, *(int(c["again"].max()) for c in self.cycles.values()), 1)
-        self.tail = np.full((len(xs), width), np.nan)
+        self.tail: np.ndarray = np.full((len(xs), width), np.nan)
         for i, x in enumerate(xs):
             k = min(width, len(x))
             self.tail[i, width - k :] = x[len(x) - k :]

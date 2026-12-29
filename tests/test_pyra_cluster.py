@@ -123,7 +123,7 @@ def test_golden_group_counts() -> None:
 
 
 def test_golden_link_weights() -> None:
-    x = np.array([[0.0], [1], [3], [7], [12], [13]], np.float32)
+    x = np.array([[0.0], [1], [3], [7], [12], [14]], np.float32)  # no ties
     idx, dist = _graph.neighbours(x, 3, 0)
     assert idx.tolist() == [
         [1, 2, 3],
@@ -136,9 +136,9 @@ def test_golden_link_weights() -> None:
     expected = [
         [0.0, 1.0, 0.6932, 0.108301, 0.0, 0.0],
         [1.0, 0.0, 1.0, 0.20902, 0.0, 0.0],
-        [0.6932, 1.0, 0.0, 1.0, 0.1712, 0.18884],
-        [0.108301, 0.20902, 1.0, 0.0, 0.656326, 0.396123],
-        [0.0, 0.0, 0.1712, 0.656326, 0.0, 1.0],
+        [0.6932, 1.0, 0.0, 1.0, 0.146248, 0.18884],
+        [0.108301, 0.20902, 1.0, 0.0, 0.670953, 0.396123],
+        [0.0, 0.0, 0.146248, 0.670953, 0.0, 1.0],
         [0.0, 0.0, 0.18884, 0.396123, 1.0, 0.0],
     ]
     np.testing.assert_allclose(_graph.links(idx, dist).toarray(), expected, atol=1e-6)

@@ -217,7 +217,7 @@ def fit_front(
     off = size - n
     X = np.ones((len(xs), size))
     X[np.arange(size)[None, :] >= off[:, None]] = np.concatenate(xs)
-    positive = (X > 0).all(1)
+    positive: np.ndarray = np.asarray((X > 0).all(1))
     lam = np.zeros(len(xs))
     if periods:  # without a season the power cancels out, so 0 will do
         lam[positive] = _powers(X[positive], n[positive], max(m, 2))

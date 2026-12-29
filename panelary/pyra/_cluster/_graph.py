@@ -334,7 +334,9 @@ def neighbours(z: np.ndarray, k: int, seed: int) -> tuple[np.ndarray, np.ndarray
 
 def _bisect(gap: np.ndarray, target: float) -> np.ndarray:
     n = len(gap)
-    lo, hi, scale = np.zeros(n), np.full(n, np.inf), np.ones(n)
+    lo: np.ndarray = np.zeros(n)
+    hi: np.ndarray = np.full(n, np.inf)
+    scale: np.ndarray = np.ones(n)
     for _ in range(64):
         big = np.exp(-gap / scale[:, None]).sum(1) > target
         hi = np.where(big, scale, hi)

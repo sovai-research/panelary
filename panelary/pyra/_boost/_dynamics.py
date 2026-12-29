@@ -246,7 +246,7 @@ class Dynamics:
         observed = np.isfinite(lag)
         lag = np.where(observed, lag, 0.0)
         drift = -lag[:, 0]
-        season = np.zeros(len(a))
+        season: np.ndarray = np.zeros(len(a))
         if self.season is not None:
             raw = (v[:, self.season] - a) / unit
             season = np.where(np.isfinite(raw), raw, 0.0)

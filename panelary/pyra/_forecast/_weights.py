@@ -74,7 +74,7 @@ def shared_weights(D: np.ndarray, h: int) -> np.ndarray:
     rows, members, width = D.shape
     A = _hats(h)
     split = D.reshape(rows, members, width // h, h)
-    cube = split.transpose(3, 2, 0, 1).reshape(h, -1, members)
+    cube: np.ndarray = split.transpose(3, 2, 0, 1).reshape(h, -1, members)
     ok = np.isfinite(cube).all(2)
     count = int(ok.sum())
     W = np.full((A.shape[1], members), 1.0 / members)

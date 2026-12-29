@@ -26,13 +26,11 @@ pytestmark = pytest.mark.slow
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
-#: Maximum built-wheel size.  The budget is 1.5 MB; the pure-Python wheel
-#: currently measures ~0.65 MB (it was ~0.29 MB in 0.4.0 -- `panelary/evolve/`
-#: and friends account for most of the growth), so there is still room to grow
-#: while catching an accidentally vendored binary, dataset or notebook.
-#: Override with
-#: ``PANELARY_WHEEL_BUDGET_MB`` if the budget is deliberately raised.
-WHEEL_BUDGET_MB = float(os.environ.get("PANELARY_WHEEL_BUDGET_MB", "1.5"))
+#: Maximum built-wheel size. Raised from 1.5 to 2.0 MB in 0.6.0: the wheel had
+#: grown to 1.4 MB of Python, and the nine models in `panelary/pyra/` add 0.2 MB,
+#: also Python only. It still catches an accidentally vendored binary, dataset
+#: or notebook. Override with ``PANELARY_WHEEL_BUDGET_MB``.
+WHEEL_BUDGET_MB = float(os.environ.get("PANELARY_WHEEL_BUDGET_MB", "2.0"))
 
 #: File suffixes that would mean the distribution is no longer universal.
 COMPILED_SUFFIXES = (".so", ".pyd", ".dylib", ".dll", ".a", ".lib", ".rlib")

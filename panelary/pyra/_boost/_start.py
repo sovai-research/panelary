@@ -171,7 +171,7 @@ class Offset:
         # Penalize movement away from the smoothed intercept and zero slope.
         # Centered least-squares scores need not be centered logits.
         design = np.column_stack([np.ones(n), q])
-        coefficients = np.zeros(2)
+        coefficients: np.ndarray = np.zeros(2)
         precision = np.diag([2.0, 0.25])
         for _ in range(10):
             p = special.expit(self.base + design @ coefficients)

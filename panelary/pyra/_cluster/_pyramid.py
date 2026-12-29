@@ -146,7 +146,7 @@ def build(
     rng = np.random.default_rng(seed)
     n = len(idx)
     centre = z
-    mass = np.ones(n, np.float32)
+    mass: np.ndarray = np.ones(n, np.float32)
     parent: list[np.ndarray] = []
     graph = [w]
     u = v = np.empty(0, np.int64)

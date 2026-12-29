@@ -689,3 +689,15 @@ def test_folds_cover_every_row_once_and_the_scale_moves_the_right_way() -> None:
     np.testing.assert_array_equal(np.sort(seen), np.arange(len(y)))
     right = 2 * np.eye(5)[y]
     assert inverse_temperature(right, y, 0) > 1 > inverse_temperature(-right, y, 0)
+
+
+def test_a_history_that_overflows_is_an_error_and_a_false_alarm_is_not() -> None:
+    from panelary.pyra._boost import _onestep
+
+    z = np.random.default_rng(0).normal(size=(6, 60)).cumsum(axis=1)
+    want = _onestep.paired(z)
+    with np.errstate(all="raise", under="ignore"):
+        got = _onestep.paired(z)
+    np.testing.assert_array_equal(got[0], want[0])
+    with pytest.raises(FloatingPointError, match="Divide the target"):
+        _onestep.paired(z * 1e308)
