@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "panelary"
-version = "0.5.2"
+version = "0.6.0"
 description = "Point-in-time joins, feature engineering, econometrics and machine learning for panel data in Polars."
 requires-python = ">=3.10"
 authors = [{ name = "Sov.ai", email = "research@sov.ai" }]
@@ -100,7 +100,7 @@ fast = ["numba"]
 # included as the recommended provider going forward.
 llm = ["openai", "anthropic", "tiktoken", "tenacity"]
 # GPU acceleration. Polars exposes its GPU engine via the collect engine
-# (`.collect(engine="gpu")`), which pulls in the cudf-polars backend.
+# (`.collect(engine="gpu")`), which pulls in the cudf-polars backend (Linux only).
 gpu = ["cudf-polars-cu12"]
 # Plotting utilities (see panelary/plotting.py -> plotly).
 viz = ["plotly"]
@@ -120,6 +120,10 @@ schema = ["dataframely"]
 # --- fast fuzzy string scoring for panelary.clean (EntityResolver); a numpy
 # edit-distance fallback is the default and needs nothing here. ---
 fuzzy = ["rapidfuzz>=3.0"]
+# --- the Pyra models (panelary.pyra). SciPy covers all of them but PyraBoost,
+# which corrects a CatBoost fit and reads pandas tables. ---
+pyra = ["scipy>=1.12"]
+pyraboost = ["scipy>=1.12", "catboost>=1.2.8", "pandas>=2.2"]
 # Batteries-included bundle: the common heavy deps that reproduce the old
 # effective feature set (minus GPU / niche back-ends). Restores the pre-slim
 # experience for users who want `pip install` to "just work".
@@ -128,8 +132,12 @@ recommended = ["panelary[ml,scipy,seasonality,cafe]"]
 # extras require pip>=21.2). Only the tooling extras -- `dev` and `docs` -- are
 # deliberately left out; they are for working *on* Panelary, not with it.
 # Keep this list in sync when a feature extra is added.
+# `gpu` is spelled out with a marker instead of listed: its wheels exist for
+# Linux only, and naming it here made `panelary[all]` impossible to install on
+# macOS and Windows.
 all = [
-  "panelary[ml,scipy,progress,seasonality,forecasting,automl,lightgbm,catboost,xgboost,ann,fast,llm,gpu,viz,cafe,dimreduce,explain,schema,fuzzy]",
+  "cudf-polars-cu12; sys_platform == 'linux'",
+  "panelary[ml,scipy,progress,seasonality,forecasting,automl,lightgbm,catboost,xgboost,ann,fast,llm,viz,cafe,dimreduce,explain,schema,fuzzy,pyra,pyraboost]",
 ]
 # Documentation toolchain (mkdocs-material site under docs/, config in
 # mkdocs.yml). Kept out of `dev` so test/lint CI stays lean; the docs workflow

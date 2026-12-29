@@ -14,7 +14,7 @@ panels. It is one of ten sibling plans written in parallel (§13 lists them). It
 deliberately reverses one line of `plans/done/econometric-integration-plan.md` §10,
 which parked "modern DiD (Callaway-Sant'Anna, synthetic DiD)" until "Panelary
 deliberately moves there". This is that move. The justification is the named caller
-in §14, and nothing here ships publicly without it (AGENTS.md).
+in §14, and nothing here ships publicly without it.
 
 The core stays **numpy + polars**. scipy, sklearn and cvxpy never appear on an import
 path. numba is optional behind the existing `fast` extra and gets a single kernel. The
@@ -282,8 +282,8 @@ record is `method, control, anticipation, base_period, covariate_timing, timing
 ("ex_post"|"as_of"), n_boot, seed, multiplier, solver, converged, n_iter,
 kkt_residual, critical_value, dropped_units, unidentified_cells, warnings`. Each result
 also has `.summary()`, `.aggregate(kind)` and `.to_json()`. `to_json()` includes
-`produced_by="panelary.counterfactual.<fn>@<version>"`, which mirrors the Vedex engine's
-`Evidence.produced_by` convention (`vedex/schema/diagnosis.py`).
+`produced_by="panelary.counterfactual.<fn>@<version>"`, which mirrors the
+first caller's `Evidence.produced_by` convention.
 
 ---
 
@@ -926,39 +926,34 @@ M0 + M1 alone is shippable and is what the caller needs. Do not start M3 before
 
 ## 14. Caller
 
-> AGENTS.md: **"No new public surface without a named caller in the engine, and a test
-> in the engine that exercises it."** This plan is bound by that rule. M0–M1 internals
+> Caller rule (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)):
+> **"No new public surface without a named caller in the engine, and a test in the engine
+> that exercises it."** "The engine" is the first caller's codebase. This plan is bound by that rule. M0–M1 internals
 > may be built and tested inside panelary. **Public exports (M8) wait for the engine
 > test.**
 
 **Primary caller: staggered re-test effect measurement.**
 
-- Vedex's journey is Assess → Diagnose → Recommend → Improve → Re-test.
-  Clients adopt a remediation at different dates. Legitimate remediations include
-  changing the model, using deterministic code, adding human review, or not automating.
-  Each client is re-assessed on **newly generated sealed test sets**, never a replay.
+- Users of a model test it, change something and test it again, each on a different date.
+  The change can be a new model, deterministic code, human review, or no automation.
+  Each re-test uses a **newly generated test set**, never a replay.
 - "Did the remediation reduce the silent-error rate, and by how much?" is a staggered
-  adoption design. The panel is client × assessment round, the outcome is the error
-  rate, and not-yet-treated clients are the controls.
+  adoption design. The panel is user × test round, the outcome is the error rate, and
+  not-yet-treated users are the controls.
 - Static TWFE is exactly the estimator §1.1 shows to be wrong here. The caller needs M1
   plus M2's small-N randomization inference.
-- A single client's intervention, with the other clients as donors, needs M3 (SDID/SC).
+- A single user's intervention, with the other users as donors, needs M3 (SDID/SC).
 
 **Where it lives.**
 
-- In `vedex-engine/src/vedex/quant/`, the caller location AGENTS.md names. It does not
-  exist yet.
-- **Not** in `diagnose/`: the engine's `_firewall.py` forbids `diagnose/` from importing
-  `panelary`, because cause assignment must not see what we sell.
+- In a package of quantitative checks in the engine. It does not exist yet.
 - Results enter reports through `to_json()` with `produced_by`.
-- The estimator does not choose the report label. Whether an affiliated service
-  materially helped ("Performance Evaluation" vs "Independent Assurance", STRATEGY) is
-  the engine's call, recorded next to the estimate.
+- The estimator does not choose the report label. That is the engine's call, recorded
+  next to the estimate.
 
-**Secondary caller (M6).** Deterministic reference values for event-type assessment
-items: an abnormal return or CAR computed point-in-time with an audited estimation
-window. This is the kind of number an assessed AI is often silently wrong about. No
-sealed item appears in any panelary test, fixture or doc.
+**Secondary caller (M6).** Deterministic reference values for event-type questions: an
+abnormal return or CAR computed point-in-time with an audited estimation window. This is
+the kind of number a model is often silently wrong about.
 
 **M5 has no named caller.** IFE/MC stays unbuilt until one exists.
 

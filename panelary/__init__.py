@@ -27,7 +27,7 @@ from panelary.namespaces import ts as _ts
 from panelary.registry import FeatureRegistry, FeatureSpec, register_feature, registry
 
 #: Kept in step with ``[project] version`` in ``pyproject.toml``.
-__version__ = "0.5.2"
+__version__ = "0.6.0"
 
 # Load the three lightweight package initializers before binding the verbs.
 # Otherwise a later `import panelary.select` replaces the callable on its parent.
@@ -186,6 +186,8 @@ __all__ += [*_DEFERRED_EXPORTS, *_DEFERRED_SYMBOLS]
 #:                `covariance-and-market-state.md` section 4.1)
 #:   evolve       ~7-10 ms, and it registers its 52 operator FeatureSpecs,
 #:                which a light `import panelary` has no reason to carry
+#:   pyra         the Pyra models: numpy at import, SciPy or CatBoost when a
+#:                model is used
 #:
 #: They resolve on first attribute access via the PEP 562 hook below, so
 #: ``pn.forecasting`` works without making every ``import panelary``
@@ -199,6 +201,7 @@ _LAZY_SUBMODULES = (
     "embed",
     "covariance",
     "evolve",
+    "pyra",
 )
 
 

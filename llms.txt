@@ -13,14 +13,14 @@ Project URLs:
 
 - Project/brand name: Panelary. Distribution and Python import name: `panelary` (one name, no alias). The conventional import is `import panelary as pn`. The pre-0.4.0 names `polars_features` and `PanelKit` are retired and no longer resolve.
 - Requires Python >= 3.10. Mandatory dependencies are only `numpy` and `polars>=1.33.0`; everything heavier is an optional extra.
-- Install with `python -m pip install panelary`. In the same environment use `python -m pip install "panelary[recommended]"` for the batteries-included set (`ml`, `scipy`, `seasonality`, `cafe`), or `[all]` for every real feature extra. There are 23 extras: `ml`, `scipy`, `progress`, `seasonality`, `forecasting`, `automl`, `lightgbm`, `catboost`, `xgboost`, `ann`, `fast`, `llm`, `gpu`, `viz`, `cafe`, `dimreduce`, `explain`, `schema`, `fuzzy`, the bundles `recommended` and `all`, and the toolchains `docs` and `dev`.
+- Install with `python -m pip install panelary`. In the same environment use `python -m pip install "panelary[recommended]"` for the batteries-included set (`ml`, `scipy`, `seasonality`, `cafe`), or `[all]` for every feature extra (`gpu` on Linux only). There are 25 extras: `ml`, `scipy`, `progress`, `seasonality`, `forecasting`, `automl`, `lightgbm`, `catboost`, `xgboost`, `ann`, `fast`, `llm`, `gpu`, `viz`, `cafe`, `dimreduce`, `explain`, `schema`, `fuzzy`, `pyra`, `pyraboost`, the bundles `recommended` and `all`, and the toolchains `docs` and `dev`.
 - A missing optional dependency raises an actionable error naming the extra to install (via `panelary._internal._deps.require`), never a bare ImportError.
 
 ## The golden path
 
 Each workflow stage has one top-level verb on the `pn` namespace, fronting the subpackage that does the work. Reach for the underlying classes for the full parameter surface.
 
-- `pn.impute` — point-in-time imputation (CAFE and simpler baselines).
+- `pn.impute` — point-in-time imputation (CAFE, `method="pyra"` and simpler baselines).
 - `pn.features` — bulk and per-column leak-safe feature generation.
 - `pn.select` — feature selection under purged cross-validation.
 - `pn.reduce` — latent factors and dimensionality reduction.
@@ -38,10 +38,10 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 - Leak-safe Pipeline: sklearn-style `fit`/`transform` pipeline where scalers and selectors are fit per fold.
 - Purged cross-validation: `PurgedKFold` and `CombinatorialPurgedCV` (CPCV) apply purging and embargo to remove train/test leakage around fold boundaries. `embargo` / `horizon` take integers (time steps) or calendar durations (`"5d"`, `"1mo"`, `timedelta`, business days `"5bd"` / `BusinessDays`).
 - Point-in-time join: `pn.asof_join` (also `PanelFrame.asof_join`) is bitemporal — each row `(entity, t)` sees a vintage only once `knowledge_time + lag <= t`.
-- Expression namespaces: operators are called as `pl.col(...).<namespace>.<name>(...)` across the `panel`, `xs`, `ts` and `factor` namespaces. `.panel` implies `.over(entity)`; `.xs` implies `.over(time)`. Typed `.pyi` stubs ship in the wheel.
-- Operator registry: `pn.registry` holds a `FeatureSpec` per operator recording signature, input/output shape, tier, `panel_safe`/`leakage_safe` flags, and provenance/license. `registry.to_records()` serialises it, `registry.to_llms_txt()` renders a machine-readable operator catalogue, and `registry.audit()` checks that every operator is permissively licensed. 60 operators are registered by `import panelary` (`ts`=46, `xs`=7, `factor`=4, `panel`=3); `panelary.shape` registers 10 more in a `shape` namespace on first use, and `panelary.evolve` 52 in `evolve`.
+- Expression namespaces: operators are called as `pl.col(...).<namespace>.<name>(...)` across the `panel`, `xs`, `ts` and `catch22` namespaces. The expression forms carry no grouping of their own: add `.over(entity)` after `.panel` and `.ts` operators, and `.over(time)` after `.xs` operators. The frame forms (`df.panel.<op>`, `df.xs.<op>`) take the key as a required `over=`. Typed `.pyi` stubs for `.panel` and `.xs` ship in the wheel.
+- Operator registry: `pn.registry` holds a `FeatureSpec` per operator recording signature, input/output shape, tier, `panel_safe`/`leakage_safe` flags, and provenance/license. `registry.to_records()` serialises it, `registry.to_llms_txt()` renders a machine-readable operator catalogue, and `registry.audit()` checks that every operator is permissively licensed. 79 operators are registered by `import panelary` (`ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2); `panelary.shape` registers 10 more on first use, `panelary.covariance` 8 and `panelary.evolve` 52.
 
-## Shipped modules (0.5.2)
+## Shipped modules (0.6.0)
 
 - `pn.core` — the correctness kernel: `PanelFrame`, leak-safe `Pipeline`, `PanelTransformer`/`PanelEstimator` protocols, purged model selection.
 - `pn.transform` — panel-native, leak-safe preprocessing transformers: `TimeSeriesScaler`, `CrossSectionalScaler`, `CrossSectionalRank`, `Neutralize`, `FracDiff`.
@@ -68,11 +68,16 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 - `pn.synth` — seeded synthetic panels with planted ground truth (`generate_panel`, `SynthConfig`, `sample_config`), bitemporal vintages, and `check_planted_lag`, a leak detector keyed to the planted signal's known lag.
 - `pn.shape` — shape algebra: compress / lift / factorize / sketch a named axis; trailing time-axis transforms by default (PAA, Spectral, Delay), numpy randomized PCA, seeded sparse/SRHT projections, real-column ID/CUR, partial Tucker; `explain()` and `plan()` budgets. Also via `pn.reduce(method="rsvd"|...)` and `pn.features(method="delay"|"spectral")`.
 - `pn.embed` — leak-safe numerical embeddings from trailing windows: `QuantEmbedder`, `RandIntC22`, `HydraEmbedder`, `RandomFourierFeatures`, `TensorSketch` (stateless, `fit_is_empty` enforced), `CausalMiniRocket` (prefix-safe MiniRocket-PPV), `CrossRocket` (random operators across the cross-section), `EmbeddingCompressor`, `PreValidatedRidge`, `CrossSectionalEmbedder`; `pn.catch22.catch22_batch` for vectorised catch22.
+- `pn.weights`, `pn.sample`, `pn.sizing` — label concurrency and sample weights, event sampling, bars and sequential bootstrap, bet sizing.
+- `pn.covariance` — as-of covariance estimators, market-state and cross-sectional distribution features.
+- `pn.conformal` — conformal prediction intervals for panel forecasts.
+- `pn.evolve` — evolutionary search for causal formulas, with a trial ledger and a holdout.
+- `pn.pyra` — nine fast models for one CPU, no GPU (`pip install "panelary[pyra]"`). On a panel: `pn.pyra.impute`, `.cluster`, `.map`, `.forecast`, `.detect`, `.monitor`, `.change`, `.select`, all called as `f(df, *, entity=, time=, ...)`; classes `PyraImpute` … `PyraSelect` for arrays; `PyraBoost` (`[pyraboost]`) for tables. Point in time: impute, forecast, monitor, cluster with `at=`. Not point in time: detect and change read the whole recording. `select` reads the target: call it per fold. Guide: https://sovai-research.github.io/panelary/user-guide/pyra/
 - `pn.assert_no_lookahead`, `pn.testing` — the leakage verifier and test helpers.
 
 ## Docs
 
-- [README](./README.md): positioning, install, 60-second quickstart.
+- [README](./README.md): positioning, install, one worked example, the extras.
 - [AGENTS.md](./AGENTS.md): the agent-facing contract — setup, build/lint/type-check/test commands, invariants, conventions, and what not to do.
 - [Quickstart](./docs/quickstart.md): getting started.
 - [Installation](./docs/installation.md): extras and optional dependencies.
@@ -95,5 +100,4 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 ## Optional
 
 - functime upstream (Apache-2.0): https://github.com/functime-org/functime
-- Legacy functime documentation: https://docs.functime.ai/
 - Polars: https://pola.rs/

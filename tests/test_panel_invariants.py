@@ -709,26 +709,30 @@ def test_sorted_panel_is_not_measurably_slower_than_raw_polars():
 
     `with_columns` has always called `collect_schema()` (tens of microseconds);
     the guard adds a frozenset lookup and one `meta.output_name()`. Generous
-    bound, `min` of three runs: this catches an accidental collect or a
-    per-row scan, not a percent.
+    bound: this catches an accidental collect or a per-row scan, not a percent.
+
+    The two are timed in short blocks that take turns, and the best block of each
+    counts. A busy moment on a shared machine then hits both or neither.
     """
     df = _walk_panel()
     pf = PanelFrame(df, entity="entity", time="time").sort_panel()
     lf = df.lazy()
-    reps, iterations = 3, 300
+    rounds, iterations = 60, 30
 
     def _time_it(fn) -> float:
-        best = float("inf")
-        for _ in range(reps):
-            start = _time.perf_counter()
-            for _ in range(iterations):
-                fn()
-            best = min(best, _time.perf_counter() - start)
-        return best
+        start = _time.perf_counter()
+        for _ in range(iterations):
+            fn()
+        return _time.perf_counter() - start
 
-    # What the method has always done, minus the panel bookkeeping.
-    baseline = _time_it(lambda: lf.with_columns(_lag_expr()).collect_schema().names())
-    guarded = _time_it(lambda: pf.with_columns(_lag_expr()))
+    baseline = guarded = float("inf")
+    for _ in range(rounds):
+        # What the method has always done, minus the panel bookkeeping.
+        baseline = min(
+            baseline,
+            _time_it(lambda: lf.with_columns(_lag_expr()).collect_schema().names()),
+        )
+        guarded = min(guarded, _time_it(lambda: pf.with_columns(_lag_expr())))
     assert guarded < baseline * 3.0, (
         f"PanelFrame.with_columns on a known-sorted panel took {guarded:.4f}s "
         f"vs {baseline:.4f}s for the underlying polars work"

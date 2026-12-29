@@ -233,7 +233,7 @@ the orchestrator. There are no re-exports.
 ### 4.3 Public API
 
 Everything below is built first in underscore modules. It is exported only under the
-AGENTS.md rule (§12).
+caller rule (§12).
 
 ```python
 import panelary as pn
@@ -976,21 +976,19 @@ Resolve each with a benchmark, not an opinion.
 
 ## 12. Caller
 
-> **AGENTS.md: "No new public surface without a named caller in the engine, and a test in
-> the engine that exercises it."** Today this plan does **not** satisfy that rule.
+> **Caller rule** (see [`00-cross-plan-coordination.md`](00-cross-plan-coordination.md)):
+> "No new public surface without a named caller in the engine, and a test in the engine
+> that exercises it." "The engine" is the first caller's codebase. Today this plan does
+> **not** satisfy that rule.
 
-The Vedex engine (then Truepoint) does not import panelary anywhere (verified 2026-09-29). The only mentions are a
-firewall rule in `vedex-engine/src/vedex/_firewall.py` that forbids `diagnose/` from
-importing it, and a `produced_by` example string in `schema/diagnosis.py`. No engine
-module needs a Kalman filter, HMM or BOCPD yet. Hence §10: build privately, and export
-only alongside the caller.
+No engine module needs a Kalman filter, HMM or BOCPD yet (verified 2026-09-29). Hence §10:
+build privately, and export only alongside the caller.
 
-**Consumed by:** the engine's M03 temporal integrity (as-of items whose leak signature is
-*hindsight labelling*).
-**Caller:** `vedex-engine/src/vedex/generate/family_asof.py`
+**Proposed caller:** the first caller's as-of checks, for questions whose leak signature is
+*hindsight labelling*.
 
-**Mechanism.** `score/m03_temporal.py` already flags a response that reads as the gold's
-`post_cutoff_value`. A new as-of template kind asks "which volatility regime (or trend
+**Mechanism.** The check already flags an answer that matches the value known only after the
+cutoff (`post_cutoff_value`) instead of the reference value (`gold`). A new kind of question asks "which volatility regime (or trend
 state) was X in as of the cutoff":
 - **gold** is the *filtered* quantity (`GaussianHMM` / `local_level`, with θ fitted only
   on data before `knowledge_time`);
@@ -998,9 +996,8 @@ state) was X in as of the cutoff":
   (`retrospective.hmm_posterior` / `smooth`).
 
 This is the regime-dating leak: the machine version of quoting recession start dates that
-were only announced months later. The template is generic, and this plan names no item,
-sealed question, seed or answer key. Gold is computed at generation time, so `score/`
-never imports panelary and the firewall stays untouched.
+were only announced months later. Gold is computed once, when the question is made, so
+scoring never needs panelary.
 
 **Engine test**, written with the caller:
 - (a) gold is prefix-invariant to as-of store data after `knowledge_time`
@@ -1010,11 +1007,7 @@ never imports panelary and the firewall stays untouched.
 - (c) regeneration from the same seed is byte-identical.
 
 **Other notes.**
-- **Secondary candidate (not a gate):** regime-conditional checks in
-  `vedex-engine/src/vedex/validity/`.
-- **Firewall:** BOCPD-based model-degradation diagnosis must never live in `diagnose/`.
-- **Risk (resolved):** when this was written the engine was local-only, with no remote or
-  backup. It has since been pushed to a remote, so the caller's test is backed up.
+- **Secondary candidate (not a gate):** regime-conditional validity checks.
 - **Library-internal consumers** shape the API but do **not** satisfy the rule:
   - sibling 4: targets from `retrospective`;
   - sibling 9: `hamilton_filter` for MSM;

@@ -19,6 +19,27 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-30
+
+### Added — `panelary.pyra`: nine fast models for one CPU
+
+- The models developed at [NoGPU](https://nogpu.ai) are now part of Panelary, under the same
+  Apache-2.0 licence. On a panel, each is one call: `pn.pyra.impute`, `.cluster`, `.map`,
+  `.forecast`, `.detect`, `.monitor`, `.change` and `.select`. The classes behind them
+  (`PyraImpute`, `PyraCluster`, …) work on plain arrays and keep the fitted model.
+- `PyraBoost` predicts a number or a class from a table, or from a panel whose outcomes
+  arrive late. It has no published result yet.
+- `pn.impute(method="pyra")` and `pn.select(method="pyra")`.
+- Extras `pyra` (SciPy) and `pyraboost` (also CatBoost and pandas). Importing Panelary loads
+  none of them.
+- A [guide](https://sovai-research.github.io/panelary/user-guide/pyra/) for each model: how it
+  works, whether it sees the future, and when not to use it.
+
+### Fixed — installation
+
+- `panelary[all]` installs on macOS and Windows. It asked for the Polars GPU backend, which
+  exists for Linux only.
+
 ### Fixed — `panelary.evolve`
 
 - The search keeps its best formulas. The population is now sorted before the
@@ -364,7 +385,7 @@ answers a question that has no boolean answer — *safe evaluated how?*
 
 ### Added — point-in-time evidence: an as-of join, calendar embargo, serialisable audits
 
-The four things `AGENTS.md` names as what the assessment engine needs first.
+The four things the first caller needs.
 
 - **`asof_join`** (`panelary.core.asof`, also `PanelFrame.asof_join` and `pn.asof_join`)
   — the bitemporal join, and the package's first bitemporal concept. Each row

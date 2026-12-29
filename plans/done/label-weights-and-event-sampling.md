@@ -896,19 +896,17 @@ M5 is independent of M2–M4 and can run in parallel.
 
 ## 13. Caller
 
-`AGENTS.md`: *"No new public surface without a named caller in the engine, and a
-test in the engine that exercises it."* **This rule is not yet satisfied.** The
-engine (`vedex-engine`, then Truepoint) does not import Panelary, `vedex-engine/src/vedex/quant/`
-does not exist, and `vedex/_firewall.py` forbids `diagnose/` from importing
-`panelary` at all. The user explicitly asked for this plan; the rule still
-applies to what ships.
+Caller rule (see [`00-cross-plan-coordination.md`](../todo/00-cross-plan-coordination.md)):
+*"No new public surface without a named caller in the engine, and a test in the
+engine that exercises it."* "The engine" is the first caller's codebase. **This
+rule is not yet satisfied:** the engine does not import Panelary. The user
+explicitly asked for this plan; the rule still applies to what ships.
 
-The honest candidate caller, if the engine grows the `quant/` package AGENTS.md
-names: a financial-ML backtest assessment that reports (a) `weights.effective_n`
+The honest candidate caller, if the engine grows a package of quantitative
+checks: a financial-ML backtest check that reports (a) `weights.effective_n`
 / N — how many independent labels a submitted backtest really has — and (b)
-re-scores the client's model under `PurgedKFold` with `FoldWeights`, both as
-`Evidence(kind=STATIC_ANALYSIS)`. That is directly "how often is this financial
-AI silently wrong?". Recommendation: **M1 proceeds** (it hardens existing surface
+re-scores the submitted model under `PurgedKFold` with `FoldWeights`, both as
+report records. Recommendation: **M1 proceeds** (it hardens existing surface
 — the purge — and adds three read-only weight functions); **M2–M7 wait for the
 engine to name the caller and add its test.**
 

@@ -12,8 +12,8 @@
 [![Docs](https://img.shields.io/badge/docs-sovai--research.github.io-informational.svg)](https://sovai-research.github.io/panelary/)
 
 [Documentation](https://sovai-research.github.io/panelary/) ·
-[Quickstart](https://github.com/sovai-research/panelary/blob/HEAD/docs/quickstart.md) ·
-[Leakage & correctness](https://github.com/sovai-research/panelary/blob/HEAD/docs/leakage.md) ·
+[Quickstart](https://sovai-research.github.io/panelary/quickstart/) ·
+[Leakage & correctness](https://sovai-research.github.io/panelary/leakage/) ·
 [Contributing](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md)
 
 </div>
@@ -31,19 +31,68 @@ Panelary is a feature-engineering and machine-learning toolkit for **panel data*
 - **Panel-first** — the panel (entity × time) is the unit of work, not a bag of rows.
 - **Polars-native & lazy** — every transform is a Polars expression; nothing computes until you `.collect()`.
 - **sklearn-familiar** — `fit` / `transform` / `Pipeline`, the API you already know.
-- **Check for lookahead** — replay a decision with dated releases and test features by changing future inputs.
+- **Checkable for lookahead** — replay a decision with dated releases and test features by changing future inputs.
 - **Light to install** — the required footprint is `numpy` + `polars`. Everything heavier is an optional extra, imported lazily at first use.
 
 ## Installation
 
-Use Python 3.10+ in a fresh environment. Install Panelary from [PyPI](https://pypi.org/project/panelary/).
+Panelary needs Python 3.10 or newer. Make a fresh environment and install it from
+[PyPI](https://pypi.org/project/panelary/).
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 python -m pip install panelary
 ```
 
-For [uv](https://docs.astral.sh/uv/) and optional features, see the
-[installation guide](https://github.com/sovai-research/panelary/blob/HEAD/docs/installation.md).
+There is nothing to compile, and no GPU is needed. For [uv](https://docs.astral.sh/uv/)
+and the optional features, see the [installation guide](https://sovai-research.github.io/panelary/installation/).
+
+## Fast models, no GPU
+
+`pn.pyra` holds nine models that need one ordinary CPU. Each takes a panel and has one
+default setting.
+
+```bash
+pip install "panelary[pyra]"
+```
+
+```python
+import numpy as np
+import polars as pl
+import panelary as pn
+
+hour = np.arange(500)
+day = np.sin(2 * np.pi * hour / 24)
+noise = np.random.default_rng(0).normal(scale=0.1, size=(2, 500))
+df = pl.DataFrame({
+    "sensor": "roof",
+    "hour": hour,
+    "inside": 20 + day + noise[0],
+    "outside": 12 + 4 * day + noise[1],
+}).with_columns(
+    pl.when(pl.col("hour") % 60 > 5).then("inside").alias("inside")  # six hours missing
+)
+
+filled = pn.pyra.impute(df, entity="sensor", time="hour")
+```
+
+| Job | Function |
+| --- | --- |
+| Fill gaps, from the past only | [`pn.pyra.impute`](https://sovai-research.github.io/panelary/user-guide/pyra/impute/) |
+| Group similar things | [`pn.pyra.cluster`](https://sovai-research.github.io/panelary/user-guide/pyra/cluster/) |
+| Map complex data | [`pn.pyra.map`](https://sovai-research.github.io/panelary/user-guide/pyra/map/) |
+| Forecast many series | [`pn.pyra.forecast`](https://sovai-research.github.io/panelary/user-guide/pyra/forecast/) |
+| Spot odd readings in a finished recording | [`pn.pyra.detect`](https://sovai-research.github.io/panelary/user-guide/pyra/detect/) |
+| Watch a live stream | [`pn.pyra.monitor`](https://sovai-research.github.io/panelary/user-guide/pyra/monitor/) |
+| Find where a finished recording changed | [`pn.pyra.change`](https://sovai-research.github.io/panelary/user-guide/pyra/change/) |
+| Choose useful columns | [`pn.pyra.select`](https://sovai-research.github.io/panelary/user-guide/pyra/select/) |
+| Predict from a table or a panel | [`pn.pyra.PyraBoost`](https://sovai-research.github.io/panelary/user-guide/pyra/boost/) |
+
+[NoGPU](https://nogpu.ai), which we also run, measures them beside the best published CPU and
+GPU methods and shows where they lose. PyraBoost has no published result yet. The
+[guide](https://sovai-research.github.io/panelary/user-guide/pyra/) says which of them see
+the future, and when not to use each one.
 
 ## Replay a decision
 
@@ -87,24 +136,27 @@ The core uses only `numpy` and `polars`. Install extras for the features you nee
 ```bash
 pip install "panelary[recommended]"   # batteries included: ml, scipy, seasonality, cafe
 pip install "panelary[cafe,explain]"  # pick exactly what you need
-pip install "panelary[all]"           # every optional feature set
+pip install "panelary[all]"           # everything, a large download
 ```
 
 | Extra | Unlocks |
 | --- | --- |
 | `ml` | scikit-learn-backed estimators, selection, reduction, clustering |
 | `scipy` | scientific kernels used by feature extraction, catch22, metrics |
+| `seasonality` | holiday/calendar effects (Fourier terms need nothing) |
+| `pyra`, `pyraboost` | the [Pyra models](#fast-models-no-gpu): SciPy, and CatBoost for `PyraBoost` |
 | `cafe` | CAFE point-in-time imputation (`CafeImputer` / `cafe_impute`) |
 | `explain` | SHAP / Shapley-interaction feature attribution |
 | `dimreduce` | UMAP non-linear dimensionality reduction |
 | `lightgbm`, `xgboost`, `catboost` | gradient-boosting back-ends |
 | `forecasting`, `automl` | the functime-derived forecasting and AutoML paths |
-| `seasonality` | holiday/calendar effects (Fourier terms need nothing) |
+| `schema`, `fuzzy` | declarative schemas for `pn.quality`, faster fuzzy matching for `pn.clean` |
 | `llm` | LLM-assisted panel analysis |
 | `viz` | Plotly plotting helpers |
-| `gpu` | the Polars GPU engine (`.collect(engine="gpu")`) |
+| `gpu` | the Polars GPU engine (`.collect(engine="gpu")`), Linux with CUDA 12 |
 | `ann`, `fast`, `progress` | approximate nearest neighbours, numba JIT, progress bars |
-| `recommended`, `all` | curated bundles |
+| `recommended` | the usual choice: `ml`, `scipy`, `seasonality` and `cafe` |
+| `all` | every feature extra (`gpu` on Linux only) |
 
 Development and documentation toolchains are `dev` and `docs`; see [`CONTRIBUTING.md`](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md).
 
@@ -114,7 +166,7 @@ Each stage of the workflow has one obvious entry point on the top-level `pn` nam
 
 | Stage | Verb | What it covers |
 | --- | --- | --- |
-| Fill gaps | `pn.impute` | Point-in-time imputation: CAFE and simpler baselines |
+| Fill gaps | `pn.impute` | Point-in-time imputation: CAFE, PyraImpute and simpler baselines |
 | Engineer | `pn.features` | Bulk and per-column leak-safe feature generation |
 | Narrow | `pn.select` | Feature selection under purged cross-validation |
 | Compress | `pn.reduce` | Latent factors and dimensionality reduction |
@@ -125,7 +177,7 @@ Each stage of the workflow has one obvious entry point on the top-level `pn` nam
 
 Full signatures live in the [documentation](https://sovai-research.github.io/panelary/).
 
-The [Quickstart](https://github.com/sovai-research/panelary/blob/HEAD/docs/quickstart.md) builds a synthetic price panel and walks through
+The [Quickstart](https://sovai-research.github.io/panelary/quickstart/) builds a synthetic price panel and walks through
 feature extraction, labels, imputation and purged cross-validation.
 
 ## What's inside
@@ -145,6 +197,12 @@ feature extraction, labels, imputation and purged cross-validation.
 | Leak-safe, panel-aware SHAP attribution | `pn.explain` |
 | Explosive-regime, bubble and change-point detection (GSADF/BSADF, CUSUM/FOCuS) | `pn.detect` |
 | Purged and combinatorial-purged CV, deflated Sharpe, PBO | `pn.core`, `pn.validation` |
+| Label concurrency, sample weights, event sampling, bet sizing | `pn.weights`, `pn.sample`, `pn.sizing` |
+| As-of covariance and market state | `pn.covariance` |
+| Nonlinear dependence and feature screening | `pn.depend` |
+| Shape algebra and trailing-window embeddings | `pn.shape`, `pn.embed` |
+| Evolutionary search for causal formulas | `pn.evolve` |
+| Data checks, point-in-time cleaning, synthetic panels | `pn.quality`, `pn.clean`, `pn.synth` |
 | 100+ Polars-native feature extractors (`ts` namespace), catch22, `extract_features` | `pn.feature_extractors`, `pn.catch22` |
 | Forecasting (linear, kNN, GBM, conformal, censored, AutoML) | `pn.forecasting`, `pn.models` |
 | Metrics, evaluation, backtesting, seasonality, LLM analysis | `pn.metrics`, `pn.evaluation`, `pn.backtesting`, `pn.seasonality`, `pn.llm` |
@@ -153,7 +211,7 @@ feature extraction, labels, imputation and purged cross-validation.
 
 Every operator also registers a machine-readable `FeatureSpec` in `pn.registry` carrying its safety contract, provenance and license (79 registered by `import panelary`: `ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2; 149 once the lazy `covariance` (8), `evolve` (52) and `shape` (10) packages load).
 
-See [`CHANGELOG.md`](https://github.com/sovai-research/panelary/blob/HEAD/CHANGELOG.md) for release history and [the roadmap](https://github.com/sovai-research/panelary/blob/HEAD/docs/roadmap.md) for what is next.
+See [`CHANGELOG.md`](https://github.com/sovai-research/panelary/blob/HEAD/CHANGELOG.md) for release history and [the roadmap](https://sovai-research.github.io/panelary/roadmap/) for what is next.
 
 ## How Panelary fits in the ecosystem
 
@@ -167,8 +225,8 @@ Panelary is opinionated about **panel-native correctness and ML workflow**, and 
 ## Documentation
 
 - [Documentation site](https://sovai-research.github.io/panelary/)
-- [Quickstart](https://github.com/sovai-research/panelary/blob/HEAD/docs/quickstart.md) · [Installation](https://github.com/sovai-research/panelary/blob/HEAD/docs/installation.md) · [Roadmap](https://github.com/sovai-research/panelary/blob/HEAD/docs/roadmap.md)
-- [Leakage & correctness-by-construction](https://github.com/sovai-research/panelary/blob/HEAD/docs/leakage.md)
+- [Quickstart](https://sovai-research.github.io/panelary/quickstart/) · [Installation](https://sovai-research.github.io/panelary/installation/) · [Roadmap](https://sovai-research.github.io/panelary/roadmap/)
+- [Leakage & correctness-by-construction](https://sovai-research.github.io/panelary/leakage/)
 - [Contributing](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md) · [`AGENTS.md`](https://github.com/sovai-research/panelary/blob/HEAD/AGENTS.md) (the contract for coding agents)
 - [`llms.txt`](https://github.com/sovai-research/panelary/blob/HEAD/llms.txt) (a compact machine-readable overview)
 

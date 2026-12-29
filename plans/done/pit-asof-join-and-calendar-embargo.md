@@ -13,17 +13,16 @@
 > `docs/api-reference/{leakage,cross-validation,panel-frame}.md`. Deferred: a
 > sweep over a *registry namespace* (specs are operators with parameters, not
 > expressions -- there is nothing to audit until someone binds arguments);
-> top-level `pn.*` exports (orchestrator-owned); the engine-side adapter in
-> `vedex/quant/` (not this repo).
+> top-level `pn.*` exports (orchestrator-owned); the caller-side
+> adapter (not this repo).
 
 **Stage:** build contract, written after the fact (the work had no plan file).
-**Customer:** the Vedex assessment engine (`AGENTS.md`), caller
-`vedex-engine/src/vedex/quant/` -- leakage findings become
-`Evidence(kind=STATIC_ANALYSIS)` in an assessment report.
+**First caller:** a reporting engine outside this repo. Leakage findings become
+`Evidence(kind=STATIC_ANALYSIS)` records in its report.
 
-## What the engine consumes
+## What the first caller consumes
 
-| Engine need | Panelary surface |
+| Need | Panelary surface |
 | --- | --- |
 | A leakage finding as report evidence | `CompileResult.to_json()`, `FeatureSetAudit.to_json()`, `PipelineAudit.to_json()` |
 | A whole feature set checked in one call | `panelary.leakage.audit_features({name: expr}, time=, entity=)` |

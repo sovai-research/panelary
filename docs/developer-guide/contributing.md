@@ -72,8 +72,8 @@ uv run pre-commit install --install-hooks
 5. **Run the tests**:
 
 ```bash
-# the 40-minute forecasting suite runs nightly, not on every change
-uv run pytest -q --ignore=tests/test_forecasting.py
+# tests/test_forecasting.py is slow and not part of CI: run it when you change forecasting
+uv run pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
 ```
 
 **Without uv.** Nothing here requires it; the equivalents are
@@ -90,8 +90,8 @@ The Python package lives under `panelary/` and the suite under `tests/`. To run 
 tests:
 
 ```bash
-uv run pytest -q --ignore=tests/test_forecasting.py
-# or: make test
+uv run pytest -q tests/test_factor.py    # the file you are working on
+make test                                # everything CI runs
 ```
 
 `pre-commit` checks will run before any commit. To lint, format and type-check the tree

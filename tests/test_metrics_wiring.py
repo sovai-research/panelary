@@ -2,7 +2,7 @@
 
 The module was documented (`docs/api-reference/multi-objective.md`, navigated by
 `mkdocs.yml`) long before it was importable as an attribute of `panelary.metrics`
--- defect B2 in `plans/todo/layout-build-contract.md`. These tests fail if the
+-- defect B2 in `plans/done/layout-build-contract.md`. These tests fail if the
 re-export is ever dropped again, or if the docs page starts promising a name the
 package does not export.
 """

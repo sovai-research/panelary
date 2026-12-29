@@ -362,7 +362,7 @@ class RFSVForecaster(PanelTransformer): ...     # M6: H fitted per fold
 * **No `.panel` expression for the OHLC estimators.** A four-column estimator
   does not fit `pl.col(x).panel.op()`, and §2 shows the nested-expression form
   is 37–89× slower. A frame-level `df.panel.range_vol(...)` wrapper is
-  deferred until a caller asks for it (AGENTS.md rule).
+  deferred until a caller asks for it (§14).
 
 ### 6.4 `rs_vol` deprecation path (never silently change outputs)
 
@@ -809,32 +809,27 @@ used offline once to generate stored values and are never installed in CI. The
 
 M1 alone is shippable. Do not start M5 before the M4 MC suite is green, or M6
 before `rv_ss` / `rq` exist (M4). Each milestone after M2 needs its own named
-caller (AGENTS.md).
+caller (§14).
 
 ---
 
 ## 14. Caller
 
-> **AGENTS.md: "No new public surface without a named caller in the engine,
-> and a test in the engine that exercises it."**
+> **Caller rule** (see [`00-cross-plan-coordination.md`](../todo/00-cross-plan-coordination.md)):
+> "No new public surface without a named caller in the engine, and a test in the
+> engine that exercises it." "The engine" is the first caller's codebase.
 
-**Today there is none.** `vedex-engine/src/vedex/quant/` (the caller directory
-AGENTS.md names) does not exist, and nothing in `vedex-engine/src` computes
-volatility or spreads. The **proposed** caller:
+**Today there is none.** Nothing in the engine computes volatility or spreads. The
+**proposed** caller:
 
-* `vedex-engine/src/vedex/generate/family_computation.py`: a
-  computation-fidelity template kind whose gold answer is a trailing
+* The first caller's computation checks: a reference value that is a trailing
   range-volatility (M1) or OHLC-spread (M2) estimate over recorded OHLC, with
   the estimator, window, annualisation and invalid-bar policy stated. "Which
-  volatility?" is exactly the ambiguity that makes a financial agent silently
-  wrong. It is graded by the existing
-  `vedex-engine/src/vedex/score/m02_computation.py` numeric tolerance, unchanged.
-* Engine test: a `vedex-engine/tests/` case asserting the template's gold value
-  equals `panelary.econ.features.range_volatility(...)` on a synthetic fixture.
-  Synthetic data only; no sealed items or answer keys may appear in panelary.
-* **Firewall**: `vedex-engine/src/vedex/_firewall.py` forbids `panelary` in
-  `diagnose/`. These estimators may enter only through `generate/` (answer keys)
-  or a future `quant/`, never `diagnose/`.
+  volatility?" is exactly the ambiguity that makes an answer silently wrong. It
+  is compared under the caller's existing numeric tolerance, unchanged.
+* Engine test: a case asserting that the reference value equals
+  `panelary.econ.features.range_volatility(...)` on a synthetic fixture.
+  Synthetic data only.
 
 Until that test exists, M1 does not start (M0). The `rs_vol` docs correction
 (§6.4 step 2) is a documentation fix with no new surface and may land

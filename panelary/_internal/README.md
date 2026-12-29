@@ -5,7 +5,7 @@ Private helper layer. **Not public API**, not documented, not covered by
 filesystem and skips underscore-prefixed names, which is the whole reason this
 directory can exist without adding an API obligation.
 
-The full rules live in `plans/todo/layout-build-contract.md`. Four of them bite
+The full rules live in `plans/done/layout-build-contract.md`. Four of them bite
 the moment you open a file in here:
 
 1. **This package is a leaf.** Nothing in `_internal/` may import from a public

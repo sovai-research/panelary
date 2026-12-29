@@ -1,7 +1,7 @@
 """Monte Carlo accuracy of the realized measures (``slow``, seeded).
 
 Every assertion reproduces a property the literature states and the plan
-(``plans/todo/ohlc-volatility-and-liquidity.md`` section 10.4) requires, with a
+(``plans/done/ohlc-volatility-and-liquidity.md`` section 10.4) requires, with a
 tolerance of at least three standard errors at the replication count used:
 
 * no noise, no jumps: every variance measure is unbiased for the integrated

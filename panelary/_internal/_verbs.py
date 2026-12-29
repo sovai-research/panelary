@@ -247,8 +247,8 @@ def impute(
     """Fill missing values in a panel, within each entity.
 
     Thin facade over :func:`panelary.preprocessing.impute` (the expression-based
-    methods) and :func:`panelary.preprocessing.cafe_impute` (the model-based
-    one). Only numeric feature columns are touched; the ``(entity, time)`` keys
+    methods) and the two models, :func:`panelary.preprocessing.cafe_impute` and
+    :func:`panelary.pyra.impute`. Only numeric feature columns are touched; the ``(entity, time)`` keys
     and any non-numeric columns pass through untouched and the input column
     order is preserved.
 
@@ -258,14 +258,14 @@ def impute(
         Long-format panel. A bare frame is wrapped with
         :func:`~panelary.core.panel_frame.as_panel` using ``entity`` / ``time``
         (defaulting to column 0 and column 1).
-    method : {"ffill", "cafe", "mean", "median", "fill", "bfill", "interpolate"} \
-or int or float, default "ffill"
+    method : {"ffill", "cafe", "pyra", "mean", "median", "fill", "bfill", \
+"interpolate"} or int or float, default "ffill"
         The fill rule. A number fills with that constant. See *Leak-safety*
         below -- the methods differ sharply in what they are allowed to see.
     columns : str or sequence of str, optional
         Restrict imputation to these numeric columns. Supported by
-        ``method="cafe"`` only; the expression-based methods always fill every
-        numeric feature column.
+        ``method="cafe"`` and ``method="pyra"``; the expression-based methods
+        always fill every numeric feature column.
     allow_leaky : bool, default False
         Acknowledge and silence the :class:`~panelary.preprocessing.LeakageWarning`
         raised by ``"bfill"`` / ``"interpolate"``.
@@ -274,7 +274,8 @@ or int or float, default "ffill"
     **kwargs
         Forwarded to :func:`~panelary.preprocessing.cafe_impute` when
         ``method="cafe"`` (``engine``, ``add_uncertainty``, ``add_anomaly``,
-        ``add_missingness``). Rejected for the other methods, which take no
+        ``add_missingness``) and to :func:`~panelary.pyra.impute` when
+        ``method="pyra"`` (``warmup``, ``preset``, ``season``). Rejected for the other methods, which take no
         further options. Note that ``add_recoverability=True`` is accepted by
         the signature but raises ``NotImplementedError``: CAFE does not expose
         the prior variance needed to normalise the score.
@@ -285,6 +286,7 @@ or int or float, default "ffill"
         The imputed panel, in the same container the caller passed in
         (``PanelFrame`` in, ``PanelFrame`` out; eager in, eager out). Columns
         that CAFE *adds* (e.g. ``add_uncertainty=True``) are appended at the end.
+        ``method="pyra"`` returns the rows sorted by entity and time.
 
     Raises
     ------
@@ -306,9 +308,10 @@ or int or float, default "ffill"
     Every method is ``panel_safe``: filling never crosses an entity boundary.
     They are **not** equally ``leakage_safe``, and the default is the safe one:
 
-    * ``"ffill"`` (default) and ``"cafe"`` are strictly **point-in-time**: a
-      filled cell at ``t`` uses only information available at ``t``. Safe
-      anywhere, including on a test fold.
+    * ``"ffill"`` (default), ``"cafe"`` and ``"pyra"`` are strictly
+      **point-in-time**: a filled cell at ``t`` uses only information available
+      at ``t``. Safe anywhere, including on a test fold. ``"pyra"`` learns from
+      the first ``warmup`` rows of each entity and leaves the gaps in them empty.
     * ``"mean"``, ``"median"``, ``"fill"`` use the entity's **whole-sample**
       statistic, so a value at ``t`` depends on observations after ``t``. Use
       them for exploration, or fit-per-fold via a transformer -- not on a full
@@ -334,6 +337,7 @@ or int or float, default "ffill"
     --------
     panelary.preprocessing.impute : the expression-based implementation.
     panelary.preprocessing.cafe_impute : the point-in-time model-based one.
+    panelary.pyra.impute : a faster point-in-time model, for related columns.
     panelary.imputation.CafeImputer : the same, as a pipeline step.
     """
     import polars as pl
@@ -344,8 +348,13 @@ or int or float, default "ffill"
 
     _EXPR_METHODS = ("mean", "median", "fill", "ffill", "bfill", "interpolate")
     is_constant = isinstance(method, (int, float)) and not isinstance(method, bool)
-    if not is_constant and method not in (*_EXPR_METHODS, "cafe"):
-        raise _unknown_method("impute", str(method), (*_EXPR_METHODS, "cafe"))
+    if not is_constant and method not in (*_EXPR_METHODS, "cafe", "pyra"):
+        raise _unknown_method("impute", str(method), (*_EXPR_METHODS, "cafe", "pyra"))
+
+    if method == "pyra":
+        from panelary.pyra import impute as pyra_impute
+
+        return pyra_impute(data, columns=columns, entity=entity, time=time, **kwargs)
 
     panel = as_panel(data, entity, time)
     ent, tim = panel.entity_col, panel.time_col
@@ -361,7 +370,7 @@ or int or float, default "ffill"
     else:
         if columns is not None:
             raise ValueError(
-                f"pn.impute: `columns` is only supported by method='cafe'; "
+                f"pn.impute: `columns` is only supported by method='cafe' and 'pyra'; "
                 f"method={method!r} fills every numeric feature column."
             )
         if kwargs:
@@ -402,14 +411,16 @@ def select(
     Thin facade over :mod:`panelary.select`: :func:`~panelary.select.mrmr`
     (supervised) and :func:`~panelary.select.pfa` /
     :func:`~panelary.select.variance` / :func:`~panelary.select.correlation`
-    (unsupervised). All four return names only -- they never mutate ``data``.
+    (unsupervised), and over :func:`panelary.pyra.select` (supervised). All return names only -- they never mutate ``data``.
 
     Parameters
     ----------
     data : PanelFrame | polars.DataFrame | polars.LazyFrame
         Long-format panel holding the candidate features (and ``target``).
-    method : {"mrmr", "pfa", "variance", "correlation"}, default "mrmr"
+    method : {"mrmr", "pyra", "pfa", "variance", "correlation"}, default "mrmr"
         * ``"mrmr"`` -- minimum-Redundancy-Maximum-Relevance; needs ``target``.
+        * ``"pyra"`` -- a fast ranker that also sees bends and U shapes; needs
+          ``target``.
         * ``"pfa"`` -- Principal Feature Analysis: cluster the PCA loading
           vectors, keep one representative per cluster. Needs scikit-learn.
         * ``"variance"`` -- keep the ``k`` highest-variance features.
@@ -418,28 +429,30 @@ def select(
         Restrict the candidate pool (forwarded as ``features=``). Defaults to
         every numeric feature column that is not the target.
     target : str, optional
-        Target column name. Required by ``method="mrmr"``, ignored by the
-        unsupervised methods.
+        Target column name. Required by ``method="mrmr"`` and ``method="pyra"``,
+        ignored by the unsupervised methods.
     k : int, default 10
-        Number of features to keep. Used by ``"mrmr"``, ``"pfa"``, ``"variance"``.
+        Number of features to keep. Used by all but ``"correlation"``.
     threshold : float, default 0.95
         Absolute-correlation cut-off; used by ``"correlation"`` only.
     entity, time : str, optional
         Panel keys; used only when ``data`` is a bare polars frame.
     **kwargs
         Forwarded to the underlying function (e.g. ``n_components``,
-        ``variance_threshold``, ``random_state`` for ``"pfa"``).
+        ``variance_threshold``, ``random_state`` for ``"pfa"``;
+        ``classification`` for ``"pyra"``).
 
     Returns
     -------
     list of str
-        The selected column names. For ``"mrmr"`` they are in selection order
+        The selected column names. For ``"mrmr"`` and ``"pyra"`` they are in order
         (most informative first).
 
     Raises
     ------
     ValueError
-        If ``method`` is unknown, or ``method="mrmr"`` without a ``target``.
+        If ``method`` is unknown, or a supervised one is used without a
+        ``target``.
     ImportError
         If ``method="pfa"`` and scikit-learn is missing
         (``pip install 'panelary[ml]'``).
@@ -485,11 +498,23 @@ def select(
         "time": time,
     }
 
-    if method == "mrmr":
+    if method in ("mrmr", "pyra"):
         if target is None:
             raise ValueError(
-                "pn.select: method='mrmr' is supervised and needs a target "
+                f"pn.select: method={method!r} is supervised and needs a target "
                 "column, e.g. pn.select(df, target='fwd_ret', k=10)."
+            )
+        if method == "pyra":
+            from panelary.pyra import select as pyra_select
+
+            return pyra_select(
+                data,
+                target=target,
+                k=k,
+                columns=columns,
+                entity=entity,
+                time=time,
+                **kwargs,
             )
         return mrmr(data, target, k, **common, **kwargs)
     if method == "pfa":
@@ -498,7 +523,9 @@ def select(
         return variance(data, k, **common, **kwargs)
     if method == "correlation":
         return correlation(data, threshold, **common, **kwargs)
-    raise _unknown_method("select", method, ("mrmr", "pfa", "variance", "correlation"))
+    raise _unknown_method(
+        "select", method, ("mrmr", "pyra", "pfa", "variance", "correlation")
+    )
 
 
 # --------------------------------------------------------------------------- #

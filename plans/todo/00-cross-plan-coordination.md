@@ -18,13 +18,13 @@
 
 | # | Plan | New home | Engine caller today | Headline finding (measured in the plan) |
 |---|---|---|---|---|
-| 1 | [forecast-evaluation-and-sharpe-inference](../done/forecast-evaluation-and-sharpe-inference.md) | `validation/` (new private modules) | **Yes, for M2**: the engine's M07 calibration uses binned ECE; CORP replaces it | Jobson–Korkie over-rejects 8.5–8.9% at 5%; asymptotic Kupiec 9.7% at T=250; DM on nested models 0.3% vs Clark–West 5.5% |
+| 1 | [forecast-evaluation-and-sharpe-inference](../done/forecast-evaluation-and-sharpe-inference.md) | `validation/` (new private modules) | **Yes, for M2**: its calibration metric uses binned ECE; CORP replaces it | Jobson–Korkie over-rejects 8.5–8.9% at 5%; asymptotic Kupiec 9.7% at T=250; DM on nested models 0.3% vs Clark–West 5.5% |
 | 2 | [drift-monitoring-and-sequential-inference](drift-monitoring-and-sequential-inference.md) | `monitor/` | No | PSI > 0.1 fires 79% under no drift at n=100; KS flags 73% on a φ=0.9 feature; peeking at a Wilson CI misses 53.5% |
-| 3 | [covariance-and-market-state](covariance-and-market-state.md) | `covariance/` | No (proposed: `generate/family_computation.py`) | Sample covariance min-variance risk 2,095× optimal at N=500, T=252; dual-Gram path 3.3 ms/date at N=3,000 vs 1.85 s |
+| 3 | [covariance-and-market-state](covariance-and-market-state.md) | `covariance/` | No (proposed: computation checks) | Sample covariance min-variance risk 2,095× optimal at N=500, T=252; dual-Gram path 3.3 ms/date at N=3,000 vs 1.85 s |
 | 4 | [label-weights-and-event-sampling](../done/label-weights-and-event-sampling.md) | `label/`, `core/_spans.py`, `sample/` | No (M1 hardens existing purge) | Vectorised purge identical and up to 800× faster; exact sequential bootstrap 90 ms (numba) at 100k labels |
-| 5 | [ohlc-volatility-and-liquidity](../done/ohlc-volatility-and-liquidity.md) | `econ/features/` | No (proposed: `generate/family_computation.py`) | Yang–Zhang ≈7–8× close-to-close efficiency; EDGE matches `bidask` to 4e-15; staged polars 554 s → 6.2 s |
+| 5 | [ohlc-volatility-and-liquidity](../done/ohlc-volatility-and-liquidity.md) | `econ/features/` | No (proposed: computation checks) | Yang–Zhang ≈7–8× close-to-close efficiency; EDGE matches `bidask` to 4e-15; staged polars 554 s → 6.2 s |
 | 6 | [network-and-spatial-panel](network-and-spatial-panel.md) | `network/` | No (M1 has a proposed caller) | Own-lag residualising leaves the Burt–Hrdlicka commonality (t 4.6); peer-trailing-mean control cuts it to 1.6 |
-| 7 | [causal-state-space-and-regimes](causal-state-space-and-regimes.md) | `statespace/` | No (proposed: `generate/family_asof.py`) | Smoothed HMM labels "beat" filtered 94.2% vs 90.7% — all look-ahead; direct-form Butterworth order 8 blows up to 2.6e22 |
+| 7 | [causal-state-space-and-regimes](causal-state-space-and-regimes.md) | `statespace/` | No (proposed: as-of checks) | Smoothed HMM labels "beat" filtered 94.2% vs 90.7% — all look-ahead; direct-form Butterworth order 8 blows up to 2.6e22 |
 | 8 | [multiscale-complexity-features](multiscale-complexity-features.md) | `complexity/` | No (M0 gate) | Haar wavelet-variance Hurst: sd 0.042–0.046 at W=256, unbiased under drift/fat tails; DFA prefix-sum shortcut errs 1.6e-3 |
 | 9 | [tail-risk-and-self-excitation](tail-risk-and-self-excitation.md) | `risk/` | M1 (drawdowns) only | Full-sample GARCH moves earlier σ_t by a median 4.5% on append; batched GARCH 22 ms (numba, 1 thread) for 5,000×1,000 |
 | 10 | [panel-causal-inference](panel-causal-inference.md) | `counterfactual/` | No | TWFE recovers 6% of a planted staggered effect (0.098 vs 1.759); BMP rejects 43.9% under clustered events, KP 5.8% |
@@ -163,7 +163,7 @@ code on 2026-09-29. The rest are as reported by the plan named, so reproduce the
 
 ## Recommended build order
 
-- **Wave 0, fixes and shared plumbing** (no new public surface, so the AGENTS.md gate does not apply):
+- **Wave 0, fixes and shared plumbing** (no new public surface, so the caller rule does not apply):
   - B1, B2, B5 (plan 4 M1), B3, B4, B6 and B11.
   - The D1, D3 and D4 modules.
 - **Wave 1, what the engine can call soonest:**
@@ -180,20 +180,21 @@ code on 2026-09-29. The rest are as reported by the plan named, so reproduce the
 - **Wave 3:** the rest, in each plan's own milestone order. Plan 10 M5 (IFE / matrix completion)
   waits until a caller exists.
 
-## The AGENTS.md gate
+## The caller rule
 
-AGENTS.md says: *"No new public surface without a named caller in the engine, and a test in the
-engine that exercises it."*
+> **Note (2026-12-30):** this rule is no longer in `AGENTS.md`. The plans were written under it
+> and still quote it, so it stays here for reference. A maintainer decides whether a parked plan
+> goes ahead.
 
-- `vedex-engine/src/vedex/quant/` does not exist.
-- `vedex/_firewall.py` forbids `diagnose/` from importing panelary.
-- Today the engine imports only `panelary.leakage.audit`.
+When these plans were written, the rule was: *"No new public surface without a named caller in
+the engine, and a test in the engine that exercises it."* "The engine" is the first caller's
+codebase, outside this repo. At the time it imported only `panelary.leakage.audit`.
 
-The plans name these candidate callers:
-- **plan 1:** `inference/calibration.py`
-- **plans 3, 5 and 9:** `generate/family_computation.py`
-- **plan 7:** `generate/family_asof.py`
-- **plan 8:** `inference/errorbars.py`
+The plans name these candidate uses in the engine:
+- **plan 1:** its calibration metric
+- **plans 3, 5 and 9:** its computation checks
+- **plan 7:** its as-of checks
+- **plan 8:** its error bars
 
 Every plan builds privately and exports nothing until its caller and engine test land together. The
 user explicitly asked for these plans. Whether to relax the rule for research-side features with no
