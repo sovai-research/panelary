@@ -96,9 +96,7 @@ jobs:
           uv venv
           uv pip install -e ".[dev,recommended]"
 
-      # mypy currently reports ~1040 errors, concentrated in
-      # feature_extractors.py (235), forecasting/elite.py (39) and
-      # base/forecaster.py (34). The job used to be a hard gate, which meant it
+      # mypy currently reports ~1030 errors. The job used to be a hard gate, which meant it
       # had never once passed -- and a permanently-red required check trains
       # everyone to ignore CI, which is how two unrelated failures went
       # unnoticed. Instead of pretending, this ratchets: the build fails only
@@ -106,7 +104,7 @@ jobs:
       # it must never be raised.
       - name: mypy (ratcheted)
         env:
-          MYPY_BASELINE: "1040"
+          MYPY_BASELINE: "1033"
         run: |
           set +e
           uv run --no-sync mypy panelary > mypy.log 2>&1
@@ -140,7 +138,9 @@ jobs:
   test:
     name: Test py${{ matrix.python-version }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    # Stops a hung job; it is not a speed check. Windows needed 26m42s of the
+    # earlier 30 minutes, so any growth of the suite would have cancelled it.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -225,6 +225,45 @@ jobs:
           tests/test_evolve.py tests/test_evolve_leakage.py
           tests/test_evolve_regressions.py tests/test_evolve_repairs.py
           --deselect tests/test_evolve_leakage.py::TestNestedOverHazard::test_raw_polars_nested_over_is_all_null
+
+  # ---------------------------------------------------------------------------
+  # The Pyra models with every optional dependency they have. The other blocking
+  # jobs do not install CatBoost, so PyraBoost's tests skip themselves there.
+  # ---------------------------------------------------------------------------
+  pyra:
+    name: Pyra models, ${{ matrix.polars }} Polars
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        polars: [oldest, newest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Create venv & install (dev + pyra + pyraboost)
+        run: |
+          uv venv
+          uv pip install -e ".[dev,pyra,pyraboost]"
+
+      - name: Use the lower bound from pyproject.toml
+        if: matrix.polars == 'oldest'
+        run: |
+          floor=$(sed -n 's/^  "polars>=\([0-9.]*\)",$/\1/p' pyproject.toml)
+          test -n "$floor"
+          uv pip install "polars==$floor"
+
+      - name: Run the Pyra tests
+        run: uv run --no-sync pytest -q -n auto --dist loadfile tests/test_pyra_*.py
 
   # ---------------------------------------------------------------------------
   # Extras matrix (Wave 4): prove the bare core works and the extras light up.
