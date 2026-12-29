@@ -76,8 +76,16 @@ Lubba et al. (2019), **not** copied from the GPL `pycatch22`.
 3. Run the test suite and `pre-commit` hooks before pushing:
 
    ```bash
-   uv run pytest -q -n auto --dist loadfile --ignore=tests/test_forecasting.py
-   uv run pre-commit run --all-files
+   make test
+   uv run --no-sync pre-commit run --all-files
+   ```
+
+   For the full forecasting suite, install its optional search and boosting dependencies.
+   The standard suite already checks zero-inflated forecasts on a small in-memory panel.
+
+   ```bash
+   uv pip install -e ".[dev,recommended,forecasting,lightgbm]"
+   uv run --no-sync pytest -q tests/test_forecasting.py
    ```
 4. Open a PR describing the change, the tier, and the leakage/panel safety implications.
 

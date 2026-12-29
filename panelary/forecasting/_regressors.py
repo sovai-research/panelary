@@ -7,8 +7,8 @@ from typing import Literal
 
 import numpy as np
 import polars as pl
-import sklearn
 
+from panelary.base.model import Regressor
 from panelary.forecasting._conversion import X_to_numpy, y_to_numpy
 from panelary.preprocessing import PL_NUMERIC_COLS
 
@@ -87,6 +87,8 @@ class SklearnRegressor:
         return X_new
 
     def fit(self, X: pl.DataFrame, y: pl.DataFrame):
+        import sklearn
+
         X_new = self._preproc_X(X).lazy()
         # Regress
         with sklearn.config_context(assume_finite=True):
@@ -95,6 +97,8 @@ class SklearnRegressor:
         return self
 
     def predict(self, X: pl.DataFrame) -> np.ndarray:
+        import sklearn
+
         X_new = self._preproc_X(X).lazy()
         with sklearn.config_context(assume_finite=True):
             # NOTE: We can assume finite due to preproc
@@ -112,7 +116,7 @@ class CensoredRegressor:
         self.threshold = threshold
         self.regress = regress
         self.predict_proba = predict_proba
-        self.regressors = None
+        self.regressors: tuple[Regressor, Regressor | None] | None = None
 
     @property
     def is_censored(self):
@@ -139,11 +143,13 @@ class CensoredRegressor:
             self.regressors = fitted_model_above, fitted_model_below
         return self
 
-    def predict(self, X: pl.DataFrame) -> np.ndarray:
+    def predict(self, X: pl.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        if self.regressors is None:
+            raise RuntimeError("Fit the censored regressor before predicting.")
         weights = self.predict_proba(X_to_numpy(X))
         regress_above, regress_below = self.regressors
         y_pred = weights[:, 1] * regress_above.predict(X_to_numpy(X))
-        if abs(self.threshold) > 0:
+        if regress_below is not None:
             y_pred += weights[:, 0] * regress_below.predict(X_to_numpy(X))
         return y_pred, weights[:, 1]
 

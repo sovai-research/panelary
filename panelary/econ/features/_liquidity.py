@@ -173,15 +173,18 @@ def roll_spread(
     move. For bid-ask spreads from OHLC bars see
     :func:`~panelary.econ.features.ohlc_spread`.
     """
-    if (price is None) == (price_change is None):
+    # Apply the entity window to the entire covariance once. It scopes the
+    # difference and lag too, without nesting windows inside a rolling mean.
+    if price is not None and price_change is None:
+        dp = pl.col(price).diff()
+    elif price_change is not None and price is None:
+        dp = pl.col(price_change)
+    else:
         raise ValueError("pass exactly one of `price` or `price_change`.")
     frame = sorted_panel(df, entity, time)
     mp = window if min_periods is None else int(min_periods)
     name = alias or f"roll_spread_{window}"
-    dp = (
-        pl.col(price).diff().over(entity) if price is not None else pl.col(price_change)
-    )
-    dp_lag = dp.shift(1).over(entity)
+    dp_lag = dp.shift(1)
     cov = (
         (dp * dp_lag).rolling_mean(window, min_samples=mp)
         - dp.rolling_mean(window, min_samples=mp)

@@ -74,12 +74,14 @@ def make_direct_reduction(
     return X_y_final
 
 
-def make_y_lag(X_y: pl.DataFrame, target_col: str, lags: int):
-    # NOTE: We should probably do a defensive sort on time before concat_list
+def make_y_lag(X_y: pl.DataFrame | pl.LazyFrame, target_col: str, lags: int):
+    # Parallel joins can reorder the lagged rows. The last rows of each
+    # entity must be chosen by time before indexing the forecast horizons.
     entity_col, time_col = X_y.columns[:2]
     y_lag = (
         X_y.lazy()
         .select([entity_col, time_col, pl.col(rf"^{target_col}__lag_(\d+)$")])
+        .sort([entity_col, time_col])
         .group_by(entity_col)
         .agg(pl.all().tail(lags))
         .collect(engine="streaming")
