@@ -15,6 +15,7 @@ from ._grouped import grouped_leaves as grouped_leaves
 from ._history import history_features as history_features
 from ._inputs import inspect as inspect
 from ._internal._receipt import receipt as receipt
+from ._lags import fit_lags as fit_lags
 from ._stream import fill_history as fill_history
 from ._stream import score_trajectory as score_trajectory
 from ._tabular import cluster_a, predict_a, reduce_a, select_a
