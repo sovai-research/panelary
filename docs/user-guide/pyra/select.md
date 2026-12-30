@@ -11,6 +11,13 @@ fold.
     the whole table, the test rows have helped to pick the columns, and your score
     is too good to be true.
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/dig" title="Bury three sensors in junk and let PyraSelect dig them out" loading="lazy" width="100%" height="1250" style="border: 0"></iframe>
+
+This is PyraSelect itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/dig).
+Set the link to "Straight" to see when you do not need it: plain correlation then finds the same sensors.
+
 ## Example
 
 ```python
