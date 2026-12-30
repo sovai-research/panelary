@@ -226,7 +226,7 @@ estimators and `Pipeline`s; the estimator is deep-copied per fold so folds stay 
 - **[Leakage & correctness-by-construction](./leakage.md)** — the `panel_safe` /
   `leakage_safe` contracts in depth.
 - **[Benchmarks](./benchmarks/vs_pandas.md)** — the 10–19× vs pandas numbers and methodology.
-- **[The golden path](./index.md#the-golden-path)** — the top-level verbs (`pn.impute`,
+- **[The golden path](./panels.md#the-golden-path)** — the top-level verbs (`pn.impute`,
   `pn.features`, `pn.select`, `pn.reduce`, `pn.cluster`, `pn.regression`, `pn.causal`,
   `pn.bubbles`) that front each stage of the workflow.
 - Feature selection (`pn.select.mrmr` / `mda` / `mdi`) and panel models
