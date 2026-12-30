@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-_TEMPORAL = {"forecast", "impute", "detect", "monitor", "change"}
+_TEMPORAL = {"forecast", "impute", "detect", "monitor", "change", "stream"}
 _PER_ROW = {"predict", "select", "features"}
 _ENTITIES = {"id", "entity", "unique_id", "series_id", "item_id", "ticker", "symbol"}
 _TIMES = {
@@ -311,7 +311,7 @@ def _raw_frame(
     Use the same resolver for revision ties, time zones and synthetic steps.
     """
     columnar = isinstance(data, Mapping)
-    if as_of is None and target is None:
+    if as_of is None and target is None and task != "stream":
         if columnar:
             return pl.DataFrame(data, strict=False)
         return pl.from_dicts(list(data), infer_schema_length=None, strict=False)
@@ -445,7 +445,7 @@ def prepare(
         Key and value column overrides. Ambiguous keys require explicit names.
     as_of, available_at
         Inclusive observation cutoff and optional publication clock. For
-        predict, select and features, each row must also be known by its own
+        predict, select, features and stream, each row must also be known by its own
         time. A forecast snapshot uses the latest version known at as_of.
     known_at
         Label publication column, reserved for the supervised estimator.
@@ -618,13 +618,28 @@ def prepare(
             frame = frame.with_columns(pl.lit(0).alias(time))
     assert time is not None and kind is not None
     if temporal or not synthetic_entity:
-        frame = _visible(frame, entity, time, available_at, as_of, task in _PER_ROW)
+        frame = _visible(
+            frame,
+            entity,
+            time,
+            available_at,
+            as_of,
+            task in _PER_ROW or task == "stream",
+        )
     if task in _TEMPORAL or task == "auto" and temporal:
         frame = frame.sort(entity, time)
 
     if known_at and frame.schema[known_at] != pl.Null:
         frame = _clock(frame, known_at)
     excluded = {entity, time, available_at, known_at}
+    if task == "stream":
+        # A prefix can consist entirely of missing readings. Do not rely on a
+        # later observation to infer a numeric column for that earlier prefix.
+        frame = frame.with_columns(
+            pl.col(name).cast(pl.Float64)
+            for name, dtype in frame.schema.items()
+            if name not in excluded and dtype == pl.Null
+        )
     if columns is None:
         names = [
             name
