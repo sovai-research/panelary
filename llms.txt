@@ -1,6 +1,6 @@
 # Panelary
 
-> The best methods for panel data. Leak-safe, Polars-native feature engineering and ML for panel data (many entities observed over time). Panelary is a panel-first (entity x time) data-science toolkit with an sklearn-familiar API, lazy Polars execution, and correctness-by-construction: no lookahead, ever. Version 0.5.2 is pure Python (the Rust extension was dropped in 0.4.0) and ships a single universal `py3-none-any` wheel with `py.typed`. Built on the foundations of functime (Apache-2.0) and licensed Apache-2.0.
+> The best methods for panel data. Leak-safe, Polars-native feature engineering and ML for panel data (many entities observed over time). Panelary is a panel-first (entity x time) data-science toolkit with an sklearn-familiar API, lazy Polars execution, and correctness-by-construction: no lookahead, ever. It is pure Python (the Rust extension was dropped in 0.4.0) and ships a single universal `py3-none-any` wheel with `py.typed`. Built on the foundations of functime (Apache-2.0) and licensed Apache-2.0.
 
 Workflow: impute -> engineer -> label -> select -> reduce -> model -> validate, with no lookahead at any stage.
 
@@ -41,7 +41,7 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 - Expression namespaces: operators are called as `pl.col(...).<namespace>.<name>(...)` across the `panel`, `xs`, `ts` and `catch22` namespaces. The expression forms carry no grouping of their own: add `.over(entity)` after `.panel` and `.ts` operators, and `.over(time)` after `.xs` operators. The frame forms (`df.panel.<op>`, `df.xs.<op>`) take the key as a required `over=`. Typed `.pyi` stubs for `.panel` and `.xs` ship in the wheel.
 - Operator registry: `pn.registry` holds a `FeatureSpec` per operator recording signature, input/output shape, tier, `panel_safe`/`leakage_safe` flags, and provenance/license. `registry.to_records()` serialises it, `registry.to_llms_txt()` renders a machine-readable operator catalogue, and `registry.audit()` checks that every operator is permissively licensed. 79 operators are registered by `import panelary` (`ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2); `panelary.shape` registers 10 more on first use, `panelary.covariance` 8 and `panelary.evolve` 52.
 
-## Shipped modules (0.6.0)
+## Shipped modules (0.7.0)
 
 - `pn.core` — the correctness kernel: `PanelFrame`, leak-safe `Pipeline`, `PanelTransformer`/`PanelEstimator` protocols, purged model selection.
 - `pn.transform` — panel-native, leak-safe preprocessing transformers: `TimeSeriesScaler`, `CrossSectionalScaler`, `CrossSectionalRank`, `Neutralize`, `FracDiff`.
@@ -73,6 +73,7 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 - `pn.conformal` — conformal prediction intervals for panel forecasts.
 - `pn.evolve` — evolutionary search for causal formulas, with a trial ledger and a holdout.
 - `pn.pyra` — nine fast models for one CPU, no GPU (`pip install "panelary[pyra]"`). On a panel: `pn.pyra.impute`, `.cluster`, `.map`, `.forecast`, `.detect`, `.monitor`, `.change`, `.select`, all called as `f(df, *, entity=, time=, ...)`; classes `PyraImpute` … `PyraSelect` for arrays; `PyraBoost` (`[pyraboost]`) for tables. Point in time: impute, forecast, monitor, cluster with `at=`. Not point in time: detect and change read the whole recording. `select` reads the target: call it per fold. Guide: https://sovai-research.github.io/panelary/user-guide/pyra/
+- `pn.receipt(name=None, *, cpu_rate=0.085, gpu_rate=3.36, show=True)` — context manager that prints what a block cost: CPU time over all threads, its price, and how fast an A100 would have to finish to cost the same, with a line per `pn.pyra` model. Values: `cpu_seconds`, `wall_seconds`, `cost`, `gpu_seconds`, `items`, `link`. Arithmetic on prices, not a speed claim; sends nothing. Guide: https://sovai-research.github.io/panelary/user-guide/receipt/
 - `pn.assert_no_lookahead`, `pn.testing` — the leakage verifier and test helpers.
 
 ## Docs

@@ -10,6 +10,12 @@ later rows arrive. So you can use the filled columns as features in a backtest.
 
 It needs nothing beyond `pip install panelary`.
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/fill" title="Rub out part of a line and let PyraImpute fill it" loading="lazy" width="100%" height="760" style="border: 0"></iframe>
+
+This is PyraImpute itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/fill).
+
 ## Example
 
 Two weather stations, four related hourly readings each, for 40 days. Each reading

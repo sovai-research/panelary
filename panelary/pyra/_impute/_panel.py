@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._frame import like, read_panel, values
 from panelary.pyra._impute._model import READINGS, PyraImpute, check_warmup
 
@@ -16,6 +17,7 @@ if TYPE_CHECKING:
     from panelary.pyra._frame import Panel
 
 
+@billed("PyraImpute")
 def impute(
     data: Panel,
     *,
@@ -146,7 +148,7 @@ def impute(
             f"{n_warm} warm-up rows, and {unlearned} columns (counted per entity) have "
             f"fewer than {READINGS} readings, or only one value, in the warm-up.",
             UserWarning,
-            stacklevel=2,
+            stacklevel=3,  # one for `billed`
         )
 
     filled = pl.DataFrame({c: out[:, i] for i, c in enumerate(names)})

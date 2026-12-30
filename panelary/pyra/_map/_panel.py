@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._frame import read_panel, values
 from panelary.pyra._map._model import PyraMap
 
@@ -15,6 +16,7 @@ if TYPE_CHECKING:
     from panelary.pyra._frame import Panel
 
 
+@billed("PyraMap")
 def map(
     data: Panel,
     *,

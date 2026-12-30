@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._change._model import MIN_ROWS, PyraChange
 from panelary.pyra._frame import read_panel, values
 
@@ -15,6 +16,7 @@ if TYPE_CHECKING:
     from panelary.pyra._frame import Panel
 
 
+@billed("PyraChange")
 def change(
     data: Panel,
     *,
