@@ -103,7 +103,7 @@ def _array(
         or not -ndim <= time_axis < ndim
     ):
         raise ValueError(f"time_axis must index a dimension of the {ndim}-D array")
-    temporal = task in _TEMPORAL or time_axis is not None
+    temporal = task in _TEMPORAL or time_axis is not None or ndim == 3
     if ndim == 1:
         if kind not in (None, "series", "table"):
             raise ValueError("A vector requires kind='series' or 'table'")
@@ -803,6 +803,13 @@ def inspect(
     >>> inspect([2, 4, 100], as_of=1)["profile"]["value"]["mean"]
     3.0
     """
+    return _describe(*_inspection(data, task, target, kwargs))
+
+
+def _inspection(
+    data: Any, task: str, target: str | None, kwargs: dict[str, Any]
+) -> tuple[Prepared, pl.DataFrame, list[str]]:
+    """Resolve the same training rows for inspection and extended profiling."""
     supervised = target is not None and task in ("predict", "select")
     if supervised and (isinstance(data, Mapping) or _records(data)):
         data = _raw_frame(
@@ -834,6 +841,13 @@ def inspect(
     if task in _PER_ROW:
         hidden.add("y")
     names = [c for c in prepared.columns if c != target and c.lower() not in hidden]
+    return prepared, frame, names
+
+
+def _describe(
+    prepared: Prepared, frame: pl.DataFrame, names: list[str]
+) -> dict[str, Any]:
+    """Summarise an eligible view without fitting on prediction rows."""
     schema = frame.schema
     lengths = (
         frame[prepared.entity].value_counts(name=_free(frame, "count")).to_series(1)
