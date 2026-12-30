@@ -11,6 +11,13 @@ because it may look at what came after.
 pip install 'panelary[pyra]'
 ```
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/shake" title="Shake a line and see when PyraMonitor would have raised the alarm" loading="lazy" width="100%" height="830" style="border: 0"></iframe>
+
+This is PyraMonitor itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/shake).
+PyraDetect and PyraImpute then repair the line: [how that works](repair.md#it-shakes).
+
 ## An example
 
 ```python

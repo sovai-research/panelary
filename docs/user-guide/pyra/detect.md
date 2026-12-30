@@ -13,9 +13,10 @@ pip install 'panelary[pyra]'
 
 ## Try it here
 
-<iframe src="https://nogpu.ai/embed/odd" title="Change a line and let PyraDetect look for odd readings" loading="lazy" width="100%" height="760" style="border: 0"></iframe>
+<iframe src="https://nogpu.ai/embed/odd" title="Change a line and let PyraDetect look for odd readings" loading="lazy" width="100%" height="780" style="border: 0"></iframe>
 
 This is PyraDetect itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/odd).
+PyraImpute then puts the reading back: [how that works](repair.md#one-reading-is-wrong).
 
 ## An example
 

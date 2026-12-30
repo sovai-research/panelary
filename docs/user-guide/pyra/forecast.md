@@ -10,6 +10,12 @@ from its own last row on.
 
 It needs SciPy: `pip install "panelary[pyra]"`.
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/end" title="Tear off the end of a line and let PyraForecast continue it" loading="lazy" width="100%" height="870" style="border: 0"></iframe>
+
+This is PyraForecast itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/end).
+
 ## Example
 
 Four shops with nine years of monthly sales, and a forecast of the year after.

@@ -11,6 +11,13 @@ comes back. You do not say how many changes to expect, and there is nothing to t
     Never turn its answer into a feature, a trading signal or an alert. To watch
     data as it arrives, use `pn.pyra.monitor`.
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/move" title="Move part of a line and let PyraChange find where it began" loading="lazy" width="100%" height="800" style="border: 0"></iframe>
+
+This is PyraChange itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/move).
+PyraImpute then puts the line back: [how that works](repair.md#the-rest-has-moved).
+
 ## Example
 
 ```python
