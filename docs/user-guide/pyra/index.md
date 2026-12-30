@@ -71,6 +71,9 @@ for each model, and how quickly a rented GPU would have to finish to cost the sa
 
 ## How good are they?
 
+[Compare three choices for each task](choosing.md) and try a forecasting contest
+that saves the final week for testing.
+
 They were developed at [NoGPU](https://nogpu.ai), which we also run. It measures them
 beside the best published methods for CPUs and GPUs, and shows where they lose.
 

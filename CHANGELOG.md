@@ -21,6 +21,8 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ### Added — docs
 
+- [Choosing a model](https://sovai-research.github.io/panelary/user-guide/pyra/choosing/) compares three approaches per task, walks through a forecast replay and explains the proposed generation names.
+
 - [Repair a broken line, seven ways](https://sovai-research.github.io/panelary/user-guide/pyra/repair/):
   recipes that put the `pn.pyra` models together to mend a missing, wrong, stuck, shaking,
   moved, cut-off or torn-off line. You can try all seven in your browser.

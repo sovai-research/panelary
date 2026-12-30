@@ -63,6 +63,7 @@ nav:
   - Leakage & Correctness: leakage.md
   - Pyra models (one CPU):
     - Which one do I need?: user-guide/pyra/index.md
+    - Choosing a model: user-guide/pyra/choosing.md
     - Repair a broken line: user-guide/pyra/repair.md
     - Fill gaps: user-guide/pyra/impute.md
     - Group similar things: user-guide/pyra/cluster.md
