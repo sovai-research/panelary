@@ -11,7 +11,7 @@ from scipy import signal
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import PowerTransformer
 
-from panelary.preprocessing import (
+from nogpu.preprocessing import (
     boxcox,
     detrend,
     diff,

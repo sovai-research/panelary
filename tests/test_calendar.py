@@ -5,7 +5,7 @@ from datetime import datetime
 import polars as pl
 from polars.testing import assert_frame_equal
 
-from panelary.seasonality.calendar import (
+from nogpu.seasonality.calendar import (
     add_calendar_effects,
     add_holiday_effects,
 )

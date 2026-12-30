@@ -8,9 +8,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.label._xsection import _trailing_thresholds
-from panelary.registry import registry
+import nogpu as pn
+from nogpu.label._xsection import _trailing_thresholds
+from nogpu.registry import registry
 
 
 def _panel(

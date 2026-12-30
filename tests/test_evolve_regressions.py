@@ -1,7 +1,7 @@
-"""Regressions for `panelary.evolve` found by an external run of the search.
+"""Regressions for `nogpu.evolve` found by an external run of the search.
 
 Each class pins one defect: the failing behaviour is reproduced on a panel with
-a genuine, planted signal (``panelary.synth`` with ``signal_observed=True``),
+a genuine, planted signal (``nogpu.synth`` with ``signal_observed=True``),
 and the test asserts the corrected behaviour.
 """
 
@@ -13,14 +13,14 @@ import numpy as np
 import polars as pl
 import pytest
 
-evolve = pytest.importorskip("panelary.evolve")
+evolve = pytest.importorskip("nogpu.evolve")
 
-from panelary.evolve._compile import compile_population  # noqa: E402
-from panelary.evolve._fitness import PanelEvaluator, rank_ic_series  # noqa: E402
-from panelary.evolve._honest import TrialLedger  # noqa: E402
-from panelary.evolve._types import EvalContext, Gene, Genome  # noqa: E402
-from panelary.factor import forward_return  # noqa: E402
-from panelary.synth import SynthConfig, generate_panel  # noqa: E402
+from nogpu.evolve._compile import compile_population  # noqa: E402
+from nogpu.evolve._fitness import PanelEvaluator, rank_ic_series  # noqa: E402
+from nogpu.evolve._honest import TrialLedger  # noqa: E402
+from nogpu.evolve._types import EvalContext, Gene, Genome  # noqa: E402
+from nogpu.factor import forward_return  # noqa: E402
+from nogpu.synth import SynthConfig, generate_panel  # noqa: E402
 
 CTX = EvalContext(
     base_columns=("value", "signal"),
@@ -35,7 +35,7 @@ def _planted(seed: int = 0, n_entities: int = 30, n_periods: int = 120) -> pl.Da
     """A synthetic panel whose ``fwd`` target the ``signal`` column predicts.
 
     ``fwd`` is ``value`` ``signal_lag`` steps ahead, built with
-    :func:`panelary.factor.forward_return`, so the last ``signal_lag`` dates of
+    :func:`nogpu.factor.forward_return`, so the last ``signal_lag`` dates of
     every entity have a null target -- as any real forward label does.
     """
     data = generate_panel(
@@ -207,7 +207,7 @@ class TestHoldoutCheck:
     def _search(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> tuple[object, pl.LazyFrame, pl.LazyFrame | None]:
-        from panelary.evolve._search import _time_split
+        from nogpu.evolve._search import _time_split
 
         _no_pbo(monkeypatch)
         frame = _planted()
@@ -225,8 +225,8 @@ class TestHoldoutCheck:
     def test_a_programming_error_in_the_holdout_check_propagates(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import panelary.evolve._fitness as fitness
-        from panelary.evolve._search import _holdout_diagnostics
+        import nogpu.evolve._fitness as fitness
+        from nogpu.evolve._search import _holdout_diagnostics
 
         res, search_lf, holdout_lf = self._search(monkeypatch)
 
@@ -248,8 +248,8 @@ class TestHoldoutCheck:
     def test_a_polars_failure_on_the_holdout_is_recorded_and_warned(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        import panelary.evolve._compile as compiler
-        from panelary.evolve._search import _holdout_diagnostics
+        import nogpu.evolve._compile as compiler
+        from nogpu.evolve._search import _holdout_diagnostics
 
         res, search_lf, holdout_lf = self._search(monkeypatch)
 
@@ -305,7 +305,7 @@ class TestHoldoutOrientation:
     )
 
     def test_held_out_scores_are_oriented_like_the_search(self) -> None:
-        from panelary.evolve._search import _holdout_diagnostics, _time_split
+        from nogpu.evolve._search import _holdout_diagnostics, _time_split
 
         frame = _planted()
         search_lf, holdout_lf = _time_split(
@@ -424,19 +424,19 @@ class TestSummaryVerdictOnARealSignal:
 
 
 class TestTopLevelAccess:
-    """B11: ``pn.evolve`` raised ``AttributeError`` until ``import panelary.evolve``.
+    """B11: ``pn.evolve`` raised ``AttributeError`` until ``import nogpu.evolve``.
 
     ``evolve`` was in neither the eager imports nor ``_LAZY_SUBMODULES``, so
     the documented ``pn.evolve.evolve_features(...)`` failed on a fresh import.
-    It is lazy: ``import panelary`` must still not load it.
+    It is lazy: ``import nogpu`` must still not load it.
     """
 
     PROBE = (
-        "import sys, panelary as pn\n"
-        "assert 'panelary.evolve' not in sys.modules, 'evolve imported eagerly'\n"
+        "import sys, nogpu as pn\n"
+        "assert 'nogpu.evolve' not in sys.modules, 'evolve imported eagerly'\n"
         "assert 'evolve' in dir(pn)\n"
         "assert callable(pn.evolve.evolve_features)\n"
-        "assert 'panelary.evolve' in sys.modules\n"
+        "assert 'nogpu.evolve' in sys.modules\n"
     )
 
     def test_pn_evolve_resolves_lazily_on_a_fresh_import(self) -> None:

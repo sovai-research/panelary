@@ -1,6 +1,6 @@
 """Wheel guardrails: universal tag, no compiled artifacts, size budget.
 
-Panelary 0.4.0 dropped its Rust extension in favour of a pure-Python
+NoGPU 0.4.0 dropped its Rust extension in favour of a pure-Python
 distribution, so exactly one wheel (``py3-none-any``) serves every platform and
 Python version.  These tests build the wheel and assert that property, plus a
 size budget, so a stray compiled module or a fat data file cannot silently
@@ -27,10 +27,10 @@ pytestmark = pytest.mark.slow
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 #: Maximum built-wheel size. Raised from 1.5 to 2.0 MB in 0.6.0: the wheel had
-#: grown to 1.4 MB of Python, and the nine models in `panelary/pyra/` add 0.2 MB,
+#: grown to 1.4 MB of Python, and the nine models in `nogpu/pyra/` add 0.2 MB,
 #: also Python only. It still catches an accidentally vendored binary, dataset
-#: or notebook. Override with ``PANELARY_WHEEL_BUDGET_MB``.
-WHEEL_BUDGET_MB = float(os.environ.get("PANELARY_WHEEL_BUDGET_MB", "2.0"))
+#: or notebook. Override with ``NOGPU_WHEEL_BUDGET_MB``.
+WHEEL_BUDGET_MB = float(os.environ.get("NOGPU_WHEEL_BUDGET_MB", "2.0"))
 
 #: File suffixes that would mean the distribution is no longer universal.
 COMPILED_SUFFIXES = (".so", ".pyd", ".dylib", ".dll", ".a", ".lib", ".rlib")
@@ -86,7 +86,7 @@ def test_wheel_tag_is_universal(built_wheel):
     tag = "-".join(parts[-3:])
     assert tag == "py3-none-any", (
         f"wheel {built_wheel.name} has tag {tag!r}, expected 'py3-none-any'. "
-        "Panelary is a pure-Python distribution -- a platform tag means a "
+        "NoGPU is a pure-Python distribution -- a platform tag means a "
         "compiled extension or a platform-pinned build backend crept back in."
     )
 
@@ -132,8 +132,8 @@ def test_wheel_ships_only_the_package(built_wheel):
     """Top-level wheel contents are the package plus its ``.dist-info``."""
     with zipfile.ZipFile(built_wheel) as zf:
         tops = {n.split("/", 1)[0] for n in zf.namelist()}
-    unexpected = {t for t in tops if t != "panelary" and not t.endswith(".dist-info")}
+    unexpected = {t for t in tops if t != "nogpu" and not t.endswith(".dist-info")}
     assert not unexpected, (
         f"wheel ships unexpected top-level entries {sorted(unexpected)}; only "
-        "`panelary/` and the `.dist-info` directory belong in it."
+        "`nogpu/` and the `.dist-info` directory belong in it."
     )

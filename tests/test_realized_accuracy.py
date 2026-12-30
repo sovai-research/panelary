@@ -19,8 +19,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._special import norm_ppf
-from panelary.econ.features import intraday_realized_measures
+from nogpu._internal._special import norm_ppf
+from nogpu.econ.features import intraday_realized_measures
 
 pytestmark = pytest.mark.slow
 

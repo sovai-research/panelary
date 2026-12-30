@@ -1,6 +1,6 @@
 # Feature extraction
 
-`panelary.feature_extractors` is the tsfresh-style feature library: ~70 Polars-native
+`nogpu.feature_extractors` is the tsfresh-style feature library: ~70 Polars-native
 time-series characteristics, each usable as a bare `polars.Expr` inside `.over(entity_col)`
 or through the batch entry points `extract_features` / `FeatureExtractor`.
 
@@ -36,4 +36,4 @@ bulk request costs one pass over the frame rather than one pass per feature.
 
 ## API
 
-::: panelary.feature_extractors
+::: nogpu.feature_extractors

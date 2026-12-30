@@ -17,14 +17,14 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core.panel_frame import PanelFrame
-from panelary.covariance._estimate import estimate
-from panelary.covariance._gram import window_stats
-from panelary.covariance._rmt import mp_fit
-from panelary.covariance._state import market_loading, market_state
-from panelary.covariance._window import rolling
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.covariance._estimate import estimate
+from nogpu.covariance._gram import window_stats
+from nogpu.covariance._rmt import mp_fit
+from nogpu.covariance._state import market_loading, market_state
+from nogpu.covariance._window import rolling
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 W = 20
 COV = 0.9
@@ -148,7 +148,7 @@ def test_T5_entities_after_exit_and_before_listing_do_not_move_values() -> None:
 def test_T5_forward_filled_delisted_returns_are_caught(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import panelary.shape._tensor as tensor
+    import nogpu.shape._tensor as tensor
 
     real = tensor.build_tensor
 
@@ -252,7 +252,7 @@ def test_T9_a_full_sample_intensity_is_caught() -> None:
         R = wide.drop("time").to_numpy()
         R = R[:, np.isfinite(R).all(axis=0)] if np.isfinite(R).all(axis=0).any() else R
         full = window_stats(np.nan_to_num(R))  # the whole sample, once
-        from panelary.covariance._linear import lw_identity_intensity
+        from nogpu.covariance._linear import lw_identity_intensity
 
         rho, _ = lw_identity_intensity(full)
         st = wide.select("time").with_columns(pl.lit(rho).alias("rho"))

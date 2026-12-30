@@ -1,7 +1,7 @@
 """The neutral Shapley core: exact and permutation solvers, memo, JSON helpers.
 
-:mod:`panelary._internal._shapley` is what :func:`panelary.leakage.borrowed_accuracy`
-and :func:`panelary.select.refit_shapley` both stand on, so it is checked here
+:mod:`nogpu._internal._shapley` is what :func:`nogpu.leakage.borrowed_accuracy`
+and :func:`nogpu.select.refit_shapley` both stand on, so it is checked here
 against the definition itself -- the average of marginal contributions over
 all ``k!`` orderings -- rather than against either caller.
 """
@@ -16,8 +16,8 @@ import math
 import numpy as np
 import pytest
 
-from panelary._internal import _shapley
-from panelary._internal._shapley import (
+from nogpu._internal import _shapley
+from nogpu._internal._shapley import (
     CoalitionCache,
     canonical_json,
     exact_shapley,

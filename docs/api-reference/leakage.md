@@ -1,9 +1,9 @@
 # Leakage (`causalize` / `borrowed_accuracy`)
 
 A **point-in-time compiler** and a **decomposable leakage metric**, in one
-subpackage. `panelary.leakage` prevents an entire class of look-ahead error and
+subpackage. `nogpu.leakage` prevents an entire class of look-ahead error and
 measures what it would have cost you. Pure `numpy` + `polars`; it pulls in no
-optional dependency and is eager on `import panelary`.
+optional dependency and is eager on `import nogpu`.
 
 The compiler works on the serialised Polars expression tree
 (`Expr.meta.serialize(format="json")`). It walks the tree, matches each node
@@ -78,7 +78,7 @@ mapping `{name: expr}` or an iterable of aliased expressions; names must be
 unique. Like `audit`, it never raises because a feature leaks.
 
 ```python
-from panelary.leakage import audit_features
+from nogpu.leakage import audit_features
 
 report = audit_features(
     {"mom_20": momentum, "vol_fill": vol.fill_null(strategy="backward").over("ticker")},
@@ -89,7 +89,7 @@ report.verdict, report.refused, report.rewritten
 report.to_json()          # one deterministic evidence payload
 ```
 
-`Pipeline.audit` (`panelary.core.pipeline`) is the same sweep over a
+`Pipeline.audit` (`nogpu.core.pipeline`) is the same sweep over a
 pipeline's steps; its `PipelineAudit` serialises the same way.
 
 ## Report evidence: `to_dict()` / `to_json()`
@@ -108,10 +108,10 @@ convention, shared with `BorrowedAccuracyReport`:
   timestamps, ids or addresses — so a consumer can content-address it.
   `indent=` pretty-prints (keys still sorted). `NaN` is refused rather than
   emitted.
-- Every top-level payload carries `"schema": "panelary.<TypeName>/1"` and
-  `"produced_by": "panelary.<module>.<fn>@<version>"` — e.g.
-  `panelary.leakage.audit@0.5.0`, `panelary.leakage.audit_features@0.5.0`,
-  `panelary.core.pipeline.Pipeline.audit@0.5.0` — naming what to re-run.
+- Every top-level payload carries `"schema": "nogpu.<TypeName>/1"` and
+  `"produced_by": "nogpu.<module>.<fn>@<version>"` — e.g.
+  `nogpu.leakage.audit@0.5.0`, `nogpu.leakage.audit_features@0.5.0`,
+  `nogpu.core.pipeline.Pipeline.audit@0.5.0` — naming what to re-run.
 
 A `CompileResult` payload holds `verdict`, `source` (the audited expression),
 `expr` (the compiled one; `null` when refused), `context` (`time`, `entity`,
@@ -132,7 +132,7 @@ An assessment or audit engine that records evidence as `kind` / `locator` /
 | `locator` | `f"feature:{feature['name']}#{finding['locator']}"` (for a pipeline: step name, then expression name) |
 | `observed` | `{"expr": result["source"], "node": finding["kind"], "classification": finding["classification"], "reason": finding["reason"]}` |
 | `expected` | `{"expr": result["expr"], "rewrote_to": finding["rewrote_to"]}` — the point-in-time form; `expr` is `null` for a refusal, which *is* the finding |
-| `produced_by` | `result["produced_by"]` (e.g. `panelary.leakage.audit@0.5.0`) |
+| `produced_by` | `result["produced_by"]` (e.g. `nogpu.leakage.audit@0.5.0`) |
 
 Findings with `classification == "safe"` are the trust-based acceptances; keep
 them if the report should show what was accepted on declaration rather than
@@ -201,4 +201,4 @@ is the honest inventory.
 
 ## API
 
-::: panelary.leakage
+::: nogpu.leakage

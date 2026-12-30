@@ -16,9 +16,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._ffd import SAFETY_MAX_WIDTH, ffd_weights
-from panelary.core import PanelFrame
-from panelary.econ.features import (
+from nogpu._internal._ffd import SAFETY_MAX_WIDTH, ffd_weights
+from nogpu.core import PanelFrame
+from nogpu.econ.features import (
     AutoFracDiff,
     estimate_ffd_order,
     estimate_fractional_order,

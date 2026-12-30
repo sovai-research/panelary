@@ -1,13 +1,13 @@
 # Leak-safety: the conceptual foundation
 
-> **Leak-safety is Panelary's moat.** Everything else is a convenience; this is the
+> **Leak-safety is NoGPU's moat.** Everything else is a convenience; this is the
 > reason the library exists.
 
 A model that scores brilliantly in research and dies in production has almost
-always been *fed the future*. Panelary is designed so that the future cannot get
+always been *fed the future*. NoGPU is designed so that the future cannot get
 in — not by convention or code review, but by the shape of the API and by
 mechanical verifiers you can run on any transform. This page explains what leakage
-is in panel data, the two independent axes it travels along, exactly how Panelary
+is in panel data, the two independent axes it travels along, exactly how NoGPU
 closes each one, and why the safety of an operator is a claim about *how it is
 used* rather than about the operator alone.
 
@@ -15,7 +15,7 @@ used* rather than about the operator alone.
 
 A **panel** is many entities observed over time: stocks by day, customers by
 month, sensors by minute. Every row is one observation of one **entity** at one
-**time**, and the features live in the remaining columns. Panelary models this
+**time**, and the features live in the remaining columns. NoGPU models this
 directly as a [`PanelFrame`][panelframe] — a lazy view that remembers which
 column is the entity key and which is the time key.
 
@@ -54,12 +54,12 @@ Information from *other entities*, or from the whole sample, contaminates a valu
 
 The two axes are orthogonal. A `shift(1)` is temporally safe but says nothing
 about cross-entity bleed; a per-date rank is cross-sectionally scoped but says
-nothing about the future. Panelary tracks both with two explicit flags on every
+nothing about the future. NoGPU tracks both with two explicit flags on every
 operator.
 
 ## The `panel_safe` / `leakage_safe` contract
 
-Every operator Panelary ships is registered as a
+Every operator NoGPU ships is registered as a
 [`FeatureSpec`][featurespec] in a process-wide registry, and each spec carries two
 booleans that map exactly onto the two axes:
 
@@ -75,13 +75,13 @@ with [`assert_no_lookahead`](#how-assert_no_lookahead-works) and
 [`assert_prefix_invariant`](#the-second-instrument-assert_prefix_invariant).
 
 They are also, on their own, not quite enough: `leakage_safe=True` does not say
-*evaluated how*, and for a whole namespace of Panelary's operators the answer
+*evaluated how*, and for a whole namespace of NoGPU's operators the answer
 matters. The next section is that gap, and `safe_scope` is the field that closes
 it.
 
 ```python
-import panelary  # registers the .panel / .xs namespaces + specs
-from panelary import registry
+import nogpu  # registers the .panel / .xs namespaces + specs
+from nogpu import registry
 
 for name in ["frac_diff", "zscore", "rank", "demean"]:
     sp = registry.get(name)
@@ -135,7 +135,7 @@ series grows from 12 observations to 24:
 ```python
 import numpy as np
 import polars as pl
-import panelary  # noqa: F401  — registers the .ts namespace
+import nogpu  # noqa: F401  — registers the .ts namespace
 
 x = np.random.default_rng(0).standard_normal(24)
 expr = pl.col("x").ts.count_above().over("e").alias("pct_above")
@@ -190,7 +190,7 @@ this: it treats a registered `FeatureSpec` as a **trusted leaf** and reads the
 declaration rather than the callable, which is only defensible if the declaration
 says what it is claiming.
 
-## How Panelary prevents each leak by construction
+## How NoGPU prevents each leak by construction
 
 ### Mandatory `over` keys close the cross-sectional axis
 
@@ -207,7 +207,7 @@ key**.
 
 ```python
 import polars as pl
-import panelary  # noqa: F401
+import nogpu  # noqa: F401
 
 df = pl.DataFrame({
     "ticker": ["A", "A", "A", "B", "B", "B"],
@@ -250,7 +250,7 @@ uniformly `leakage_safe=True`.
 A label almost always looks *forward* — a triple-barrier or fixed-horizon label
 resolves somewhere in `[t, t1]`. That forward span is itself a leakage vector: if
 a training row's `[t, t1]` overlaps a test row's, the two share outcome
-information across the fold boundary. Panelary's labelers emit an explicit **`t1`
+information across the fold boundary. NoGPU's labelers emit an explicit **`t1`
 column** (the event-end timestamp, in the same dtype as the time axis), and the
 cross-validators consume it to **purge** overlapping training rows and **embargo**
 a buffer after each test block. The mechanics live in the practical guide,
@@ -259,7 +259,7 @@ a buffer after each test block. The mechanics live in the practical guide,
 ## How `assert_no_lookahead` works
 
 Flags and construction arguments are only as trustworthy as your ability to
-*check* them. Panelary's keystone check is a **future-perturbation experiment** —
+*check* them. NoGPU's keystone check is a **future-perturbation experiment** —
 a model-agnostic test that any temporal leak must fail:
 
 1. Run the operation on a panel and record its output.
@@ -276,7 +276,7 @@ shows up far above tolerance. On failure the assertion names the first offending
 
 ```python
 import polars as pl
-from panelary import PanelFrame, assert_no_lookahead
+from nogpu import PanelFrame, assert_no_lookahead
 
 df = pl.DataFrame({
     "ticker": ["A", "A", "A", "B", "B", "B"],
@@ -328,8 +328,8 @@ corrupting it.
 ```python
 import numpy as np
 import polars as pl
-from panelary import PanelFrame
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu import PanelFrame
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 x = np.random.default_rng(0).standard_normal(24)
 panel = PanelFrame(
@@ -359,7 +359,7 @@ both.
 
 ## The mental model
 
-| Operation kind | Safe scope | Panelary expression | Flags |
+| Operation kind | Safe scope | NoGPU expression | Flags |
 | --- | --- | --- | --- |
 | Within-entity time-series transform | one entity, time-ordered | `df.panel.*(..., over=entity)` | `panel_safe`, `leakage_safe`, `safe_scope="rowwise"` |
 | Cross-sectional comparison | one timestamp, across entities | `df.xs.*(..., over=time)` | `leakage_safe`, `safe_scope="rowwise"` (mixes entities by design) |

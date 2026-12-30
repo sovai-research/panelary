@@ -29,7 +29,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ.features import range_volatility
+from nogpu.econ.features import range_volatility
 
 LN2 = math.log(2.0)
 
@@ -172,7 +172,7 @@ import json  # noqa: E402
 import pathlib  # noqa: E402
 import warnings  # noqa: E402
 
-from panelary.econ.features import ohlc_spread  # noqa: E402
+from nogpu.econ.features import ohlc_spread  # noqa: E402
 
 _BIDASK = pathlib.Path(__file__).parent / "data" / "bidask"
 

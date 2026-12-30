@@ -1,17 +1,17 @@
-# Contributing to Panelary
+# Contributing to NoGPU
 
-Thank you for considering contributing to **Panelary**! We value every contribution — bug
-reports, feature requests, docs, and code. Panelary is built on the foundations of
+Thank you for considering contributing to **NoGPU**! We value every contribution — bug
+reports, feature requests, docs, and code. NoGPU is built on the foundations of
 [functime](https://github.com/functime-org/functime) (Apache-2.0) and is licensed under
 Apache-2.0.
 
-> **Names.** There is exactly one: the project is **Panelary**, the distribution is
-> `panelary`, and the import is `panelary` — conventionally `import panelary as pn`. The
+> **Names.** There is exactly one: the project is **NoGPU**, the distribution is
+> `nogpu`, and the import is `nogpu` — conventionally `import nogpu as pn`. The
 > pre-0.4.0 names `polars_features` and `PanelKit` are retired; please don't reintroduce them.
 
 ## Where contributions land: tiers
 
-Panelary is **pure Python** — the Rust extension was dropped in 0.4.0 and the distribution is
+NoGPU is **pure Python** — the Rust extension was dropped in 0.4.0 and the distribution is
 a single universal `py3-none-any` wheel. There is no compiler in the loop and no build step
 beyond `pip install -e .`, so the barrier for a first contribution is deliberately low.
 
@@ -29,7 +29,7 @@ If you're new, start with **Tier A or C**.
 
 ## The correctness contract: `panel_safe` & `leakage_safe`
 
-Panelary's whole value proposition is correctness-by-construction. Any operation you add must
+NoGPU's whole value proposition is correctness-by-construction. Any operation you add must
 respect two contracts (see [docs/leakage.md](./docs/leakage.md)):
 
 - **`panel_safe`** — within-entity operations stay inside their entity and run in time order

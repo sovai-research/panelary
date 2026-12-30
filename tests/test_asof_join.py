@@ -1,4 +1,4 @@
-"""The point-in-time (bitemporal) as-of join, :func:`panelary.core.asof.asof_join`.
+"""The point-in-time (bitemporal) as-of join, :func:`nogpu.core.asof.asof_join`.
 
 Contract under test: each panel row ``(entity, t)`` receives, among the
 vintages of that entity with ``knowledge_time + lag <= t`` and
@@ -23,10 +23,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core._calendar import BusinessDays
-from panelary.core.asof import asof_join
-from panelary.core.panel_frame import PanelFrame
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.core._calendar import BusinessDays
+from nogpu.core.asof import asof_join
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 D = dt.date
 
@@ -493,15 +493,15 @@ def test_float_time_axis_refused() -> None:
 # Integration: the synthetic generator's bitemporal vintages
 # --------------------------------------------------------------------------- #
 def test_on_synthetic_vintages() -> None:
-    """``panelary.synth`` emits ``(entity, event_time, knowledge_time, value,
+    """``nogpu.synth`` emits ``(entity, event_time, knowledge_time, value,
     revision)`` -- the column roles ``asof_join`` defaults to."""
-    synth = pytest.importorskip("panelary.synth")
+    synth = pytest.importorskip("nogpu.synth")
     try:
         data = synth.generate_panel(
             synth.SynthConfig(n_entities=4, n_periods=30), seed=3
         )
     except Exception as exc:  # pragma: no cover - a sibling module mid-edit
-        pytest.skip(f"panelary.synth unavailable: {exc}")
+        pytest.skip(f"nogpu.synth unavailable: {exc}")
     grid = data.panel.select("entity", "time").rename({"time": "t"})
     vint = data.vintages
     out = asof_join(grid, vint, entity="entity", time="t", values=["value", "revision"])

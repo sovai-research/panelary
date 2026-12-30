@@ -19,10 +19,10 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from panelary import PanelFrame
-from panelary.pyra import PyraCluster
-from panelary.pyra import cluster as pyra_cluster
-from panelary.pyra._cluster import _count, _graph, _history, _partition, _pyramid
+from nogpu import PanelFrame
+from nogpu.pyra import PyraCluster
+from nogpu.pyra import cluster as pyra_cluster
+from nogpu.pyra._cluster import _count, _graph, _history, _partition, _pyramid
 
 
 def same_groups(a, b) -> float:

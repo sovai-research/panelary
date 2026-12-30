@@ -7,8 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from panelary.validation import _hac, newey_west_variance, romano_wolf
-from panelary.validation._resample import (
+from nogpu.validation import _hac, newey_west_variance, romano_wolf
+from nogpu.validation._resample import (
     bootstrap_means,
     circular_block_draw,
     circular_block_sums,
@@ -18,7 +18,7 @@ from panelary.validation._resample import (
     start_counts,
     stationary_indices,
 )
-from panelary.validation._sharpe import _cbb_engine
+from nogpu.validation._sharpe import _cbb_engine
 
 
 def _ar1(rng: np.random.Generator, n: int, m: int, phi: float) -> np.ndarray:

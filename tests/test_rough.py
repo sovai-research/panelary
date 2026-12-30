@@ -12,11 +12,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._variogram import log_slope_weights, trailing_variogram
-from panelary.core import PanelFrame
-from panelary.econ.features import RFSVForecaster, rough_hurst
-from panelary.econ.features._rough import _rfsv_apply, rfsv_weights
-from panelary.testing import (
+from nogpu._internal._variogram import log_slope_weights, trailing_variogram
+from nogpu.core import PanelFrame
+from nogpu.econ.features import RFSVForecaster, rough_hurst
+from nogpu.econ.features._rough import _rfsv_apply, rfsv_weights
+from nogpu.testing import (
     assert_no_lookahead,
     assert_no_train_test_leak,
     assert_prefix_invariant,

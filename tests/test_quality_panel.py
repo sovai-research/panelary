@@ -15,15 +15,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame, PanelOrderWarning
-from panelary.quality import (
+from nogpu.core.panel_frame import PanelFrame, PanelOrderWarning
+from nogpu.quality import (
     ColumnContract,
     PanelValidationError,
     PanelValidator,
     QualityWarning,
     validate_panel,
 )
-from panelary.quality._common import FAILED_CHECKS_COL
+from nogpu.quality._common import FAILED_CHECKS_COL
 
 
 def _panel(n_entities: int = 3, n_times: int = 8, seed: int = 0) -> pl.DataFrame:

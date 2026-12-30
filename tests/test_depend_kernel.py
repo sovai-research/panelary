@@ -6,8 +6,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
-from panelary.depend._kernel import median_heuristic
+import nogpu.depend as dp
+from nogpu.depend._kernel import median_heuristic
 
 
 def _exact_hsic_b(x: np.ndarray, y: np.ndarray, s: float = 1.0) -> float:

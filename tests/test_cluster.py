@@ -1,4 +1,4 @@
-"""Tests for the leak-safe panel clustering package (`panelary.cluster`)."""
+"""Tests for the leak-safe panel clustering package (`nogpu.cluster`)."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.cluster import (
+from nogpu.cluster import (
     CrossSectionalClusterer,
     KShapeClusterer,
     k_from_n_entities,
     ncc,
     sbd,
 )
-from panelary.cluster._kshape import KShapeCore
-from panelary.core.panel_frame import PanelFrame
+from nogpu.cluster._kshape import KShapeCore
+from nogpu.core.panel_frame import PanelFrame
 
 
 # --------------------------------------------------------------------------- #
@@ -246,7 +246,7 @@ def test_k_from_n_entities_monotone_capped():
 
 
 def test_exports():
-    import panelary.cluster as c
+    import nogpu.cluster as c
 
     for name in (
         "KShapeClusterer",

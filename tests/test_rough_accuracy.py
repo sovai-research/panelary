@@ -16,8 +16,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core import PanelFrame
-from panelary.econ.features import RFSVForecaster, rough_hurst
+from nogpu.core import PanelFrame
+from nogpu.econ.features import RFSVForecaster, rough_hurst
 
 pytestmark = pytest.mark.slow
 

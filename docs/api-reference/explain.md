@@ -1,6 +1,6 @@
 # Attribution
 
-Leak-safe, panel-aware feature attribution. Panelary does **not** reimplement
+Leak-safe, panel-aware feature attribution. NoGPU does **not** reimplement
 SHAP: exact TreeSHAP already ships inside XGBoost (`pred_contribs`), LightGBM
 (`pred_contrib`) and CatBoost (`ShapValues`), the reference interventional engine
 ships inside `shap`, and `shapiq` is the maintained hub for any-order
@@ -19,7 +19,7 @@ or a tidy long frame via `output="long"`.
 
 Optional dependencies (all lazily imported): the boosters themselves,
 `shap` for the interventional engine on non-CatBoost models, and `shapiq` for
-interactions — `pip install 'panelary[explain]'`.
+interactions — `pip install 'nogpu[explain]'`.
 
 ## What's here
 
@@ -37,4 +37,4 @@ interactions — `pip install 'panelary[explain]'`.
 
 ## API
 
-::: panelary.explain
+::: nogpu.explain

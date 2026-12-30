@@ -1,4 +1,4 @@
-"""Coefficients of :mod:`panelary.depend._coef` against oracles and definitions."""
+"""Coefficients of :mod:`nogpu.depend._coef` against oracles and definitions."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import math
 import numpy as np
 import pytest
 
-from panelary.depend import (
+from nogpu.depend import (
     exceedance_corr,
     hoeffding_d,
     hoeffding_pvalue,
@@ -24,7 +24,7 @@ from panelary.depend import (
     xi_null_sd,
     xi_pvalue,
 )
-from panelary.depend._coef import _xi_rows
+from nogpu.depend._coef import _xi_rows
 
 
 def _xi_ref_no_x_ties(x: np.ndarray, y: np.ndarray) -> float:
@@ -158,7 +158,7 @@ def test_hoeffding_catches_what_xi_misses_and_pvalue() -> None:
 def test_hoeffding_limit_law_quantiles() -> None:
     """The tabulated survival function against a Monte Carlo of
     W = sum Z_jk^2 / (pi^4 j^2 k^2) (truncated at 60 x 60, remainder mean added)."""
-    from panelary.depend._coef import _hoeffding_chernoff, _hoeffding_sf
+    from nogpu.depend._coef import _hoeffding_chernoff, _hoeffding_sf
 
     rng = np.random.default_rng(7)
     j = np.arange(1, 61, dtype=float)

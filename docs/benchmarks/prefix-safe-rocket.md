@@ -11,7 +11,7 @@ feature used at row `t` can see the future through two separate channels:
   once on the whole sample, the future sets the thresholds that define every feature. That
   leak survives even when the pooling is made trailing.
 
-`CausalMiniRocket` (`panelary/embed/_rocket.py`) closes both. It convolves left-only,
+`CausalMiniRocket` (`nogpu/embed/_rocket.py`) closes both. It convolves left-only,
 computes trailing (or expanding) PPV from a per-entity cumulative sum, and fits the biases in
 `fit` from the rows it is given and nothing else. This page prices each channel on a real
 panel. The instrument is the same exact Shapley decomposition as the

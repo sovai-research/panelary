@@ -7,9 +7,9 @@ import warnings
 import numpy as np
 import pytest
 
-from panelary._internal._jit import assert_backend_parity, force_numpy
-from panelary.validation import crps_ensemble
-from panelary.validation._multivariate_scores import (
+from nogpu._internal._jit import assert_backend_parity, force_numpy
+from nogpu.validation import crps_ensemble
+from nogpu.validation._multivariate_scores import (
     _variogram_kernel,
     _variogram_numpy,
     energy_score,

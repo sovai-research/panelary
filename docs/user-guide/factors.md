@@ -15,10 +15,10 @@ Gaussian variables have **zero cumulants above order two**. So if you swap the
 covariance matrix for a higher-order *cumulant* matrix, everything Gaussian drops
 out of the population object — bulk and mask alike — and what is left is exactly
 the non-Gaussian structure, regardless of how small its variance share is. That
-is HFA, and it is why `panelary.reduce` ships it.
+is HFA, and it is why `nogpu.reduce` ships it.
 
 !!! info "Part of the interactions theme"
-    HFA is the **input-side** half of Panelary's interactions theme: higher-order
+    HFA is the **input-side** half of NoGPU's interactions theme: higher-order
     structure in the *data* (`order=3|4` here) alongside higher-order structure
     in the *model* (Shapley interactions, `max_order=k`). Same word, same
     meaning, two places it shows up.
@@ -41,7 +41,7 @@ count selector, and one output: new `factor_1 … factor_r` columns.
 ```python
 import numpy as np
 import polars as pl
-from panelary.reduce import HFAFactors
+from nogpu.reduce import HFAFactors
 
 # A weak skewed factor hiding behind a larger Gaussian one.
 rng = np.random.default_rng(0)
@@ -77,7 +77,7 @@ Leave `n_factors=None` and the count is resolved **on the training rows**, so th
 choice of `r` is as leak-safe as the loadings:
 
 ```python
-from panelary.reduce import n_factors, bai_ng, eigenvalue_ratio
+from nogpu.reduce import n_factors, bai_ng, eigenvalue_ratio
 
 n_factors(X)                          # Bai-Ng IC_p2 (the default)
 n_factors(X, method="eigenratio")     # Ahn-Horenstein eigenvalue ratio
@@ -120,7 +120,7 @@ estimated Gaussian part (`gaussian_correction=True`, the default) and measures
 excess kurtosis rather than re-deriving the covariance.
 
 ```python
-from panelary.reduce import hfa_factors, hfa_cumulant_matrix
+from nogpu.reduce import hfa_factors, hfa_cumulant_matrix
 
 F, U, extra = hfa_factors(X, r=2, order=3)   # functional core
 M = hfa_cumulant_matrix(X_centred, order=4)  # the matrix itself
@@ -171,7 +171,7 @@ out to four guarantees:
 They compose:
 
 ```python
-from panelary.core.pipeline import Pipeline
+from nogpu.core.pipeline import Pipeline
 
 pipe = Pipeline([("factors", HFAFactors(3, keep="all"))], entity="id", time="t")
 pipe.fit(train)
@@ -189,7 +189,7 @@ extractor drops in front of a model; `keep="factors"` returns just the
 far out they are. The final weights are worth looking at on their own:
 
 ```python
-from panelary.reduce import RobustPCAFactors
+from nogpu.reduce import RobustPCAFactors
 
 ext = RobustPCAFactors(2, entity="id", time="t").fit(train)
 ext.row_weights_          # 1.0 == untouched, < 1 == downweighted outlier
@@ -205,8 +205,8 @@ run on a bare `numpy + polars` install. `ICAFactors` (and
 `pca_factors(svd_solver="randomized")`) lazily import `scikit-learn`:
 
 ```bash
-pip install 'panelary[ml]'
+pip install 'nogpu[ml]'
 ```
 
-Importing `panelary.reduce` never pulls `scikit-learn` or `scipy` into
+Importing `nogpu.reduce` never pulls `scikit-learn` or `scipy` into
 `sys.modules`.

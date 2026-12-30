@@ -12,15 +12,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-evolve = pytest.importorskip("panelary.evolve")
+evolve = pytest.importorskip("nogpu.evolve")
 
-from panelary.evolve import _fitness, _search  # noqa: E402
-from panelary.evolve._genome import (  # noqa: E402
+from nogpu.evolve import _fitness, _search  # noqa: E402
+from nogpu.evolve._genome import (  # noqa: E402
     canonical_form,
     structural_key,
     to_infix,
 )
-from panelary.evolve._honest import TrialLedger  # noqa: E402
+from nogpu.evolve._honest import TrialLedger  # noqa: E402
 
 KEYS = {"entity": "entity", "time": "time"}
 

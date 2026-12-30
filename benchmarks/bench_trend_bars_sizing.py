@@ -28,10 +28,10 @@ from datetime import datetime
 import numpy as np
 import polars as pl
 
-import panelary as pn
-from panelary._internal._deps import have
-from panelary.label import _trend
-from panelary.sample import _imbalance
+import nogpu as pn
+from nogpu._internal._deps import have
+from nogpu.label import _trend
+from nogpu.sample import _imbalance
 
 
 def best_of(fn: Callable[[], object], repeat: int) -> float:

@@ -1,4 +1,4 @@
-"""Light-import regression guards for ``panelary.preprocessing``.
+"""Light-import regression guards for ``nogpu.preprocessing``.
 
 These tests protect the work that removed scikit-learn, scipy and cloudpickle
 from this module's *import-time* cost. They assert that:
@@ -25,10 +25,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.preprocessing as pp
-from panelary.preprocessing import boxcox, detrend, yeojohnson
+import nogpu.preprocessing as pp
+from nogpu.preprocessing import boxcox, detrend, yeojohnson
 
-#: ``panelary.preprocessing`` is a package; every submodule must stay light, so
+#: ``nogpu.preprocessing`` is a package; every submodule must stay light, so
 #: the AST guard walks all of them rather than only ``__init__.py``.
 _PACKAGE_DIR = Path(pp.__file__).parent
 _MODULE_PATHS = sorted(_PACKAGE_DIR.glob("*.py"))
@@ -67,7 +67,7 @@ def test_package_split_is_discovered() -> None:
     module -- or a submodule were added under a name the glob misses -- the
     parametrised guard would silently shrink to one file.
     """
-    assert _PACKAGE_DIR.is_dir(), "panelary.preprocessing should be a package"
+    assert _PACKAGE_DIR.is_dir(), "nogpu.preprocessing should be a package"
     names = {p.name for p in _MODULE_PATHS}
     assert "__init__.py" in names
     assert len(names) > 1, f"expected private submodules alongside __init__.py: {names}"
@@ -79,7 +79,7 @@ def test_package_split_is_discovered() -> None:
 def test_import_does_not_pull_cloudpickle() -> None:
     """Importing the module must not eagerly import cloudpickle."""
     code = (
-        "import sys, panelary.preprocessing; "
+        "import sys, nogpu.preprocessing; "
         "assert 'cloudpickle' not in sys.modules, 'cloudpickle eagerly imported'; "
         "print('ok')"
     )

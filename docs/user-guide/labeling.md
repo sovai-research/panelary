@@ -1,6 +1,6 @@
 # Labeling
 
-Supervised learning on panels starts with a **target**. Panelary ships the
+Supervised learning on panels starts with a **target**. NoGPU ships the
 leak-safe labeling primitives from López de Prado, *Advances in Financial
 Machine Learning* (AFML, Ch. 3), rewritten Polars-native for long-format panel
 data:
@@ -19,7 +19,7 @@ in the *same dtype* as your time column so a training row whose span overlaps a
 test set can be purged.
 
 ```python
-from panelary.label import triple_barrier, fixed_horizon, meta_label
+from nogpu.label import triple_barrier, fixed_horizon, meta_label
 ```
 
 ## A worked panel
@@ -241,7 +241,7 @@ Because every labeler emits `t1` in the same dtype as `time`, you can hand the
 column name straight to the purged cross-validators:
 
 ```python
-from panelary import PurgedKFold, cross_validate
+from nogpu import PurgedKFold, cross_validate
 
 cv = PurgedKFold(n_splits=5, embargo=2, t1="t1")   # label-driven purge
 ```
@@ -254,6 +254,6 @@ per unique time (the most conservative purge). See the
 
 ## API reference
 
-::: panelary.label.triple_barrier
-::: panelary.label.fixed_horizon
-::: panelary.label.meta_label
+::: nogpu.label.triple_barrier
+::: nogpu.label.fixed_horizon
+::: nogpu.label.meta_label

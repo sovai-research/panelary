@@ -15,8 +15,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-import panelary.shape as shape
+import nogpu as pn
+import nogpu.shape as shape
 
 
 @pytest.fixture(scope="module")

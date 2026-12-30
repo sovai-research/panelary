@@ -1,4 +1,4 @@
-"""Parity of :mod:`panelary.depend` against external references.
+"""Parity of :mod:`nogpu.depend` against external references.
 
 Each oracle sits behind ``pytest.importorskip`` and states its tolerance.
 Oracles are **test-only**: nothing here is imported by the library.
@@ -27,7 +27,7 @@ import math
 import numpy as np
 import pytest
 
-import panelary.depend as dp
+import nogpu.depend as dp
 
 
 def test_xi_matches_scipy_chatterjeexi() -> None:

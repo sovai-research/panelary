@@ -1,4 +1,4 @@
-"""Leakage regression suite for :mod:`panelary.depend`.
+"""Leakage regression suite for :mod:`nogpu.depend`.
 
 Contract: a dependence *estimate* is fit-free; a dependence-based *selection*
 is not, and neither is any bandwidth, quantile threshold or random-feature map
@@ -14,8 +14,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
-from panelary.core.panel_frame import PanelFrame
+import nogpu.depend as dp
+from nogpu.core.panel_frame import PanelFrame
 
 N_ENT, T_LEN, N_FEAT, K = 5, 200, 300, 10
 
@@ -136,7 +136,7 @@ _ROLLING = {
 
 @pytest.mark.parametrize("name", sorted(_ROLLING))
 def test_rolling_ops_have_no_lookahead(name: str) -> None:
-    from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+    from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
     op = _ROLLING[name]().over("entity").alias("f")
     panel = _rolling_panel()
@@ -161,8 +161,8 @@ def test_rolling_ops_stay_inside_their_entity() -> None:
 def test_global_tail_quantile_is_detected_by_the_library_verifier() -> None:
     """A tail threshold fitted on the full series is a length-dependent leak;
     assert_prefix_invariant must catch it (and must not flag ours)."""
-    from panelary.depend._rolling import window_statistic
-    from panelary.testing import assert_prefix_invariant
+    from nogpu.depend._rolling import window_statistic
+    from nogpu.testing import assert_prefix_invariant
 
     def leaky(s: pl.Series) -> pl.Series:
         a = s.struct.field("a").to_numpy()
@@ -192,13 +192,13 @@ def test_global_tail_quantile_is_detected_by_the_library_verifier() -> None:
 def test_rolling_specs_meet_the_registry_rules() -> None:
     """The rules existing suites apply to every `.ts` spec (see
     tests/test_extract_features.py and tests/test_registry_conformance.py)."""
-    from panelary.namespaces.ts import ROLLING_SPECS
-    from panelary.registry import VALID_SAFE_SCOPES, registry
+    from nogpu.namespaces.ts import ROLLING_SPECS
+    from nogpu.registry import VALID_SAFE_SCOPES, registry
 
     audit = registry.audit()
     for spec in ROLLING_SPECS:
         assert registry.get(spec.name) is spec
-        assert spec.namespace == "ts" and spec.source == "Panelary"
+        assert spec.namespace == "ts" and spec.source == "NoGPU"
         assert spec.panel_safe and spec.leakage_safe
         assert spec.safe_scope == "rowwise" and spec.safe_scope in VALID_SAFE_SCOPES
         assert spec.output_shape != "scalar"

@@ -1,4 +1,4 @@
-"""Tests for ``panelary.clean`` canonicalisation and survivorship (M3).
+"""Tests for ``nogpu.clean`` canonicalisation and survivorship (M3).
 
 Canonicalisation is deterministic and row-local except for one piece of
 learned state: with ``cluster=`` the :class:`Canonicalizer` learns, at fit,
@@ -27,7 +27,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.clean import (
+from nogpu.clean import (
     Canonicalizer,
     Deduplicator,
     Survivorship,
@@ -37,8 +37,8 @@ from panelary.clean import (
     ngram_fingerprint,
     normalize_text,
 )
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.protocol import PanelTransformer
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.protocol import PanelTransformer
 
 
 def _norm(values, **kw) -> list:

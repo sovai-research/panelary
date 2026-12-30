@@ -14,14 +14,14 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.model_selection import (
+from nogpu.core.model_selection import (
     CombinatorialPurgedCV,
     CVReport,
     PurgedKFold,
     cross_validate,
     validate,
 )
-from panelary.core.panel_frame import PanelFrame
+from nogpu.core.panel_frame import PanelFrame
 
 ENTITIES = ["A", "B", "C"]
 

@@ -8,7 +8,7 @@ To score a finished recording, use [`pn.pyra.detect`](detect.md). It sees more,
 because it may look at what came after.
 
 ```bash
-pip install 'panelary[pyra]'
+pip install 'nogpu[pyra]'
 ```
 
 ## Try it here
@@ -22,7 +22,7 @@ PyraDetect and PyraImpute then repair the line: [how that works](repair.md#it-sh
 
 ```python
 import numpy as np
-from panelary.pyra import PyraMonitor
+from nogpu.pyra import PyraMonitor
 
 x = np.random.default_rng(1).normal(size=1000)
 x[700:850] += 4                         # the level is up for 150 rows
@@ -50,7 +50,7 @@ is how you test it before you trust it.
 
 ```python
 import polars as pl
-import panelary as pn
+import nogpu as pn
 df = pl.DataFrame({
     "machine": ["A"] * 1000 + ["B"] * 1000,
     "minute": list(range(1000)) * 2,

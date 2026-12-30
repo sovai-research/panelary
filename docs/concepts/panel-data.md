@@ -1,6 +1,6 @@
 # Panel data
 
-**Panelary** is built for one shape of data: a **panel** — many *entities* observed
+**NoGPU** is built for one shape of data: a **panel** — many *entities* observed
 over *time*. A ticker's price every day, a customer's spend every month, a country's
 GDP every quarter. Every feature, transformer, and cross-validator in the library
 assumes this shape and protects its two axes from leaking into each other.
@@ -83,7 +83,7 @@ A **panel has both at once**, and that is exactly where leakage hides:
   over the whole column it mixes dates. Cross-sectional operations must be scoped
   `.over(time)`.
 
-Panelary makes these scopes first-class so you cannot forget them (the frame-level
+NoGPU makes these scopes first-class so you cannot forget them (the frame-level
 namespaces even *require* an `over=` key).
 
 ## Gaps and the `(entity, time)` grid
@@ -92,11 +92,11 @@ Real panels are rarely a full rectangle: entities enter and leave, dates are mis
 holidays punch holes. That is fine — the panel stays long and simply has fewer rows
 for some entities. What matters is:
 
-- **Uniqueness.** Each `(entity, time)` pair should appear at most once. Panelary can
+- **Uniqueness.** Each `(entity, time)` pair should appear at most once. NoGPU can
   check this for you (it materialises, so it is opt-in):
 
   ```python
-  import panelary as pn
+  import nogpu as pn
   pn.PanelFrame(df, entity="ticker", time="date").assert_unique_keys()
   ```
 
@@ -111,7 +111,7 @@ fractional differencing — is only correct if each entity's rows are in ascendi
 order. Sort **by `(entity, time)`** once, near the top of a pipeline:
 
 ```python
-import panelary as pn
+import nogpu as pn
 
 panel = pn.PanelFrame(df, entity="ticker", time="date").sort_panel()
 print(panel.is_sorted_per_entity())  # True
@@ -123,7 +123,7 @@ on within-entity ordering (they group by date), but sorting first never hurts.
 
 ## The two axes of operations
 
-Every panel feature falls on one of two axes. Panelary gives each its own namespace so
+Every panel feature falls on one of two axes. NoGPU gives each its own namespace so
 your intent — and the leak-safety scope — is explicit in the call.
 
 ### Per-entity — `.panel` (over each entity's own history)
@@ -132,7 +132,7 @@ Time-series transforms that walk *forward through one entity's history*, using o
 the past. Scope them with `.over(entity)`.
 
 ```python
-import panelary  # registers the namespaces (side effect)
+import nogpu  # registers the namespaces (side effect)
 
 # Causal rolling z-score of each ticker's returns, per entity.
 out = df.with_columns(
@@ -205,7 +205,7 @@ id column and **`time`** for the ordering column. You supply them once and every
 downstream trusts them.
 
 ```python
-import panelary as pn
+import nogpu as pn
 
 # On the PanelFrame view:
 panel = pn.PanelFrame(df, entity="ticker", time="date")

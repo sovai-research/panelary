@@ -1,9 +1,9 @@
 """Offline generator for the Giacomini-Rossi (2010) critical-value table.
 
 Simulates the null limits of the fluctuation and one-time-reversal tests with
-:func:`panelary.validation._gr_tables.simulate_gr_quantiles` and prints the
+:func:`nogpu.validation._gr_tables.simulate_gr_quantiles` and prints the
 Python literals (``TABLE_SPEC``, ``_FLUCTUATION``, ``_REVERSAL``) to paste into
-``panelary/validation/_gr_tables.py``. The shipped table was produced with the
+``nogpu/validation/_gr_tables.py``. The shipped table was produced with the
 defaults below (200,000 paths of 20,000 steps, seed 20260929; about 2 minutes on
 an Apple-Silicon laptop).
 
@@ -21,7 +21,7 @@ import time
 
 import numpy as np
 
-from panelary.validation._gr_tables import PROBS, simulate_gr_quantiles
+from nogpu.validation._gr_tables import PROBS, simulate_gr_quantiles
 
 
 def _literal(name: str, table: np.ndarray) -> str:

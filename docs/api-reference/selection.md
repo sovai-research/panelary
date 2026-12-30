@@ -31,4 +31,4 @@ look-ahead when driven through a purged CV splitter.
 
 ## API
 
-::: panelary.select
+::: nogpu.select

@@ -19,8 +19,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.model_selection import PurgedKFold
-from panelary.select._refit_shapley import (
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.select._refit_shapley import (
     DEFAULT_MAX_PLAYERS,
     RefitShapleyReport,
     refit_shapley,
@@ -115,7 +115,7 @@ def run(panel: pl.DataFrame, groups, **kw) -> RefitShapleyReport:
 
 def manual_train_mean_r2(panel: pl.DataFrame) -> float:
     """``v({})`` computed by hand: predict each training fold's mean."""
-    from panelary.core.panel_frame import PanelFrame
+    from nogpu.core.panel_frame import PanelFrame
 
     scores = []
     for train, test in cv().split(PanelFrame(panel, entity=ENTITY, time=TIME)):
@@ -242,7 +242,7 @@ def test_every_fit_sees_training_rows_only_and_the_same_folds() -> None:
         rid=pl.Series(np.arange(n, dtype=np.float64)),
         rid2=pl.Series(np.arange(n, dtype=np.float64) + 0.25),
     )
-    from panelary.core.panel_frame import PanelFrame
+    from nogpu.core.panel_frame import PanelFrame
 
     expected = []
     for train, test in cv().split(PanelFrame(df, entity=ENTITY, time=TIME)):
@@ -411,7 +411,7 @@ def test_permutation_is_opt_in_only(panel: pl.DataFrame) -> None:
 # Report, serialisation, determinism
 # --------------------------------------------------------------------------- #
 def test_deterministic_and_serialisable(panel: pl.DataFrame) -> None:
-    import panelary
+    import nogpu
 
     kw = {"per_period": True, "seeds": [0, 1], "estimator": OLS(subsample=0.8)}
     first = run(panel, {"a": ["a"], "b": ["b"]}, **kw)
@@ -419,8 +419,8 @@ def test_deterministic_and_serialisable(panel: pl.DataFrame) -> None:
     assert first.to_json() == second.to_json()
     d = json.loads(first.to_json())
     assert d == first.to_dict()
-    assert d["schema"] == "panelary.RefitShapleyReport/1"
-    assert d["produced_by"] == f"panelary.select.refit_shapley@{panelary.__version__}"
+    assert d["schema"] == "nogpu.RefitShapleyReport/1"
+    assert d["produced_by"] == f"nogpu.select.refit_shapley@{nogpu.__version__}"
     assert d["seeds"] == [0, 1] and len(d["per_period"]) == first.n_folds
     assert d["coalitions"][0] == {"groups": [], "value": first.baseline_score}
     json.dumps(d, allow_nan=False)
@@ -539,8 +539,8 @@ def test_classifier_baseline_is_the_training_majority(panel: pl.DataFrame) -> No
 
 
 def test_reachable_from_the_select_package() -> None:
-    import panelary as pn
-    from panelary.select import refit_shapley as exported
+    import nogpu as pn
+    from nogpu.select import refit_shapley as exported
 
     assert exported is refit_shapley
     assert pn.select.refit_shapley is refit_shapley

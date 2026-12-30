@@ -17,7 +17,7 @@ bit-identical results without it.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 rng = np.random.default_rng(0)
 prices = pl.concat(
@@ -152,7 +152,7 @@ stability on your own data.
     Calendar resampling stays in `pn.preprocessing.resample`. Pass
     `label="right"` to stamp each window at its close. The historical default
     stamps it at the open, which is a look-ahead of up to one `freq`; see
-    [MIGRATING](https://github.com/sovai-research/panelary/blob/main/MIGRATING.md).
+    [MIGRATING](https://github.com/sovai-research/nogpu/blob/main/MIGRATING.md).
 
 ## Bet sizing
 

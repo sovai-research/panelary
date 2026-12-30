@@ -1,4 +1,4 @@
-"""The embedding contract (`panelary.embed._contract`): state, protocol, helpers.
+"""The embedding contract (`nogpu.embed._contract`): state, protocol, helpers.
 
 Contract touched: deterministic inference -- identical state gives identical
 output, and the state survives a save/load round trip byte for byte.
@@ -10,10 +10,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.embed as pe
-from panelary.embed import EMBED_STATE_VERSION, Embedder, EmbeddingState, QuantEmbedder
-from panelary.embed._contract import matrix_from_columns
-from panelary.shape import ShapeTransform
+import nogpu.embed as pe
+from nogpu.embed import EMBED_STATE_VERSION, Embedder, EmbeddingState, QuantEmbedder
+from nogpu.embed._contract import matrix_from_columns
+from nogpu.shape import ShapeTransform
 
 E, T = "entity", "time"
 

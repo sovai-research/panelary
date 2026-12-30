@@ -1,8 +1,8 @@
 """Trusted leaves and cross-sectional scope: the two things a node cannot say.
 
 Build-contract hard invariant 4 makes the registry the type system for
-Panelary's own operators -- *"a registered op is a trusted leaf, which is what
-stops the compiler refusing Panelary's own ``map_batches``-based operators"*.
+NoGPU's own operators -- *"a registered op is a trusted leaf, which is what
+stops the compiler refusing NoGPU's own ``map_batches``-based operators"*.
 This file is that invariant's test suite, and it is written around the fact
 that made the obvious implementation impossible:
 
@@ -43,11 +43,11 @@ from typing import Any
 import polars as pl
 import pytest
 
-import panelary  # noqa: F401  -- registers the namespaces' FeatureSpecs
-from panelary.core.panel_frame import PanelFrame
-from panelary.leakage import Classification, LeakageRefused, Verdict, audit, causalize
-from panelary.leakage._compile import _walk
-from panelary.leakage._rules import (
+import nogpu  # noqa: F401  -- registers the namespaces' FeatureSpecs
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.leakage import Classification, LeakageRefused, Verdict, audit, causalize
+from nogpu.leakage._compile import _walk
+from nogpu.leakage._rules import (
     CROSS_SECTIONAL_SAFE_KINDS,
     OPAQUE_KINDS,
     RULES,
@@ -59,9 +59,9 @@ from panelary.leakage._rules import (
     resolve_trust,
     trusted_names,
 )
-from panelary.leakage._types import POLARS_TREE_FORMAT_TESTED, Context, Finding
-from panelary.registry import FeatureRegistry, FeatureSpec, registry
-from panelary.testing import assert_no_lookahead
+from nogpu.leakage._types import POLARS_TREE_FORMAT_TESTED, Context, Finding
+from nogpu.registry import FeatureRegistry, FeatureSpec, registry
+from nogpu.testing import assert_no_lookahead
 
 #: Polars pickles the callable inside ``map_batches`` / ``map_elements`` with
 #: ``cloudpickle`` when it serialises the expression tree. The bare-core install
@@ -98,7 +98,7 @@ def refused_kinds(result: Any) -> set[str]:
 # --------------------------------------------------------------------------- #
 # Specs to decide against. The first group is synthetic, registered in a
 # throwaway registry so the process-wide singleton is never mutated; the second
-# is whatever Panelary itself has registered today.
+# is whatever NoGPU itself has registered today.
 # --------------------------------------------------------------------------- #
 def _spec(name: str, *, leakage_safe: bool, safe_scope: str) -> FeatureSpec:
     return FeatureSpec(
@@ -110,7 +110,7 @@ def _spec(name: str, *, leakage_safe: bool, safe_scope: str) -> FeatureSpec:
         panel_safe=True,
         leakage_safe=leakage_safe,
         safe_scope=safe_scope,
-        source="Panelary test",
+        source="NoGPU test",
         license="Apache-2.0",
     )
 
@@ -288,7 +288,7 @@ def test_resolution_reads_the_live_registry(rowwise_name: str) -> None:
 
 
 def test_a_real_window_scoped_operator_is_refused(window_name: str) -> None:
-    """Not just the synthetic case: Panelary registers such operators today.
+    """Not just the synthetic case: NoGPU registers such operators today.
 
     ``factor.forward_return`` is the one to think about -- a forward return is
     registered ``leakage_safe=True`` because it is a label built over a
@@ -372,8 +372,8 @@ def test_causalize_still_refuses_without_the_declaration() -> None:
 
 
 @requires_cloudpickle
-def test_a_registered_panelary_operator_compiles(rowwise_name: str) -> None:
-    """The regression the gap was about: Panelary refusing its own features.
+def test_a_registered_nogpu_operator_compiles(rowwise_name: str) -> None:
+    """The regression the gap was about: NoGPU refusing its own features.
 
     ``pl.col(...).panel.frac_diff(...)`` is a registered, ``leakage_safe``,
     ``rowwise`` operator implemented with ``map_batches`` -- the AGENTS.md
@@ -468,19 +468,19 @@ def test_build_context_stays_a_plain_context_without_trust() -> None:
 
 
 def test_the_rules_module_does_not_import_the_registry_at_module_level() -> None:
-    """Invariant: no import cycle, and no cost added to ``import panelary``.
+    """Invariant: no import cycle, and no cost added to ``import nogpu``.
 
-    ``panelary.registry`` deliberately imports nothing from the rest of the
+    ``nogpu.registry`` deliberately imports nothing from the rest of the
     package, so the direction is safe -- but the import still happens inside
     :func:`resolve_trust`, i.e. only when a caller actually declares trust.
     """
-    from panelary.leakage import _rules
+    from nogpu.leakage import _rules
 
     text = pathlib.Path(_rules.__file__).read_text(encoding="utf-8")
     offenders = [
         line
         for line in text.splitlines()
-        if line.startswith(("import panelary.registry", "from panelary.registry"))
+        if line.startswith(("import nogpu.registry", "from nogpu.registry"))
     ]
     assert not offenders, offenders
 

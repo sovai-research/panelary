@@ -6,11 +6,11 @@ starting estimate, trains [CatBoost](https://catboost.ai) on what that estimate
 missed, and on a panel can also use each entity's own past outcomes.
 
 ```bash
-pip install 'panelary[pyraboost]'
+pip install 'nogpu[pyraboost]'
 ```
 
 This adds CatBoost, SciPy and pandas. They load when you first fit a model, not
-when you import Panelary.
+when you import NoGPU.
 
 ## When to try it
 
@@ -28,7 +28,7 @@ does the job.
 
 ```python
 import numpy as np
-from panelary.pyra import PyraBoost
+from nogpu.pyra import PyraBoost
 
 rng = np.random.default_rng(0)
 X = rng.normal(size=(300, 3))
@@ -53,8 +53,8 @@ order of `model.classes_`. If your target is a count or a rating, say
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
-from panelary.pyra import PyraBoost
+import nogpu as pn
+from nogpu.pyra import PyraBoost
 
 rng = np.random.default_rng(0)
 shop, day = np.repeat(np.arange(8), 120), np.tile(np.arange(120), 8)

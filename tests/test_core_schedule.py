@@ -14,7 +14,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core._schedule import Refit, Schedule, as_schedule
+from nogpu.core._schedule import Refit, Schedule, as_schedule
 
 
 def _dates(n: int, start: dt.date = dt.date(2023, 12, 27)) -> pl.Series:
@@ -142,7 +142,7 @@ def test_position_anchor_reproduces_residualise_refits(
     window: int | None,
 ) -> None:
     """Every training block residualise fits on is exactly Refit's slice."""
-    import panelary.detect._panel as dpanel
+    import nogpu.detect._panel as dpanel
 
     rng = np.random.default_rng(0)
     r = rng.standard_normal((12, 173))

@@ -8,7 +8,7 @@ bar variance ``sigma^2``, the bias is a constant factor
 
     b(M) = E[estimate] / sigma^2,
 
-one per estimator. ``panelary._internal._ohlc`` stores the table this script
+one per estimator. ``nogpu._internal._ohlc`` stores the table this script
 prints and divides the Parkinson / Garman-Klass / Rogers-Satchell per-bar terms
 by it when ``range_volatility(discrete_bars=M)`` is passed.
 
@@ -40,7 +40,7 @@ Run (about ten minutes on one core; it is deterministic)::
     python benchmarks/ohlc_vol/discreteness_table.py            # 1e6 bars per M
     python benchmarks/ohlc_vol/discreteness_table.py --bars 1e5 # quick look
 
-and paste the printed tuples into ``panelary/_internal/_ohlc.py``.
+and paste the printed tuples into ``nogpu/_internal/_ohlc.py``.
 """
 
 from __future__ import annotations

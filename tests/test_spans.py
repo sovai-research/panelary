@@ -15,19 +15,19 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core._spans import (
+from nogpu.core._spans import (
     _overlaps_any,
     _spans_from_t1,
     _time_positions,
 )
-from panelary.core.model_selection import (
+from nogpu.core.model_selection import (
     CombinatorialPurgedCV,
     PurgedKFold,
     _purge_embargo_positions_t1,
     _resolve_t1,
 )
-from panelary.core.panel_frame import as_panel
-from panelary.label import fixed_horizon, triple_barrier
+from nogpu.core.panel_frame import as_panel
+from nogpu.label import fixed_horizon, triple_barrier
 from tests import _spans_reference as ref
 
 

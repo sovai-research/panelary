@@ -1,6 +1,6 @@
 # Global Forecasting Walkthrough
 
-`panelary.forecasting` fits **global** forecasters: one model across a whole
+`nogpu.forecasting` fits **global** forecasters: one model across a whole
 collection of series. Every forecaster shares the same API, so swapping
 `linear_model` for `lightgbm` or `auto_lasso` is a one-line change. See the
 [forecasting API reference](../api-reference/forecasting.md) for the full list.
@@ -31,9 +31,9 @@ subsets.
 
 ```python
 import polars as pl
-from panelary.cross_validation import train_test_split
-from panelary.metrics import mase
-from panelary.seasonality import add_calendar_effects
+from nogpu.cross_validation import train_test_split
+from nogpu.metrics import mase
+from nogpu.seasonality import add_calendar_effects
 
 # Load data
 y = pl.read_parquet(
@@ -65,12 +65,12 @@ X_train, X_test = train_test_split(test_size)(X)
 ## Fit / predict / score
 
 Forecasters expose scikit-learn-compatible `.fit` and `.predict` methods.
-`panelary.metrics` holds scoring functions for both point and probabilistic
+`nogpu.metrics` holds scoring functions for both point and probabilistic
 forecasts.
 
 ```python
-from panelary.forecasting import linear_model
-from panelary.metrics import mase
+from nogpu.forecasting import linear_model
+from nogpu.metrics import mase
 
 # Fit
 forecaster = linear_model(lags=24, freq="1mo")
@@ -90,7 +90,7 @@ scores = mase(y_true=y_test, y_pred=y_pred, y_train=y_train)
     `.pipe(...)`.
 
     ```python
-    from panelary.preprocessing import boxcox, impute
+    from nogpu.preprocessing import boxcox, impute
 
     # Chain operations with df.pipe
     X_splits: pl.LazyFrame = (
@@ -104,7 +104,7 @@ scores = mase(y_true=y_test, y_pred=y_pred, y_train=y_train)
     A `forecaster` is callable too, which runs fit-then-predict in one line:
 
     ```python
-    from panelary.forecasting import linear_model
+    from nogpu.forecasting import linear_model
 
     y_pred = linear_model(lags=24, freq="1mo")(
         y=y_train,
@@ -136,8 +136,8 @@ frequency alias `freq: str`, and an optional `X`.
     `1y` (calendar year) · `1i` (index count)
 
 ```python
-from panelary.forecasting import linear_model
-from panelary.metrics import mase
+from nogpu.forecasting import linear_model
+from nogpu.metrics import mase
 
 # Fit
 forecaster = linear_model(lags=24, freq="1mo")
@@ -151,7 +151,7 @@ scores = mase(y_true=y_test, y_pred=y_pred, y_train=y_train)
 ```
 
 !!! question "Global vs local forecasting"
-    **Panelary supports global forecasters only.** A global forecaster fits and
+    **NoGPU supports global forecasters only.** A global forecaster fits and
     predicts a whole collection of series with a *single* model; a local
     forecaster (ARIMA, ETS, Theta) fits one model per series. Collections of
     related series — panel data — are everywhere:
@@ -172,18 +172,18 @@ scores = mase(y_true=y_test, y_pred=y_pred, y_train=y_train)
 !!! tip "You probably do not need a cluster"
     Local forecasting scales by brute force: one fit-predict per series, farmed
     out across a distributed cluster. Every `forecaster`, `transformer`,
-    `splitter` and `metric` in Panelary instead operates *globally* across the
+    `splitter` and `metric` in NoGPU instead operates *globally* across the
     whole collection, as multi-threaded Polars queries — so a panel of a few
     thousand series is ordinary single-machine work.
 
 ## Benchmark forecasters
 
 Naive and seasonal-naive forecasts are surprisingly hard to beat, so always run
-them as benchmarks. Panelary implements both as pure Polars queries, executed in
+them as benchmarks. NoGPU implements both as pure Polars queries, executed in
 lazy streaming mode for speed and memory efficiency.
 
 ```python
-from panelary.forecasting import naive, snaive
+from nogpu.forecasting import naive, snaive
 
 y_pred_naive = naive(freq="1mo")(y=y_train, fh=12)
 # sp = seasonal periods (length of one seasonal cycle)
@@ -196,7 +196,7 @@ Every forecaster accepts exogenous regressors. Pass them as `X` at `fit` time
 and as `X` at `predict` time (or `X_future` in the one-line call form).
 
 ```python
-from panelary.forecasting import linear_model
+from nogpu.forecasting import linear_model
 
 forecaster = linear_model(lags=24, fit_intercept=False, freq="1mo")
 forecaster.fit(y=y_train, X=X_train)
@@ -206,7 +206,7 @@ y_pred = forecaster.predict(fh=3, X=X_test)
 ## Transformations and preprocessing
 
 Every forecaster takes two optional parameters, `target_transform` and
-`feature_transform`. Each accepts a single Panelary transformer — for example
+`feature_transform`. Each accepts a single NoGPU transformer — for example
 `diff(order=1, fill_strategy="backward")` or `detrend(freq="1mo",
 method="linear")` — or a list of them.
 
@@ -225,8 +225,8 @@ feature engineering and leakage. See the API reference for
 ### Target transform
 
 ```python
-from panelary.forecasting import linear_model
-from panelary.preprocessing import boxcox, diff, scale
+from nogpu.forecasting import linear_model
+from nogpu.preprocessing import boxcox, diff, scale
 
 # First differences
 forecaster = linear_model(
@@ -254,9 +254,9 @@ forecaster = linear_model(
 ### Feature transform
 
 ```python
-from panelary.forecasting import linear_model
-from panelary.preprocessing import roll
-from panelary.seasonality import add_fourier_terms
+from nogpu.forecasting import linear_model
+from nogpu.preprocessing import roll
+from nogpu.seasonality import add_fourier_terms
 
 # Fourier terms to model complex seasonality
 forecaster = linear_model(
@@ -286,9 +286,9 @@ forecaster = linear_model(
 ### Target and feature transform together
 
 ```python
-from panelary.forecasting import linear_model
-from panelary.preprocessing import scale
-from panelary.seasonality import add_fourier_terms
+from nogpu.forecasting import linear_model
+from nogpu.preprocessing import scale
+from nogpu.seasonality import add_fourier_terms
 
 forecaster = linear_model(
     freq="1mo",
@@ -304,7 +304,7 @@ Three strategies are supported: `recursive`, `direct` multi-step, and an
 `ensemble` of both.
 
 ```python
-from panelary.forecasting import linear_model
+from nogpu.forecasting import linear_model
 
 fh = 3
 max_horizons = 12   # number of direct models
@@ -341,7 +341,7 @@ above-threshold and below-threshold forecasters.
 
 ```python
 import polars as pl
-from panelary.forecasting import censored_model
+from nogpu.forecasting import censored_model
 
 # The M5 competition Walmart dataset
 m5_y_train = pl.read_parquet("data/m5_y_train_sample.parquet")
@@ -401,7 +401,7 @@ by cross-validation, and keep the model with the lowest average RMSE across
 splits.
 
 ```python
-from panelary.forecasting import auto_linear_model
+from nogpu.forecasting import auto_linear_model
 
 # Fit, then predict
 forecaster = auto_linear_model(min_lags=20, max_lags=24, freq="1mo")
@@ -419,7 +419,7 @@ y_pred = auto_linear_model(min_lags=20, max_lags=24, freq="1mo")(
 
 ### Hyperparameter tuning
 
-Panelary uses [FLAML](https://microsoft.github.io/FLAML/docs/getting-started)
+NoGPU uses [FLAML](https://microsoft.github.io/FLAML/docs/getting-started)
 under the hood. Pass a `search_space`, initial `points_to_evaluate`, and a
 `time_budget` in seconds.
 
@@ -429,7 +429,7 @@ under the hood. Pass a `search_space`, initial `points_to_evaluate`, and a
 
 ```python
 from flaml import tune
-from panelary.forecasting import auto_lightgbm
+from nogpu.forecasting import auto_lightgbm
 
 max_depth = -1
 DEFAULT_TREE_DEPTH = 6
@@ -470,17 +470,17 @@ best_params = forecaster.best_params
 
 !!! note "Optional dependency"
     `auto_lightgbm` and the other FLAML-driven paths need the `automl` extra:
-    `pip install 'panelary[automl]'`. Without it the name is bound to a
+    `pip install 'nogpu[automl]'`. Without it the name is bound to a
     placeholder that raises an actionable `ImportError` when called.
 
 ## Backtesting
 
 Every forecaster and auto-forecaster has a `backtest` method, built on
 `expanding_window_split` and `sliding_window_split` from
-[`panelary.cross_validation`](../api-reference/cross-validation.md).
+[`nogpu.cross_validation`](../api-reference/cross-validation.md).
 
 ```python
-from panelary.forecasting import linear_model
+from nogpu.forecasting import linear_model
 
 forecaster = linear_model(lags=24, fit_intercept=False, freq="1mo")
 y_preds, y_resids = forecaster.backtest(
@@ -512,7 +512,7 @@ Supported by the LightGBM, XGBoost and CatBoost forecasters and their automated
 equivalents.
 
 ```python
-from panelary.forecasting import auto_lightgbm
+from nogpu.forecasting import auto_lightgbm
 
 # Forecasts at the 10th and 90th percentile
 y_pred_10 = auto_lightgbm(alpha=0.1, freq="1d")(y=y_train, fh=28)
@@ -521,14 +521,14 @@ y_pred_90 = auto_lightgbm(alpha=0.9, freq="1d")(y=y_train, fh=28)
 
 ### Conformal prediction
 
-`panelary.conformal.conformalize` implements batch prediction intervals (EnbPI)
+`nogpu.conformal.conformalize` implements batch prediction intervals (EnbPI)
 from [Conformal prediction interval for dynamic time-series](https://arxiv.org/abs/2010.09107).
 It needs the point forecast, the backtest predictions, and the backtest
 residuals.
 
 ```python
-from panelary.conformal import conformalize
-from panelary.forecasting import linear_model
+from nogpu.conformal import conformalize
+from nogpu.forecasting import linear_model
 
 forecaster = linear_model(lags=24, fit_intercept=False, freq="1mo")
 y_preds, y_resids = forecaster.backtest(y=y_train, X=X_train)

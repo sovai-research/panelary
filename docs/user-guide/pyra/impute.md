@@ -8,7 +8,7 @@ them, and at its daily and weekly pattern.
 It is **point in time**: a fill never uses a later row, and it never changes when
 later rows arrive. So you can use the filled columns as features in a backtest.
 
-It needs nothing beyond `pip install panelary`.
+It needs nothing beyond `pip install nogpu`.
 
 ## Try it here
 
@@ -25,7 +25,7 @@ is missing for 12 hours now and then.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 rng = np.random.default_rng(0)
 hours = np.arange(960)
 frames = []
@@ -117,7 +117,7 @@ about the same.
 panel wide, one column per entity and reading, and use the class:
 
 ```python
-from panelary.pyra import PyraImpute
+from nogpu.pyra import PyraImpute
 
 wide = gappy.pivot(on="station", index="hour", values=names)
 matrix = wide.drop("hour").cast(pl.Float64).to_numpy()

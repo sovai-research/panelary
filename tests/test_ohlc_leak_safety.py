@@ -1,6 +1,6 @@
 """Leak-safety of the OHLC volatility, spread and liquidity estimators (plan 5 §9).
 
-Every estimator is run through BOTH instruments of :mod:`panelary.testing` --
+Every estimator is run through BOTH instruments of :mod:`nogpu.testing` --
 value perturbation (``assert_no_lookahead``) and truncation
 (``assert_prefix_invariant``) -- on a panel whose entities have different
 lengths, gaps and invalid bars. Each named trap of the plan's §9 that can be
@@ -17,7 +17,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ.features import (
+from nogpu.econ.features import (
     fht_spread,
     ohlc_spread,
     pastor_stambaugh_gamma,
@@ -25,7 +25,7 @@ from panelary.econ.features import (
     range_volatility,
     zero_return_share,
 )
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 ENTITY, TIME = "e", "t"
 _LENGTHS = {"a": 60, "b": 48, "c": 33, "d": 20}

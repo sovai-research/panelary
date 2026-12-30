@@ -1,4 +1,4 @@
-"""Tests for ``panelary.clean`` entity resolution (M5) and string similarity.
+"""Tests for ``nogpu.clean`` entity resolution (M5) and string similarity.
 
 Covers the similarity kernels against textbook values and a brute-force
 edit-distance oracle (plus ``rapidfuzz`` parity when the ``fuzzy`` extra is
@@ -27,7 +27,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.clean import (
+from nogpu.clean import (
     EntityResolver,
     LSHBlocking,
     connected_components,
@@ -35,14 +35,14 @@ from panelary.clean import (
     resolve_entities,
     string_similarity,
 )
-from panelary.clean._strsim import (
+from nogpu.clean._strsim import (
     _rapidfuzz_available,
     jaro_winkler,
     levenshtein_distance,
 )
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.protocol import PanelTransformer
-from panelary.testing import assert_no_train_test_leak
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.protocol import PanelTransformer
+from nogpu.testing import assert_no_train_test_leak
 
 
 def _lev_reference(a: str, b: str) -> int:
@@ -147,7 +147,7 @@ def test_string_similarity_validation():
 
 @pytest.mark.skipif(_rapidfuzz_available(), reason="rapidfuzz is installed")
 def test_rapidfuzz_backend_without_the_extra_names_it():
-    with pytest.raises(ImportError, match=r"panelary\[fuzzy\]"):
+    with pytest.raises(ImportError, match=r"nogpu\[fuzzy\]"):
         string_similarity(["a"], ["b"], backend="rapidfuzz")
     # "auto" silently falls back to the dependency-free path.
     auto = string_similarity(["kitten"], ["sitting"], backend="auto")

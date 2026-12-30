@@ -13,15 +13,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.covariance._gram import window_stats
-from panelary.covariance._state import (
+from nogpu.covariance._gram import window_stats
+from nogpu.covariance._state import (
     FEATURES,
     market_loading,
     market_state,
     spectrum_features,
     top_eigenvector,
 )
-from panelary.covariance._window import panel_matrix, window_at
+from nogpu.covariance._window import panel_matrix, window_at
 
 
 def _exact_window(C: np.ndarray, n: int, seed: int = 0) -> np.ndarray:

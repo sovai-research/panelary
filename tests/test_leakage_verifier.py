@@ -1,6 +1,6 @@
-"""Tests for the future-perturbation leak verifier (``panelary.testing``).
+"""Tests for the future-perturbation leak verifier (``nogpu.testing``).
 
-The verifier is the keystone that makes Panelary's leak-safety claim checkable:
+The verifier is the keystone that makes NoGPU's leak-safety claim checkable:
 perturb the future, re-run the op, and assert the past is bit-identical. These
 tests (property-based where useful) confirm it *catches* an injected look-ahead
 (``shift(-1)``) and *passes* a genuinely walk-forward op (``shift(1).over``).
@@ -24,10 +24,10 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.pipeline import Pipeline
-from panelary.core.protocol import PanelTransformer
-from panelary.testing import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.pipeline import Pipeline
+from nogpu.core.protocol import PanelTransformer
+from nogpu.testing import (
     _first_mismatch,
     _nan_mask,
     assert_no_lookahead,

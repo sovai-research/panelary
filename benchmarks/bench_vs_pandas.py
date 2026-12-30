@@ -1,4 +1,4 @@
-"""Speed benchmark: Panelary vs pandas on panel feature generation.
+"""Speed benchmark: NoGPU vs pandas on panel feature generation.
 
 Panel data = many entities observed over time (long format: entity, time, value...).
 We time three representative feature-engineering workloads that every panel
@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
-import panelary  # noqa: F401  (registers the .panel/.xs/.ts namespaces)
+import nogpu  # noqa: F401  (registers the .panel/.xs/.ts namespaces)
 
 RNG = np.random.default_rng(7)
 
@@ -155,9 +155,7 @@ def run(n_entities: int, n_time: int) -> None:
     rows = n_entities * n_time
     plf, pdf = make_panel(n_entities, n_time)
     print(f"\n### Panel: {n_entities:,} entities x {n_time:,} steps = {rows:,} rows")
-    print(
-        f"{'workload':<34}{'pandas (s)':>12}{'Panelary (s)':>14}{'speedup':>10}   check"
-    )
+    print(f"{'workload':<34}{'pandas (s)':>12}{'NoGPU (s)':>14}{'speedup':>10}   check")
 
     # W1
     t_pd, r_pd = best_of(lambda: w1_pd(pdf))
@@ -191,7 +189,7 @@ def run(n_entities: int, n_time: int) -> None:
 
 
 if __name__ == "__main__":
-    print("Panelary vs pandas — panel feature generation")
+    print("NoGPU vs pandas — panel feature generation")
     print(f"polars {pl.__version__} | pandas {pd.__version__}")
     run(2_000, 260)  # ~0.5M rows  (2y daily on 2k names)
     run(5_000, 500)  # ~2.5M rows

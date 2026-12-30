@@ -1,6 +1,6 @@
 # Feature registry (`FeatureSpec`)
 
-`panelary.registry` is the single source of truth for **operators**: the metadata layer that
+`nogpu.registry` is the single source of truth for **operators**: the metadata layer that
 turns a loose collection of Polars expressions into an auditable, machine-introspectable
 catalogue. Two objects do the work. `FeatureSpec` is a frozen, fully typed description of one
 operator, and `FeatureRegistry` is the process-wide singleton (exported as `registry`) that
@@ -9,13 +9,13 @@ collects them.
 A `FeatureSpec` carries more than a call signature. It records the **provenance and safety
 contract**: which expression namespace the operator lives in, its input and output shape, its
 `panel_safe` / `leakage_safe` / `safe_scope` declarations, where the implementation came from
-and under what license. That last pair is how Panelary demonstrates it is an independent,
+and under what license. That last pair is how NoGPU demonstrates it is an independent,
 permissively licensed implementation rather than a copy of a copyleft upstream — `audit()` is
 a mechanical check, not a claim in a README.
 
 The registry is deliberately **decoupled from the implementations**. Namespaces register their
-specs at import time via `register_feature`, but `panelary/registry.py` imports nothing from
-the rest of Panelary, which keeps it cheap and side-effect-free to import from anywhere.
+specs at import time via `register_feature`, but `nogpu/registry.py` imports nothing from
+the rest of NoGPU, which keeps it cheap and side-effect-free to import from anywhere.
 
 ## What's here
 
@@ -45,7 +45,7 @@ the rest of Panelary, which keeps it cheap and side-effect-free to import from a
 | `.panel` | 4 | Per-entity, causal | `frac_diff`, `rolling_vol`, `zscore`, `rs_vol` (deprecated alias of `rolling_vol`) |
 
 The `.factor` namespace is easy to miss — it is registered alongside the other three and is
-the expression-level counterpart to [`panelary.factor`](factor.md).
+the expression-level counterpart to [`nogpu.factor`](factor.md).
 
 ## `safe_scope`: the usage a safety claim is made under
 
@@ -62,7 +62,7 @@ a function of the entity's whole series, its future included. Same code, two ver
 | --- | --- | --- |
 | `"rowwise"` | The value at `t` uses only data at `<= t` when evaluated at **every row**. Expanding and trailing-window operators qualify. | Safe to broadcast with `.over(...)`. |
 | `"window"` | The claim holds only for a **summary of an already-delimited window**. Broadcasting the result per-row is a look-ahead *by construction* — provable from the shape, so no test is needed and none should be trusted to find it. | Safe inside `extract_features`; not safe per-row. |
-| `"unspecified"` | Not yet classified. Permitted so third-party specs keep working. | Panelary's own specs are held to a stricter standard. |
+| `"unspecified"` | Not yet classified. Permitted so third-party specs keep working. | NoGPU's own specs are held to a stricter standard. |
 
 The split across the shipped catalogue:
 
@@ -87,8 +87,8 @@ a passing `assert_no_lookahead` is never treated as evidence of safety for a sca
 aggregate — on any given probe panel some statistics are degenerate and pass vacuously.
 Failures are evidence; passes are not.
 
-One caveat on the counts: the 56 above are the catalogue registered by `import panelary`.
-Importing `panelary.evolve` registers a further 52 specs in an `evolve` namespace, which the
+One caveat on the counts: the 56 above are the catalogue registered by `import nogpu`.
+Importing `nogpu.evolve` registers a further 52 specs in an `evolve` namespace, which the
 conformance suite also covers.
 
 ## Reading `audit()`
@@ -98,7 +98,7 @@ conformance suite also covers.
 Apache-2.0), and one is not:
 
 ```python
->>> from panelary.registry import registry
+>>> from nogpu.registry import registry
 >>> registry.audit()["missing_panel_safe"]
 ['ic', 'orthogonalize', 'portfolio_sort', 'demean', 'rank', 'standardize']
 ```
@@ -123,4 +123,4 @@ never `.over(entity_col)`.
 
 ## API
 
-::: panelary.registry
+::: nogpu.registry

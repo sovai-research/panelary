@@ -7,7 +7,7 @@ probability ``prob``, at the efficient price plus or minus half the spread
 *trade*; a day with no trade is a flat bar at the previous close (a stale
 vendor fill). Each regime draws ``windows`` independent entities of ``n`` bars
 and scores the last row's ``n``-bar estimate of every estimator, through
-:func:`panelary.econ.features.ohlc_spread` (``negative="literature"``), plus
+:func:`nogpu.econ.features.ohlc_spread` (``negative="literature"``), plus
 the pooled root-mean signed square of EDGE's moment.
 
 Run::
@@ -26,7 +26,7 @@ import warnings
 import numpy as np
 import polars as pl
 
-from panelary.econ.features import ohlc_spread
+from nogpu.econ.features import ohlc_spread
 
 REGIMES: dict[str, dict[str, float]] = {
     "mid": {"spread": 0.005, "sigma": 0.02, "prob": 1.0},

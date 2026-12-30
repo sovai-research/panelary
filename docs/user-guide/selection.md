@@ -2,7 +2,7 @@
 
 Feature selection is a place leakage sneaks in quietly: rank your features on the
 whole dataset, keep the top-k, and every fold's "test" rows have already voted on
-which columns survive. Panelary's selectors in `panelary.select` are built
+which columns survive. NoGPU's selectors in `nogpu.select` are built
 to be run **inside a fold / on a training set only**, so the choice of features
 never benefits from data you are about to score on.
 
@@ -67,7 +67,7 @@ first). Everything is computed only from the rows in `X`, so there is no global
 fit to leak.
 
 ```python
-from panelary.select import mrmr
+from nogpu.select import mrmr
 
 selected = mrmr(
     train, "ret_fwd", k=2,
@@ -94,8 +94,8 @@ leak-free.
 
 ```python
 from sklearn.ensemble import RandomForestRegressor
-from panelary.core.model_selection import PurgedKFold
-from panelary.select import mda
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.select import mda
 
 cv = PurgedKFold(n_splits=4, embargo=1)
 importance = mda(
@@ -159,8 +159,8 @@ game, so three axioms hold for what you care about:
 
 ```python
 from sklearn.linear_model import LinearRegression
-from panelary.core.model_selection import PurgedKFold
-from panelary.select import refit_shapley
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.select import refit_shapley
 
 cv = PurgedKFold(n_splits=4, embargo=1)
 report = refit_shapley(
@@ -249,7 +249,7 @@ Each fold is collected once and a coalition just selects columns.
 purged splitter. The baseline mean is the training fold's. Rows missing any
 group's column are dropped from **every** coalition, so all coalitions score the
 same rows. The features themselves are taken as given, so they must already be
-point-in-time (see [`panelary.leakage`](../api-reference/leakage.md)).
+point-in-time (see [`nogpu.leakage`](../api-reference/leakage.md)).
 
 !!! note "What kind of Shapley value this is"
     This is an interventional (do-)Shapley value on the *training procedure*,
@@ -268,7 +268,7 @@ name. It is fast but **in-sample** — not leak-free the way `mda` is. Use it fo
 quick exploration; prefer `mda` when leak-safety matters.
 
 ```python
-from panelary.select import mdi
+from nogpu.select import mdi
 
 features = ["mom", "vol", "mom_lag", "noise"]
 rf = RandomForestRegressor(n_estimators=100, random_state=0)
@@ -305,7 +305,7 @@ remembering the chosen names; it transforms by projecting any panel onto
 so a downstream estimator can still see it).
 
 ```python
-from panelary.select import MRMRSelector
+from nogpu.select import MRMRSelector
 
 selector = MRMRSelector(
     k=2,

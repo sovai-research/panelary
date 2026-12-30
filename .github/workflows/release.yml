@@ -14,9 +14,9 @@ name: Release
 # 1. PyPI:  https://pypi.org/manage/account/publishing/
 #      Add a "pending publisher" (or, once the project exists, a publisher)
 #      with:
-#         PyPI Project Name : panelary
+#         PyPI Project Name : nogpu
 #         Owner             : sovai-research
-#         Repository name   : panelary
+#         Repository name   : nogpu
 #         Workflow name     : release.yml
 #         Environment name  : pypi
 # 2. TestPyPI: repeat the same at https://test.pypi.org/manage/account/publishing/
@@ -26,15 +26,7 @@ name: Release
 # No usernames, passwords, or API tokens are stored anywhere. The
 # `id-token: write` permission below lets PyPI verify the OIDC identity.
 #
-# ACTION REQUIRED AFTER THE 0.4.0 RENAME
-#   A trusted publisher is bound to a (project name, owner, repo, workflow,
-#   environment) tuple. Renaming the distribution `polars-features` -> `panelary`
-#   and the repository `polars-features` -> `panelary` invalidates BOTH halves of
-#   any existing binding, and PyPI will reject the upload with "not a valid
-#   publisher for this project" until a new one is registered. `panelary` does
-#   not exist on PyPI yet, so register it as a *pending* publisher (step 1
-#   above) -- pending publishers create the project on the first successful
-#   upload. Do the same on TestPyPI before the first dry-run.
+# Register the new distribution and repository together before using OIDC.
 # ===========================================================================
 
 on:
@@ -124,7 +116,7 @@ jobs:
          contains(github.ref_name, 'beta')))
     environment:
       name: testpypi
-      url: https://test.pypi.org/p/panelary
+      url: https://test.pypi.org/p/nogpu
     permissions:
       id-token: write # OIDC token for Trusted Publishing
     steps:
@@ -162,7 +154,7 @@ jobs:
         !contains(github.ref_name, 'beta'))
     environment:
       name: pypi
-      url: https://pypi.org/p/panelary
+      url: https://pypi.org/p/nogpu
     permissions:
       id-token: write # OIDC token for Trusted Publishing
     steps:

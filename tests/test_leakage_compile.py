@@ -21,9 +21,9 @@ from typing import Any
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.leakage import _compile
-from panelary.leakage._compile import audit, causalize
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.leakage import _compile
+from nogpu.leakage._compile import audit, causalize
 
 #: Polars pickles the callable inside ``map_batches`` / ``map_elements`` with
 #: ``cloudpickle`` when it serialises the expression tree. The bare-core install
@@ -32,7 +32,7 @@ requires_cloudpickle = pytest.mark.skipif(
     importlib.util.find_spec("cloudpickle") is None,
     reason="serialising a Python UDF needs cloudpickle (absent in the bare-core install)",
 )
-from panelary.leakage._types import (
+from nogpu.leakage._types import (
     Classification,
     Context,
     Finding,
@@ -40,11 +40,11 @@ from panelary.leakage._types import (
     Rule,
     Verdict,
 )
-from panelary.testing import assert_no_lookahead
+from nogpu.testing import assert_no_lookahead
 
-_HAVE_RULES = importlib.util.find_spec("panelary.leakage._rules") is not None
+_HAVE_RULES = importlib.util.find_spec("nogpu.leakage._rules") is not None
 requires_rules = pytest.mark.skipif(
-    not _HAVE_RULES, reason="panelary.leakage._rules is not written yet"
+    not _HAVE_RULES, reason="nogpu.leakage._rules is not written yet"
 )
 
 

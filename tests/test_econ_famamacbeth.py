@@ -13,11 +13,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ import (
+from nogpu.econ import (
     FamaMacBethTransformer,
     fama_macbeth,
 )
-from panelary.econ._common import newey_west_scalar
+from nogpu.econ._common import newey_west_scalar
 
 
 def _cross_section_panel(

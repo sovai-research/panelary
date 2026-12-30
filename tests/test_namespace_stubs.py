@@ -1,6 +1,6 @@
 """The shipped ``.pyi`` stubs must match the runtime namespaces.
 
-The package ships ``py.typed`` (PEP 561), so ``panelary/namespaces/*.pyi`` is
+The package ships ``py.typed`` (PEP 561), so ``nogpu/namespaces/*.pyi`` is
 user-visible API: a checker reads the stub in preference to the runtime module.
 When the two drift, a documented, working call fails to type-check for every
 user while the test suite stays green.
@@ -21,9 +21,9 @@ import pathlib
 import polars as pl
 import pytest
 
-import panelary  # noqa: F401  -- registers the namespaces as an import side effect
+import nogpu  # noqa: F401  -- registers the namespaces as an import side effect
 
-_STUB_DIR = pathlib.Path(panelary.__file__).parent / "namespaces"
+_STUB_DIR = pathlib.Path(nogpu.__file__).parent / "namespaces"
 
 #: (stub file, stub class, object exposing the runtime namespace).
 _CASES = [

@@ -1,6 +1,6 @@
 # Honest validation & selection
 
-`panelary.validation` is the layer that makes "leak-safe" **measurable**. Panelary's other
+`nogpu.validation` is the layer that makes "leak-safe" **measurable**. NoGPU's other
 pillars produce features, factors and attributions; this one produces *evidence*. After a
 search over many candidate models or signals, it answers the only question that matters: how
 much of the measured performance is real, and how much is an artefact of the search?
@@ -49,7 +49,7 @@ arbitrary dependence, at the cost of a more conservative threshold.
 
 ### Package surface
 
-::: panelary.validation
+::: nogpu.validation
     options:
       members:
         - CVReport
@@ -61,7 +61,7 @@ arbitrary dependence, at the cost of a more conservative threshold.
 
 ### Splitters & backtest paths
 
-::: panelary.validation._cv
+::: nogpu.validation._cv
     options:
       members:
         - IndexSplit
@@ -74,7 +74,7 @@ arbitrary dependence, at the cost of a more conservative threshold.
 
 ### Selection statistics
 
-::: panelary.validation._selection_stats
+::: nogpu.validation._selection_stats
     options:
       members:
         - MultipleTestResult
@@ -91,7 +91,7 @@ arbitrary dependence, at the cost of a more conservative threshold.
 
 ### Forecast comparison & scoring rules
 
-::: panelary.validation._forecast_tests
+::: nogpu.validation._forecast_tests
     options:
       members:
         - DieboldMarianoResult
@@ -113,7 +113,7 @@ arbitrary dependence, at the cost of a more conservative threshold.
 
 ### Bootstrap resampling
 
-::: panelary.validation._bootstrap
+::: nogpu.validation._bootstrap
     options:
       members:
         - resolve_segments
@@ -126,7 +126,7 @@ arbitrary dependence, at the cost of a more conservative threshold.
 
 ### Conformal prediction for time series
 
-::: panelary.conformal
+::: nogpu.conformal
     options:
       members:
         - conformal_calibration_split

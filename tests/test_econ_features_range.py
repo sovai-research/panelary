@@ -17,10 +17,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.namespaces.panel as panel_ns
-from panelary._internal import _ohlc
-from panelary.econ.features import ohlc_variance_terms, range_volatility
-from panelary.registry import registry
+import nogpu.namespaces.panel as panel_ns
+from nogpu._internal import _ohlc
+from nogpu.econ.features import ohlc_variance_terms, range_volatility
+from nogpu.registry import registry
 
 LN2 = math.log(2.0)
 GKW = 2.0 * LN2 - 1.0

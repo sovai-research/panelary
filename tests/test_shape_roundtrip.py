@@ -16,8 +16,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.shape import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.shape import (
     CUR,
     PAA,
     ColumnSubset,
@@ -36,7 +36,7 @@ from panelary.shape import (
     mode_dot,
     to_long,
 )
-from panelary.shape._tensor import refuse_missing
+from nogpu.shape._tensor import refuse_missing
 
 BOUND = 1e-10
 
@@ -107,9 +107,9 @@ def test_to_long_names_a_transformed_tensor_and_checks_shapes() -> None:
 
 
 def test_build_tensor_is_the_same_object_from_the_old_cluster_path() -> None:
-    import panelary.shape as shape
-    from panelary.cluster._tensor import PanelTensor as OldPT
-    from panelary.cluster._tensor import build_tensor as old
+    import nogpu.shape as shape
+    from nogpu.cluster._tensor import PanelTensor as OldPT
+    from nogpu.cluster._tensor import build_tensor as old
 
     assert old is shape.build_tensor
     assert OldPT is shape.PanelTensor

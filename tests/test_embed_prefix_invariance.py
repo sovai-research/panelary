@@ -1,7 +1,7 @@
-"""Prefix invariance for `panelary.embed`: ``f(x[:T])[t] == f(x[:T+k])[t]``.
+"""Prefix invariance for `nogpu.embed`: ``f(x[:T])[t] == f(x[:T+k])[t]``.
 
 Contract touched: ``AGENTS.md`` hard invariant 1 (no quantity may depend on the
-series length). :func:`panelary.testing.assert_prefix_invariant` truncates the
+series length). :func:`nogpu.testing.assert_prefix_invariant` truncates the
 panel at several cuts and requires every surviving output cell to be
 unchanged. Each transform is paired with a **length-dependent** leaky variant
 that must fail -- including one that the future-*value* perturbation
@@ -18,8 +18,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.embed import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.embed import (
     CrossSectionalEmbedder,
     EmbeddingCompressor,
     HydraEmbedder,
@@ -28,12 +28,12 @@ from panelary.embed import (
     RandomFourierFeatures,
     TensorSketch,
 )
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 E, T = "entity", "time"
 W = 10
 
-pytestmark = pytest.mark.filterwarnings("ignore::panelary.embed.EmbeddingWarmupWarning")
+pytestmark = pytest.mark.filterwarnings("ignore::nogpu.embed.EmbeddingWarmupWarning")
 
 
 def _panel(n_ent: int = 4, n_time: int = 64, seed: int = 1) -> pl.DataFrame:
@@ -212,7 +212,7 @@ class _GlobalBasisXS(CrossSectionalEmbedder):
     leakage_safe = False
 
     def _transform(self, panel: PanelFrame) -> PanelFrame:
-        from panelary.embed._xs import _standardise
+        from nogpu.embed._xs import _standardise
 
         _, M, _ = self._per_date(panel)
         ok = np.isfinite(M).all(axis=1)

@@ -1,32 +1,32 @@
 <div align="center">
 
-# Panelary
+# NoGPU
 
 **Replay decisions with the data you had at the time.**
 
 *Build features, choose models and test them across many time series in Python and Polars.*
 
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/sovai-research/panelary/blob/HEAD/LICENSE)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/sovai-research/nogpu/blob/HEAD/LICENSE)
 [![Polars](https://img.shields.io/badge/built%20on-Polars-CD792C.svg)](https://pola.rs/)
-[![Docs](https://img.shields.io/badge/docs-sovai--research.github.io-informational.svg)](https://sovai-research.github.io/panelary/)
+[![Docs](https://img.shields.io/badge/docs-sovai--research.github.io-informational.svg)](https://sovai-research.github.io/nogpu/)
 
-[Documentation](https://sovai-research.github.io/panelary/) ·
-[Quickstart](https://sovai-research.github.io/panelary/quickstart/) ·
-[Leakage & correctness](https://sovai-research.github.io/panelary/leakage/) ·
-[Contributing](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md)
+[Documentation](https://sovai-research.github.io/nogpu/) ·
+[Quickstart](https://sovai-research.github.io/nogpu/quickstart/) ·
+[Leakage & correctness](https://sovai-research.github.io/nogpu/leakage/) ·
+[Contributing](https://github.com/sovai-research/nogpu/blob/HEAD/CONTRIBUTING.md)
 
 </div>
 
 ---
 
 A corrected order count can change which store looks busiest. A restated filing can
-change which company ranks first. Panelary helps you reconstruct what was available
+change which company ranks first. NoGPU helps you reconstruct what was available
 on each date and check whether later information changed an earlier result.
 
-## What is Panelary?
+## What is NoGPU?
 
-Panelary is a feature-engineering and machine-learning toolkit for **panel data** — many entities observed over time (stocks, customers, sensors, regions). It is:
+NoGPU is a feature-engineering and machine-learning toolkit for **panel data** — many entities observed over time (stocks, customers, sensors, regions). It is:
 
 - **Panel-first** — the panel (entity × time) is the unit of work, not a bag of rows.
 - **Polars-native & lazy** — every transform is a Polars expression; nothing computes until you `.collect()`.
@@ -36,17 +36,17 @@ Panelary is a feature-engineering and machine-learning toolkit for **panel data*
 
 ## Installation
 
-Panelary needs Python 3.10 or newer. Make a fresh environment and install it from
-[PyPI](https://pypi.org/project/panelary/).
+NoGPU needs Python 3.10 or newer. Make a fresh environment and install it from
+[PyPI](https://pypi.org/project/nogpu/).
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
-python -m pip install panelary
+python -m pip install nogpu
 ```
 
 There is nothing to compile, and no GPU is needed. For [uv](https://docs.astral.sh/uv/)
-and the optional features, see the [installation guide](https://sovai-research.github.io/panelary/installation/).
+and the optional features, see the [installation guide](https://sovai-research.github.io/nogpu/installation/).
 
 ## Fast models, no GPU
 
@@ -54,13 +54,13 @@ and the optional features, see the [installation guide](https://sovai-research.g
 default setting.
 
 ```bash
-pip install "panelary[pyra]"
+pip install "nogpu[pyra]"
 ```
 
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 hour = np.arange(500)
 day = np.sin(2 * np.pi * hour / 24)
@@ -79,15 +79,15 @@ filled = pn.pyra.impute(df, entity="sensor", time="hour")
 
 | Job | Function |
 | --- | --- |
-| Fill gaps, from the past only | [`pn.pyra.impute`](https://sovai-research.github.io/panelary/user-guide/pyra/impute/) |
-| Group similar things | [`pn.pyra.cluster`](https://sovai-research.github.io/panelary/user-guide/pyra/cluster/) |
-| Map complex data | [`pn.pyra.map`](https://sovai-research.github.io/panelary/user-guide/pyra/map/) |
-| Forecast many series | [`pn.pyra.forecast`](https://sovai-research.github.io/panelary/user-guide/pyra/forecast/) |
-| Spot odd readings in a finished recording | [`pn.pyra.detect`](https://sovai-research.github.io/panelary/user-guide/pyra/detect/) |
-| Watch a live stream | [`pn.pyra.monitor`](https://sovai-research.github.io/panelary/user-guide/pyra/monitor/) |
-| Find where a finished recording changed | [`pn.pyra.change`](https://sovai-research.github.io/panelary/user-guide/pyra/change/) |
-| Choose useful columns | [`pn.pyra.select`](https://sovai-research.github.io/panelary/user-guide/pyra/select/) |
-| Predict from a table or a panel | [`pn.pyra.PyraBoost`](https://sovai-research.github.io/panelary/user-guide/pyra/boost/) |
+| Fill gaps, from the past only | [`pn.pyra.impute`](https://sovai-research.github.io/nogpu/user-guide/pyra/impute/) |
+| Group similar things | [`pn.pyra.cluster`](https://sovai-research.github.io/nogpu/user-guide/pyra/cluster/) |
+| Map complex data | [`pn.pyra.map`](https://sovai-research.github.io/nogpu/user-guide/pyra/map/) |
+| Forecast many series | [`pn.pyra.forecast`](https://sovai-research.github.io/nogpu/user-guide/pyra/forecast/) |
+| Spot odd readings in a finished recording | [`pn.pyra.detect`](https://sovai-research.github.io/nogpu/user-guide/pyra/detect/) |
+| Watch a live stream | [`pn.pyra.monitor`](https://sovai-research.github.io/nogpu/user-guide/pyra/monitor/) |
+| Find where a finished recording changed | [`pn.pyra.change`](https://sovai-research.github.io/nogpu/user-guide/pyra/change/) |
+| Choose useful columns | [`pn.pyra.select`](https://sovai-research.github.io/nogpu/user-guide/pyra/select/) |
+| Predict from a table or a panel | [`pn.pyra.PyraBoost`](https://sovai-research.github.io/nogpu/user-guide/pyra/boost/) |
 
 [![Drawing from nogpu.ai: for each task, how much cheaper and how much better or worse the best CPU method is than the best GPU method](https://nogpu.ai/cards/every-task.png)](https://nogpu.ai/#every-task)
 
@@ -96,11 +96,11 @@ from one laptop, and GPU bills that were estimated rather than run are marked.
 
 [NoGPU](https://nogpu.ai), which we also run, measures them beside the best published CPU and
 GPU methods and shows where they lose. PyraBoost has no published result yet. The
-[guide](https://sovai-research.github.io/panelary/user-guide/pyra/) says which of them see
+[guide](https://sovai-research.github.io/nogpu/user-guide/pyra/) says which of them see
 the future, and when not to use each one.
 
 To see what your own run cost, put it inside a
-[receipt](https://sovai-research.github.io/panelary/user-guide/receipt/):
+[receipt](https://sovai-research.github.io/nogpu/user-guide/receipt/):
 
 ```python
 with pn.receipt():
@@ -117,7 +117,7 @@ reported order count gets an extra shift. Both stores correct their counts later
 This synthetic example runs with just the core install.
 
 ```python
-import panelary as pn
+import nogpu as pn
 import polars as pl
 
 decisions = pl.DataFrame({"store": ["North", "South"] * 3, "day": [1, 1, 2, 2, 3, 3]})
@@ -150,9 +150,9 @@ last revision cannot tell you what was known earlier.
 The core uses only `numpy` and `polars`. Install extras for the features you need.
 
 ```bash
-pip install "panelary[recommended]"   # batteries included: ml, scipy, seasonality, cafe
-pip install "panelary[cafe,explain]"  # pick exactly what you need
-pip install "panelary[all]"           # everything, a large download
+pip install "nogpu[recommended]"   # batteries included: ml, scipy, seasonality, cafe
+pip install "nogpu[cafe,explain]"  # pick exactly what you need
+pip install "nogpu[all]"           # everything, a large download
 ```
 
 | Extra | Unlocks |
@@ -174,7 +174,7 @@ pip install "panelary[all]"           # everything, a large download
 | `recommended` | the usual choice: `ml`, `scipy`, `seasonality` and `cafe` |
 | `all` | every feature extra (`gpu` on Linux only) |
 
-Development and documentation toolchains are `dev` and `docs`; see [`CONTRIBUTING.md`](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md).
+Development and documentation toolchains are `dev` and `docs`; see [`CONTRIBUTING.md`](https://github.com/sovai-research/nogpu/blob/HEAD/CONTRIBUTING.md).
 
 ## The golden path
 
@@ -191,9 +191,9 @@ Each stage of the workflow has one obvious entry point on the top-level `pn` nam
 | Explain | `pn.causal` | Causal and econometric panel estimators |
 | Detect | `pn.bubbles` | Explosive-behaviour and change-point detection |
 
-Full signatures live in the [documentation](https://sovai-research.github.io/panelary/).
+Full signatures live in the [documentation](https://sovai-research.github.io/nogpu/).
 
-The [Quickstart](https://sovai-research.github.io/panelary/quickstart/) builds a synthetic price panel and walks through
+The [Quickstart](https://sovai-research.github.io/nogpu/quickstart/) builds a synthetic price panel and walks through
 feature extraction, labels, imputation and purged cross-validation.
 
 ## What's inside
@@ -201,7 +201,7 @@ feature extraction, labels, imputation and purged cross-validation.
 | Area | Module |
 | --- | --- |
 | `PanelFrame`, leak-safe `Pipeline`, `PanelTransformer` / `PanelEstimator` protocols | `pn.core` |
-| `.panel` / `.xs` expression and frame namespaces (typed `.pyi` stubs ship in the wheel) | `panelary.namespaces` |
+| `.panel` / `.xs` expression and frame namespaces (typed `.pyi` stubs ship in the wheel) | `nogpu.namespaces` |
 | Panel-native preprocessing: scaling, ranking, neutralization, `frac_diff` | `pn.transform` |
 | Point-in-time imputation (CAFE and baselines) | `pn.imputation` |
 | Triple-barrier and related leak-safe labeling | `pn.label` |
@@ -225,29 +225,29 @@ feature extraction, labels, imputation and purged cross-validation.
 | Point-in-time compilation (`causalize`) and borrowed accuracy | `pn.leakage` |
 | The leakage verifier and test helpers | `pn.assert_no_lookahead`, `pn.testing` |
 
-Every operator also registers a machine-readable `FeatureSpec` in `pn.registry` carrying its safety contract, provenance and license (79 registered by `import panelary`: `ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2; 149 once the lazy `covariance` (8), `evolve` (52) and `shape` (10) packages load).
+Every operator also registers a machine-readable `FeatureSpec` in `pn.registry` carrying its safety contract, provenance and license (79 registered by `import nogpu`: `ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2; 149 once the lazy `covariance` (8), `evolve` (52) and `shape` (10) packages load).
 
-See [`CHANGELOG.md`](https://github.com/sovai-research/panelary/blob/HEAD/CHANGELOG.md) for release history and [the roadmap](https://sovai-research.github.io/panelary/roadmap/) for what is next.
+See [`CHANGELOG.md`](https://github.com/sovai-research/nogpu/blob/HEAD/CHANGELOG.md) for release history and [the roadmap](https://sovai-research.github.io/nogpu/roadmap/) for what is next.
 
-## How Panelary fits in the ecosystem
+## How NoGPU fits in the ecosystem
 
-Panelary is opinionated about **panel-native correctness and ML workflow**, and deliberately *depends on* the ecosystem rather than competing with it:
+NoGPU is opinionated about **panel-native correctness and ML workflow**, and deliberately *depends on* the ecosystem rather than competing with it:
 
-- **`functime`** — Panelary is built on functime's Polars-native feature-extraction and forecasting engine (Apache-2.0), which we reuse and credit. We add the panel object, leakage safety, labeling, and validation on top; we interoperate with functime, we don't replace it.
-- **`polars-ds` / `polars_ta`** — we build on and recommend these for general Polars-native data-science and technical-analysis primitives. Panelary focuses on the panel object, leakage safety, labeling and validation that sit *above* them.
-- **Nixtla (`statsforecast`, `mlforecast`, …)** — Nixtla owns forecasting. Panelary's centre of gravity is leak-safe feature engineering, labeling, selection, attribution and cross-sectional ML for panels. We interoperate; we don't reinvent forecasting.
-- **`tsfresh` / `pycatch22`** — Panelary's extractors are Polars-native and far faster. catch22 features are clean-room reimplemented from Lubba et al. (2019), not vendored from the GPL `pycatch22`.
+- **`functime`** — NoGPU is built on functime's Polars-native feature-extraction and forecasting engine (Apache-2.0), which we reuse and credit. We add the panel object, leakage safety, labeling, and validation on top; we interoperate with functime, we don't replace it.
+- **`polars-ds` / `polars_ta`** — we build on and recommend these for general Polars-native data-science and technical-analysis primitives. NoGPU focuses on the panel object, leakage safety, labeling and validation that sit *above* them.
+- **Nixtla (`statsforecast`, `mlforecast`, …)** — Nixtla owns forecasting. NoGPU's centre of gravity is leak-safe feature engineering, labeling, selection, attribution and cross-sectional ML for panels. We interoperate; we don't reinvent forecasting.
+- **`tsfresh` / `pycatch22`** — NoGPU's extractors are Polars-native and far faster. catch22 features are clean-room reimplemented from Lubba et al. (2019), not vendored from the GPL `pycatch22`.
 
 ## Documentation
 
-- [Documentation site](https://sovai-research.github.io/panelary/)
-- [Quickstart](https://sovai-research.github.io/panelary/quickstart/) · [Installation](https://sovai-research.github.io/panelary/installation/) · [Roadmap](https://sovai-research.github.io/panelary/roadmap/)
-- [Leakage & correctness-by-construction](https://sovai-research.github.io/panelary/leakage/)
-- [Contributing](https://github.com/sovai-research/panelary/blob/HEAD/CONTRIBUTING.md) · [`AGENTS.md`](https://github.com/sovai-research/panelary/blob/HEAD/AGENTS.md) (the contract for coding agents)
-- [`llms.txt`](https://github.com/sovai-research/panelary/blob/HEAD/llms.txt) (a compact machine-readable overview)
+- [Documentation site](https://sovai-research.github.io/nogpu/)
+- [Quickstart](https://sovai-research.github.io/nogpu/quickstart/) · [Installation](https://sovai-research.github.io/nogpu/installation/) · [Roadmap](https://sovai-research.github.io/nogpu/roadmap/)
+- [Leakage & correctness-by-construction](https://sovai-research.github.io/nogpu/leakage/)
+- [Contributing](https://github.com/sovai-research/nogpu/blob/HEAD/CONTRIBUTING.md) · [`AGENTS.md`](https://github.com/sovai-research/nogpu/blob/HEAD/AGENTS.md) (the contract for coding agents)
+- [`llms.txt`](https://github.com/sovai-research/nogpu/blob/HEAD/llms.txt) (a compact machine-readable overview)
 
 ## License
 
-Panelary is distributed under the **Apache License 2.0**, retained from [functime](https://github.com/functime-org/functime), the upstream this work is derived from — see [`NOTICE`](https://github.com/sovai-research/panelary/blob/HEAD/NOTICE) and [`LICENSE`](https://github.com/sovai-research/panelary/blob/HEAD/LICENSE).
+NoGPU is distributed under the **Apache License 2.0**, retained from [functime](https://github.com/functime-org/functime), the upstream this work is derived from — see [`NOTICE`](https://github.com/sovai-research/nogpu/blob/HEAD/NOTICE) and [`LICENSE`](https://github.com/sovai-research/nogpu/blob/HEAD/LICENSE).
 
 CAFE imputation (`cafe_impute` / `CafeImputer`) is powered by [`cafe-impute`](https://pypi.org/project/cafe-impute/) (MIT, Sov.ai), an optional dependency installed via the `cafe` extra.

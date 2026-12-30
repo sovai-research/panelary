@@ -10,10 +10,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary
-import panelary.namespaces  # noqa: F401  (registers the .panel namespace)
-from panelary.core.panel_frame import PanelFrame
-from panelary.quality import (
+import nogpu
+import nogpu.namespaces  # noqa: F401  (registers the .panel namespace)
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.quality import (
     ColumnContract,
     PanelValidationError,
     QualityReport,
@@ -26,7 +26,7 @@ from panelary.quality import (
 #: The engine's EvidenceKind values these results may carry.
 _EVIDENCE_KINDS = {"schema-validation", "static-analysis", "counterfactual-run"}
 _PRODUCED_BY = re.compile(
-    r"^panelary\.quality\.[A-Za-z_.]+@" + re.escape(panelary.__version__) + "$"
+    r"^nogpu\.quality\.[A-Za-z_.]+@" + re.escape(nogpu.__version__) + "$"
 )
 
 
@@ -164,7 +164,7 @@ def _results():
 def test_to_json_is_the_canonical_dump_of_to_dict(index):
     type_name, result = _results()[index]
     payload = result.to_dict()
-    assert payload["schema"] == f"panelary.{type_name}/1"
+    assert payload["schema"] == f"nogpu.{type_name}/1"
     assert _PRODUCED_BY.match(payload["produced_by"]), payload["produced_by"]
     canonical = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), allow_nan=False
@@ -204,12 +204,12 @@ def test_every_failed_check_maps_onto_an_evidence_record():
     ):
         assert set(record) == {"kind", "locator", "observed", "expected", "produced_by"}
         assert record["kind"] in _EVIDENCE_KINDS
-        assert record["locator"].startswith(f"panelary.quality/{check.name}")
+        assert record["locator"].startswith(f"nogpu.quality/{check.name}")
         assert record["produced_by"] == report.produced_by
         json.dumps(record, allow_nan=False)
     unique = report.check("unique_keys")
     assert unique.locator == (
-        'panelary.quality/unique_keys#[{"count":2,"keys":{"id":"a","t":1}},'
+        'nogpu.quality/unique_keys#[{"count":2,"keys":{"id":"a","t":1}},'
         '{"count":2,"keys":{"id":"b","t":1}}]'
     )
 
@@ -217,7 +217,7 @@ def test_every_failed_check_maps_onto_an_evidence_record():
 def test_checks_in_a_report_carry_the_report_producer():
     report = _failing_validation()
     assert {c.produced_by for c in report.checks} == {report.produced_by}
-    assert report.produced_by.startswith("panelary.quality.validate_panel@")
+    assert report.produced_by.startswith("nogpu.quality.validate_panel@")
 
 
 def test_summary_counts_match():
@@ -254,18 +254,18 @@ def test_dataframe_and_lazyframe_namespace_methods():
 
 
 def test_namespace_module_does_not_import_the_quality_layer_at_module_scope():
-    # `import panelary` loads `quality` eagerly (it is ~2 ms, like `leakage`), so
-    # a sys.modules probe after `import panelary.namespaces` cannot see the
+    # `import nogpu` loads `quality` eagerly (it is ~2 ms, like `leakage`), so
+    # a sys.modules probe after `import nogpu.namespaces` cannot see the
     # boundary. What the Tier-1 namespace owes is that *its own* module never
     # imports the quality layer at module scope -- only inside the methods.
     import ast
     import inspect
 
-    import panelary.namespaces.panel as ns
+    import nogpu.namespaces.panel as ns
 
     tree = ast.parse(inspect.getsource(ns))
     for node in tree.body:
         if isinstance(node, ast.ImportFrom):
-            assert not (node.module or "").startswith("panelary.quality")
+            assert not (node.module or "").startswith("nogpu.quality")
         elif isinstance(node, ast.Import):
-            assert not any(a.name.startswith("panelary.quality") for a in node.names)
+            assert not any(a.name.startswith("nogpu.quality") for a in node.names)

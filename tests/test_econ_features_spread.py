@@ -14,8 +14,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ.features import ohlc_spread
-from panelary.registry import registry
+from nogpu.econ.features import ohlc_spread
+from nogpu.registry import registry
 
 K = 3.0 - 2.0 * math.sqrt(2.0)
 

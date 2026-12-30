@@ -1,4 +1,4 @@
-"""Tests for ``panelary.clean.OutlierCleaner`` (M4) and its robust helpers.
+"""Tests for ``nogpu.clean.OutlierCleaner`` (M4) and its robust helpers.
 
 The leak-safety contract, cashed out:
 
@@ -20,11 +20,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.clean import OutlierCleaner
-from panelary.clean._outliers import _hi, _lo
-from panelary.clean._robust import trailing_median_sigma
-from panelary.core.protocol import PanelTransformer
-from panelary.testing import (
+from nogpu.clean import OutlierCleaner
+from nogpu.clean._outliers import _hi, _lo
+from nogpu.clean._robust import trailing_median_sigma
+from nogpu.core.protocol import PanelTransformer
+from nogpu.testing import (
     assert_no_lookahead,
     assert_no_train_test_leak,
     assert_prefix_invariant,

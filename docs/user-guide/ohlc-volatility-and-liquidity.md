@@ -1,14 +1,14 @@
 # OHLC Volatility and Liquidity
 
 A daily bar's open, high, low and close carry far more information than its close
-alone. `panelary.econ.features` turns them into **volatility** estimates that are
+alone. `nogpu.econ.features` turns them into **volatility** estimates that are
 five to eight times as precise as close-to-close, **bid–ask spread** estimates for
 when quotes are absent, and **low-frequency liquidity proxies** — every one a
 trailing-window statistic computed per entity with native Polars rolling moments,
 so the value at row `t` uses only bars `≤ t` of its own entity.
 
 ```python
-from panelary.econ.features import range_volatility, ohlc_variance_terms
+from nogpu.econ.features import range_volatility, ohlc_variance_terms
 
 vol = range_volatility(
     bars, entity="ticker", time="date",          # open/high/low/close columns
@@ -142,7 +142,7 @@ trades at the ask and the bid widen the high–low range and pull the close away
 the range midpoint. `ohlc_spread` reads it three ways:
 
 ```python
-from panelary.econ.features import ohlc_spread
+from nogpu.econ.features import ohlc_spread
 
 spreads = ohlc_spread(bars, entity="ticker", time="date", method="edge", window=21)
 # -> spread_edge_21 (0.01 = 1%), spread_edge_moment_21 (signed s²)
@@ -233,7 +233,7 @@ Four more trailing proxies sit beside the existing Amihud, Roll, Amivest and
 turnover measures in `econ.features`:
 
 ```python
-from panelary.econ.features import (
+from nogpu.econ.features import (
     price_impact, pastor_stambaugh_gamma, zero_return_share, fht_spread,
 )
 
@@ -287,7 +287,7 @@ would change existing users' numbers without an error. The OHLC estimator is
 ## Leak safety
 
 Every estimator here is registered with `safe_scope="rowwise"` and verified by the
-registry conformance suite with both instruments of `panelary.testing`:
+registry conformance suite with both instruments of `nogpu.testing`:
 `assert_no_lookahead` (perturb the future, the past must not move) and
 `assert_prefix_invariant` (truncate the panel, no surviving value may move). The
 named traps are tested with a deliberately leaky variant that the checks must

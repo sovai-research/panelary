@@ -12,17 +12,17 @@ import math
 import numpy as np
 import pytest
 
-from panelary._internal import _jit, _special
+from nogpu._internal import _jit, _special
 
 
 # --------------------------------------------------------------------------- #
 # _special
 # --------------------------------------------------------------------------- #
 def test_old_locations_reexport_the_shared_objects() -> None:
-    from panelary.depend import _info
-    from panelary.depend import _special as dep_special
-    from panelary.econ.features import _common
-    from panelary.validation import _forecast_tests
+    from nogpu.depend import _info
+    from nogpu.depend import _special as dep_special
+    from nogpu.econ.features import _common
+    from nogpu.validation import _forecast_tests
 
     assert dep_special.norm_sf is _special.norm_sf
     assert _common.norm_cdf is _special.norm_cdf

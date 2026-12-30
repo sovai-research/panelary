@@ -1,6 +1,6 @@
 # Shape algebra
 
-`panelary.shape` holds transforms that change the *shape* of a panel: the width
+`nogpu.shape` holds transforms that change the *shape* of a panel: the width
 of a named axis, the order of the tensor, or the numerical rank of a
 factorisation. Each one declares an **intent** (`COMPRESS`, `LIFT`,
 `FACTORIZE` or `SKETCH`) and an **axis** (`feature`, `time`, `entity` or
@@ -8,9 +8,9 @@ factorisation. Each one declares an **intent** (`COMPRESS`, `LIFT`,
 default and one row per input row. `whole_series` is an explicit opt-in that is
 `leakage_safe = False`. The module is pure numpy + polars.
 
-The package initialiser is lazy. `import panelary` loads no transform module,
-and the `shape` operator catalogue (in `panelary.registry`) is registered the
-first time a public name is read from `panelary.shape`.
+The package initialiser is lazy. `import nogpu` loads no transform module,
+and the `shape` operator catalogue (in `nogpu.registry`) is registered the
+first time a public name is read from `nogpu.shape`.
 
 See the [Shape algebra guide](../user-guide/shape.md) for the narrative.
 
@@ -46,84 +46,84 @@ See the [Shape algebra guide](../user-guide/shape.md) for the narrative.
 
 ### Vocabulary and base class
 
-::: panelary.shape.Intent
+::: nogpu.shape.Intent
 
-::: panelary.shape.Axis
+::: nogpu.shape.Axis
 
-::: panelary.shape.Flavour
+::: nogpu.shape.Flavour
 
-::: panelary.shape.ShapeSpec
+::: nogpu.shape.ShapeSpec
 
-::: panelary.shape.ShapeTransform
+::: nogpu.shape.ShapeTransform
 
-::: panelary.shape.Plan
+::: nogpu.shape.Plan
 
-::: panelary.shape.ShapeBudgetError
+::: nogpu.shape.ShapeBudgetError
 
-::: panelary.shape.plan_chain
+::: nogpu.shape.plan_chain
 
 ### The spine
 
-::: panelary.shape.build_tensor
+::: nogpu.shape.build_tensor
 
-::: panelary.shape.to_long
+::: nogpu.shape.to_long
 
-::: panelary.shape.build_sequences
+::: nogpu.shape.build_sequences
 
-::: panelary.shape.Ragged
+::: nogpu.shape.Ragged
 
-::: panelary.shape.trailing_windows
+::: nogpu.shape.trailing_windows
 
-::: panelary.shape.PanelWindows
+::: nogpu.shape.PanelWindows
 
-::: panelary.shape.as_embedding
+::: nogpu.shape.as_embedding
 
-::: panelary.shape.explode_embedding
+::: nogpu.shape.explode_embedding
 
 ### Feature axis
 
-::: panelary.shape.randomized_svd
+::: nogpu.shape.randomized_svd
 
-::: panelary.shape.RandomizedPCA
+::: nogpu.shape.RandomizedPCA
 
-::: panelary.shape.SparseRandomProjection
+::: nogpu.shape.SparseRandomProjection
 
-::: panelary.shape.SRHT
+::: nogpu.shape.SRHT
 
-::: panelary.shape.CountSketch
+::: nogpu.shape.CountSketch
 
-::: panelary.shape.FrequentDirections
+::: nogpu.shape.FrequentDirections
 
-::: panelary.shape.pivoted_qr
+::: nogpu.shape.pivoted_qr
 
-::: panelary.shape.interpolative
+::: nogpu.shape.interpolative
 
-::: panelary.shape.ColumnSubset
+::: nogpu.shape.ColumnSubset
 
-::: panelary.shape.CUR
+::: nogpu.shape.CUR
 
 ### Time axis
 
-::: panelary.shape.PAA
+::: nogpu.shape.PAA
 
-::: panelary.shape.Spectral
+::: nogpu.shape.Spectral
 
-::: panelary.shape.Delay
+::: nogpu.shape.Delay
 
 ### Tensor modes
 
-::: panelary.shape.PartialTucker
+::: nogpu.shape.PartialTucker
 
-::: panelary.shape.partial_tucker
+::: nogpu.shape.partial_tucker
 
-::: panelary.shape.hosvd
+::: nogpu.shape.hosvd
 
 ### Entity axis
 
-::: panelary.shape.CrossSectionalRandomizedPCA
+::: nogpu.shape.CrossSectionalRandomizedPCA
 
 ### Explainability
 
-::: panelary.shape.stability
+::: nogpu.shape.stability
 
-::: panelary.shape.procrustes
+::: nogpu.shape.procrustes

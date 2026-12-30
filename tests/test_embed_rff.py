@@ -1,4 +1,4 @@
-"""Random features with direct links and a past-only bandwidth (`panelary.embed.RandomFourierFeatures`).
+"""Random features with direct links and a past-only bandwidth (`nogpu.embed.RandomFourierFeatures`).
 
 Contracts touched: ``leakage_safe`` -- the scaler and the median-heuristic
 bandwidth are *expanding* statistics over the fitted rows, so even a fit on
@@ -15,8 +15,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.embed import QuantEmbedder, RandomFourierFeatures
-from panelary.embed._rff import _RunningMedian, orthogonal_gaussian
+from nogpu.embed import QuantEmbedder, RandomFourierFeatures
+from nogpu.embed._rff import _RunningMedian, orthogonal_gaussian
 
 E, T = "entity", "time"
 

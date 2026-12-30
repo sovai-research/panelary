@@ -8,7 +8,7 @@ will not have when it runs for real.
 These are **measured** numbers. Each step is built both ways, both versions are scored on
 *exactly the same rows* with *exactly the same* purged and embargoed folds, and every
 permissive construction is independently cross-checked against
-`panelary.testing.assert_no_lookahead` — so a row reports two instruments, not one, and the
+`nogpu.testing.assert_no_lookahead` — so a row reports two instruments, not one, and the
 table says where they disagree.
 
 Reproduce: `python benchmarks/bench_leakage_table.py --long`
@@ -132,7 +132,7 @@ Two instrument artefacts worth recording, both found by running the cross-check:
 ## Decomposing a pipeline
 
 The "whole pipeline fitted before the split" row is four interacting stages reported as one
-number. `panelary.leakage.borrowed_accuracy` turns it into a decomposition. It evaluates all
+number. `nogpu.leakage.borrowed_accuracy` turns it into a decomposition. It evaluates all
 `2⁴ = 16` subsets and gives each stage its exact Shapley value, with nothing sampled.
 
 That value is an **interventional (do-)Shapley value** in the sense of Jung et al., *On

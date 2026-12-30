@@ -1,9 +1,9 @@
-"""Leakage regression suite for `panelary.embed` (models `tests/test_leakage.py`).
+"""Leakage regression suite for `nogpu.embed` (models `tests/test_leakage.py`).
 
 Contract touched: ``leakage_safe``. Every transform is run through the
-future-perturbation instrument (:func:`panelary.testing.assert_no_lookahead`)
+future-perturbation instrument (:func:`nogpu.testing.assert_no_lookahead`)
 and, where it is fitted, the train/test instrument
-(:func:`panelary.testing.assert_no_train_test_leak`). Each is paired with a
+(:func:`nogpu.testing.assert_no_train_test_leak`). Each is paired with a
 **deliberately leaky** construction of the same transform that must *fail*
 the same instrument -- a pass is only evidence if the instrument can see the
 leak. Length-dependence is covered separately in
@@ -20,8 +20,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.embed import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.embed import (
     CrossSectionalEmbedder,
     EmbeddingCompressor,
     EmbeddingWarmupWarning,
@@ -31,12 +31,12 @@ from panelary.embed import (
     RandomFourierFeatures,
     TensorSketch,
 )
-from panelary.testing import assert_no_lookahead, assert_no_train_test_leak
+from nogpu.testing import assert_no_lookahead, assert_no_train_test_leak
 
 E, T = "entity", "time"
 W = 12
 
-pytestmark = pytest.mark.filterwarnings("ignore::panelary.embed.EmbeddingWarmupWarning")
+pytestmark = pytest.mark.filterwarnings("ignore::nogpu.embed.EmbeddingWarmupWarning")
 
 
 def _panel(n_ent: int = 4, n_time: int = 60, seed: int = 0) -> pl.DataFrame:
@@ -107,7 +107,7 @@ class _GlobalBandwidthRFF(RandomFourierFeatures):
 
     def _fit(self, panel: PanelFrame) -> None:
         super()._fit(panel)
-        from panelary.embed._contract import matrix_from_columns
+        from nogpu.embed._contract import matrix_from_columns
 
         X = matrix_from_columns(panel.collect(), self.feature_names_in_)
         X = X[np.isfinite(X).all(axis=1)]
@@ -286,7 +286,7 @@ class _GlobalBasisXS(CrossSectionalEmbedder):
     leakage_safe = False
 
     def _transform(self, panel: PanelFrame) -> PanelFrame:
-        from panelary.embed._xs import _standardise
+        from nogpu.embed._xs import _standardise
 
         _, M, _ = self._per_date(panel)
         ok = np.isfinite(M).all(axis=1)

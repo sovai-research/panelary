@@ -24,10 +24,10 @@ import math
 import numpy as np
 import pytest
 
-from panelary.validation import _sharpe as S
-from panelary.validation import sharpe_ratio_test
-from panelary.validation._arrays import normal_pvalue, resample_pvalue
-from panelary.validation._resample import circular_block_draw
+from nogpu.validation import _sharpe as S
+from nogpu.validation import sharpe_ratio_test
+from nogpu.validation._arrays import normal_pvalue, resample_pvalue
+from nogpu.validation._resample import circular_block_draw
 
 pytestmark = pytest.mark.slow
 

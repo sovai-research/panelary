@@ -6,7 +6,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.explain import (
+from nogpu.explain import (
     TimeAwareBackground,
     TreeAttributor,
     group_shap,
@@ -28,7 +28,7 @@ class LinearStub:
     def predict(self, X):
         return np.asarray(X, dtype=float) @ self.w
 
-    def panelary_shap_values(self, X, background):
+    def nogpu_shap_values(self, X, background):
         X = np.asarray(X, dtype=float)
         mu = (
             np.zeros_like(self.w)

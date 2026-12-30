@@ -15,8 +15,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._ohlc import discreteness_factor
-from panelary.econ.features import range_volatility
+from nogpu._internal._ohlc import discreteness_factor
+from nogpu.econ.features import range_volatility
 
 pytestmark = pytest.mark.slow
 
@@ -185,7 +185,7 @@ def test_yang_zhang_default_gate_holds() -> None:
 # --------------------------------------------------------------------------- #
 # Spreads (plan 5 §1c; benchmarks/ohlc_vol/spread_mc.py has the full table)
 # --------------------------------------------------------------------------- #
-from panelary.econ.features import ohlc_spread  # noqa: E402
+from nogpu.econ.features import ohlc_spread  # noqa: E402
 
 _SPREAD_REGIMES = {
     "mid": {"spread": 0.005, "sigma": 0.02, "prob": 1.0},

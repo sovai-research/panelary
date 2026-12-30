@@ -1,6 +1,6 @@
 # The two-tier API
 
-Panelary exposes the same leak-safe machinery at two levels of abstraction. You can
+NoGPU exposes the same leak-safe machinery at two levels of abstraction. You can
 stay in plain Polars and reach for the panel operators as **namespaces on a frame**
 (Tier 1), or you can wrap your data in a **`PanelFrame`** and compose **sklearn-shaped
 estimators and pipelines** (Tier 2). Both tiers share the same expression kernel and
@@ -8,13 +8,13 @@ the same leak-safety guarantees; they interoperate freely.
 
 ## Tier 1 — bare-frame namespaces (`.panel` / `.xs` / `.ts`)
 
-Importing `panelary` registers custom Polars namespaces (a side effect). After
+Importing `nogpu` registers custom Polars namespaces (a side effect). After
 that, panel operators are available directly on any `DataFrame` / `LazyFrame` /
 `Expr` — no wrapper, no fitting, no objects to manage.
 
 ```python
 import polars as pl
-import panelary as pn  # registers .panel / .xs / .ts namespaces
+import nogpu as pn  # registers .panel / .xs / .ts namespaces
 
 df = pl.DataFrame(
     {
@@ -72,7 +72,7 @@ transformers/estimators that **learn parameters on training rows only**, and a
 `Pipeline` that threads them together without leaking.
 
 ```python
-import panelary as pn
+import nogpu as pn
 
 # A typed, lazy view that validates and remembers the (entity, time) keys.
 panel = pn.PanelFrame(df, entity="ticker", time="date").sort_panel()
@@ -162,7 +162,7 @@ Cross-sectional (same-date) z-score of returns, done in each tier:
 
     ```python
     import polars as pl
-    import panelary as pn
+    import nogpu as pn
 
     result = df.xs.zscore("ret", over="date", suffix="_z")
     print(result.sort(["ticker", "date"]))
@@ -185,7 +185,7 @@ Cross-sectional (same-date) z-score of returns, done in each tier:
 === "Tier 2 — estimator + PanelFrame"
 
     ```python
-    import panelary as pn
+    import nogpu as pn
 
     panel = pn.PanelFrame(df, entity="ticker", time="date")
     scaler = pn.transform.CrossSectionalScaler(columns="ret")

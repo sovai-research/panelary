@@ -1,13 +1,13 @@
 # Seasonality features
 
-`panelary.seasonality` generates deterministic calendar, holiday and Fourier regressors from
+`nogpu.seasonality` generates deterministic calendar, holiday and Fourier regressors from
 the time column alone. Because they are functions of the *timestamp* and nothing else, they
 carry no information from any observation and are unconditionally leak-safe: a day-of-week
 dummy for a future date is knowable today, which is exactly why the `make_future_*` helpers
 can build the exogenous frame a forecast horizon needs.
 
 `add_calendar_effects` and `add_fourier_terms` are dependency-free; the holiday calendars
-require the optional `holidays` package (`pip install 'panelary[seasonality]'`).
+require the optional `holidays` package (`pip install 'nogpu[seasonality]'`).
 
 Fourier terms are the compact way to encode a long or non-integer seasonal period — a handful
 of sine/cosine pairs replaces hundreds of dummies — and the period comes from
@@ -30,4 +30,4 @@ of sine/cosine pairs replaces hundreds of dummies — and the period comes from
 
 ## API
 
-::: panelary.seasonality
+::: nogpu.seasonality

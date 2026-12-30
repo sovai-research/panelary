@@ -20,7 +20,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._realized_kernel import (
+from nogpu._internal._realized_kernel import (
     PARZEN_C_STAR,
     PARZEN_C_STAR_EXACT,
     bnhls_bandwidth,

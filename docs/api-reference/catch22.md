@@ -26,4 +26,4 @@ ever sees the values of its own series.
 
 ## API
 
-::: panelary.catch22
+::: nogpu.catch22

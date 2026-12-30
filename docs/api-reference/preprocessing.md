@@ -1,6 +1,6 @@
 # Preprocessing
 
-`panelary.preprocessing` is the transformer layer for reshaping and conditioning a panel
+`nogpu.preprocessing` is the transformer layer for reshaping and conditioning a panel
 before modelling: reindexing and resampling, lagging and rolling, scaling and imputation,
 differencing and detrending. Each entry point is a curried `@transformer` — call it with its
 parameters to get a function of `frame -> frame`, so transforms compose and drop into a
@@ -31,4 +31,4 @@ is a look-ahead, and the module raises `LeakageWarning` where it can detect the 
 
 ## API
 
-::: panelary.preprocessing
+::: nogpu.preprocessing

@@ -11,7 +11,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ import (
+from nogpu.econ import (
     CrossSectionalAverages,
     PanelSlopeFeatures,
     cce_mg,

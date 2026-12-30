@@ -18,8 +18,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.namespaces  # noqa: F401  (registers the namespaces)
-from panelary.registry import registry
+import nogpu.namespaces  # noqa: F401  (registers the namespaces)
+from nogpu.registry import registry
 
 
 # --------------------------------------------------------------------------- #

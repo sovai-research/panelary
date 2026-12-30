@@ -12,9 +12,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.namespaces  # noqa: F401  (registers .xs / .panel)
-from panelary import factor as fc
-from panelary.registry import registry
+import nogpu.namespaces  # noqa: F401  (registers .xs / .panel)
+from nogpu import factor as fc
+from nogpu.registry import registry
 
 
 # --------------------------------------------------------------------------- #

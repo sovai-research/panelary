@@ -1,7 +1,7 @@
 """Monte Carlo accuracy of the range estimators, and the Yang-Zhang default gate.
 
 Plan 5 §7.1 makes ``yang_zhang`` the default of
-:func:`panelary.econ.features.range_volatility` and states the one condition
+:func:`nogpu.econ.features.range_volatility` and states the one condition
 under which it flips to ``gk_overnight``: *its MSE is lower by more than 5% in
 every regime*. This script measures that, through the public function, on
 simulated bars:
@@ -36,7 +36,7 @@ import time
 import numpy as np
 import polars as pl
 
-from panelary.econ.features import range_volatility
+from nogpu.econ.features import range_volatility
 
 ESTIMATORS = (
     "yang_zhang",

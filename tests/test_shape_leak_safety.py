@@ -14,7 +14,7 @@
    instance but never widened.
 5. **The catalogue agrees with the code**: no registered shape spec is
    whole-series or leaky; the two excluded classes stay excluded.
-6. **Import hygiene** (item 7): ``import panelary`` loads no shape transform,
+6. **Import hygiene** (item 7): ``import nogpu`` loads no shape transform,
    and no shape module pulls scipy / sklearn / tensorly.
 7. **Budgets refuse before allocating.**
 
@@ -32,10 +32,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.pipeline import Pipeline
-from panelary.registry import registry
-from panelary.shape import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.pipeline import Pipeline
+from nogpu.registry import registry
+from nogpu.shape import (
     CUR,
     PAA,
     Axis,
@@ -53,7 +53,7 @@ from panelary.shape import (
     Spectral,
     plan_chain,
 )
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 
 def _panel_df(n_ent: int = 6, n_t: int = 48, d: int = 6, seed: int = 0) -> pl.DataFrame:
@@ -160,7 +160,7 @@ def test_procrustes_aligned_components_are_causal() -> None:
 def test_procrustes_alignment_gives_a_stable_basis_across_dates() -> None:
     """Isotropic 2-factor cross-sections: the per-date SVD basis is arbitrary
     within the subspace, the aligned one is not."""
-    from panelary.shape._feature import fit_scaler
+    from nogpu.shape._feature import fit_scaler
 
     rng = np.random.default_rng(3)
     Q = np.linalg.qr(rng.standard_normal((5, 2)))[0]
@@ -376,26 +376,24 @@ def test_leaky_and_cross_sectional_classes_stay_out_of_the_catalogue() -> None:
 # --------------------------------------------------------------------------- #
 _PROBE = r"""
 import json, sys
-import panelary
-after_panelary = sorted(m for m in sys.modules if m.startswith("panelary.shape"))
-import panelary.shape as shape
+import nogpu
+after_nogpu = sorted(m for m in sys.modules if m.startswith("nogpu.shape"))
+import nogpu.shape as shape
 for name in shape.__all__:
     getattr(shape, name)
 heavy = sorted({m.split(".")[0] for m in sys.modules} & {"scipy", "sklearn", "tensorly", "torch", "pandas"})
-print(json.dumps({"after_panelary": after_panelary, "heavy": heavy}))
+print(json.dumps({"after_nogpu": after_nogpu, "heavy": heavy}))
 """
 
 
-def test_import_panelary_loads_no_shape_transform_and_shape_is_light() -> None:
+def test_import_nogpu_loads_no_shape_transform_and_shape_is_light() -> None:
     proc = subprocess.run(
         [sys.executable, "-c", _PROBE], capture_output=True, text=True, check=True
     )
     res = json.loads(proc.stdout.strip().splitlines()[-1])
     # The package initialiser and the materialization boundary are loaded
-    # (panelary.cluster re-exports build_tensor); no transform module is.
-    assert set(res["after_panelary"]) <= {"panelary.shape", "panelary.shape._tensor"}, (
-        res
-    )
+    # (nogpu.cluster re-exports build_tensor); no transform module is.
+    assert set(res["after_nogpu"]) <= {"nogpu.shape", "nogpu.shape._tensor"}, res
     assert res["heavy"] == [], res
 
 

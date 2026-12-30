@@ -29,4 +29,4 @@ All operations are strictly per-date (never global) and lean on the mandatory
 
 ## API
 
-::: panelary.factor
+::: nogpu.factor

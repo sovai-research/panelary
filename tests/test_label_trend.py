@@ -16,11 +16,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary._internal._jit import assert_backend_parity, force_numpy
-from panelary.label import _trend
-from panelary.registry import registry
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu._internal._jit import assert_backend_parity, force_numpy
+from nogpu.label import _trend
+from nogpu.registry import registry
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 
 # --------------------------------------------------------------------------- #

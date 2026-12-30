@@ -1,13 +1,13 @@
-"""``panelary.leakage`` is a first-class public subpackage — and stays cheap.
+"""``nogpu.leakage`` is a first-class public subpackage — and stays cheap.
 
 Three obligations are asserted here, in order of how quietly each would break:
 
 1. **Reachability.** ``pn.leakage`` resolves and is advertised in
-   ``pn.__all__``. ``panelary.detect`` shipped in 0.4.0 unreachable because
-   nobody wired it into ``panelary/__init__.py``; ``tests/test_public_api.py``
+   ``pn.__all__``. ``nogpu.detect`` shipped in 0.4.0 unreachable because
+   nobody wired it into ``nogpu/__init__.py``; ``tests/test_public_api.py``
    turned that class of gap into a build failure, and this file is the
    subpackage-specific half of the same guard.
-2. **The re-exports are real.** Every name in ``panelary.leakage.__all__``
+2. **The re-exports are real.** Every name in ``nogpu.leakage.__all__``
    resolves on the package, so a rename in ``_compile.py`` / ``_borrowed.py`` /
    ``_types.py`` cannot leave a dangling export behind.
 3. **The import stays free.** The subpackage is ``numpy + polars`` only, which
@@ -27,11 +27,11 @@ import sys
 
 import pytest
 
-import panelary as pn
-from panelary import leakage
+import nogpu as pn
+from nogpu import leakage
 
 #: Optional dependencies that must not appear as a side effect of importing
-#: either ``panelary`` or ``panelary.leakage``. A subset of
+#: either ``nogpu`` or ``nogpu.leakage``. A subset of
 #: ``tests/test_import_hygiene.py::FORBIDDEN_MODULES``, plus ``plotly``, which
 #: the light-core guarantee also covers.
 FORBIDDEN_MODULES = ("scipy", "sklearn", "pandas", "plotly", "numba", "statsmodels")
@@ -67,11 +67,11 @@ def _top_level_modules_after_importing(module: str) -> set[str]:
 def test_leakage_is_reachable() -> None:
     """``pn.leakage`` is the module, not something shadowing it."""
     assert hasattr(pn, "leakage")
-    assert pn.leakage is importlib.import_module("panelary.leakage")
+    assert pn.leakage is importlib.import_module("nogpu.leakage")
 
 
 def test_leakage_is_advertised() -> None:
-    """It is in ``__all__``, so ``from panelary import *`` brings it along."""
+    """It is in ``__all__``, so ``from nogpu import *`` brings it along."""
     assert "leakage" in pn.__all__
 
 
@@ -101,15 +101,15 @@ def test_leakage_does_not_shadow_a_verb() -> None:
 def test_all_is_sorted_and_unique() -> None:
     """``__all__`` is a sorted set, like every other subpackage's."""
     names = list(leakage.__all__)
-    assert names == sorted(names), "panelary.leakage.__all__ should be sorted"
-    assert len(names) == len(set(names)), "duplicate name in panelary.leakage.__all__"
+    assert names == sorted(names), "nogpu.leakage.__all__ should be sorted"
+    assert len(names) == len(set(names)), "duplicate name in nogpu.leakage.__all__"
 
 
 @pytest.mark.parametrize("name", sorted(leakage.__all__))
 def test_exported_name_resolves(name: str) -> None:
     """Every advertised name is actually there."""
     assert hasattr(leakage, name), (
-        f"panelary.leakage.__all__ advertises {name!r}, which does not resolve. "
+        f"nogpu.leakage.__all__ advertises {name!r}, which does not resolve. "
         "Either the implementation module renamed it or __init__.py invented it."
     )
 
@@ -117,13 +117,13 @@ def test_exported_name_resolves(name: str) -> None:
 def test_headline_symbols_are_exported() -> None:
     """The package's reason to exist is reachable without a deep import."""
     for name in ("audit", "causalize", "borrowed_accuracy", "LeakageRefused"):
-        assert name in leakage.__all__, f"{name!r} missing from panelary.leakage"
+        assert name in leakage.__all__, f"{name!r} missing from nogpu.leakage"
 
 
 def test_star_import_matches_all() -> None:
-    """``from panelary.leakage import *`` yields exactly ``__all__``."""
+    """``from nogpu.leakage import *`` yields exactly ``__all__``."""
     namespace: dict[str, object] = {}
-    exec("from panelary.leakage import *", namespace)  # noqa: S102
+    exec("from nogpu.leakage import *", namespace)  # noqa: S102
     exported = {k for k in namespace if not k.startswith("__")}
     assert exported == set(leakage.__all__)
 
@@ -131,24 +131,24 @@ def test_star_import_matches_all() -> None:
 # --------------------------------------------------------------------------- #
 # 3. Import cost is unchanged
 # --------------------------------------------------------------------------- #
-def test_import_panelary_pulls_no_optional_dependency() -> None:
+def test_import_nogpu_pulls_no_optional_dependency() -> None:
     """Wiring `leakage` in eagerly must not cost the light core anything."""
     leaked = sorted(
-        _top_level_modules_after_importing("panelary") & set(FORBIDDEN_MODULES)
+        _top_level_modules_after_importing("nogpu") & set(FORBIDDEN_MODULES)
     )
     assert not leaked, (
-        f"`import panelary` now eagerly imports {leaked}. `panelary.leakage` is "
+        f"`import nogpu` now eagerly imports {leaked}. `nogpu.leakage` is "
         "numpy + polars only; route anything heavier through "
-        "`panelary._internal._deps.require(...)` inside the using function."
+        "`nogpu._internal._deps.require(...)` inside the using function."
     )
 
 
 def test_import_leakage_alone_pulls_no_optional_dependency() -> None:
     """The subpackage is clean on its own, not merely clean in context."""
     leaked = sorted(
-        _top_level_modules_after_importing("panelary.leakage") & set(FORBIDDEN_MODULES)
+        _top_level_modules_after_importing("nogpu.leakage") & set(FORBIDDEN_MODULES)
     )
-    assert not leaked, f"`import panelary.leakage` eagerly imported {leaked}"
+    assert not leaked, f"`import nogpu.leakage` eagerly imported {leaked}"
 
 
 def test_leakage_imports_no_optional_dependency_at_module_level() -> None:
@@ -163,8 +163,8 @@ def test_leakage_imports_no_optional_dependency_at_module_level() -> None:
             for dep in FORBIDDEN_MODULES:
                 if line.startswith((f"import {dep}", f"from {dep}")):
                     offenders.append(f"{path.name}:{lineno}: {line.strip()}")
-    assert not offenders, (
-        "module-level optional import in panelary/leakage: " + "; ".join(offenders)
+    assert not offenders, "module-level optional import in nogpu/leakage: " + "; ".join(
+        offenders
     )
 
 
@@ -184,7 +184,7 @@ def test_only_the_package_itself_is_public() -> None:
         if p.name != "__init__.py" and not p.name.startswith("_")
     ]
     assert not public_named, (
-        f"panelary/leakage/ has public-named modules {public_named}; the layout "
+        f"nogpu/leakage/ has public-named modules {public_named}; the layout "
         "contract wants implementation behind `_*.py` and re-exported from "
         "__init__.py."
     )

@@ -34,7 +34,7 @@ from collections.abc import Callable
 import numpy as np
 import polars as pl
 
-from panelary.econ import features as F
+from nogpu.econ import features as F
 
 
 def make_bars(n_entities: int, n_bars: int, seed: int = 7) -> pl.DataFrame:

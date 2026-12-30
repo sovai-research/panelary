@@ -1,4 +1,4 @@
-"""``panelary.covariance.avg_correlation`` and ``common_idio_vol``.
+"""``nogpu.covariance.avg_correlation`` and ``common_idio_vol``.
 
 Plan ``covariance-and-market-state`` M3 (the co-movement subset), sections 5.14,
 6 and 7:
@@ -36,11 +36,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core.panel_frame import PanelFrame
-from panelary.detect._panel import residualise
-from panelary.registry import registry
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.detect._panel import residualise
+from nogpu.registry import registry
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 cov = pn.covariance
 KEYS = {"entity": "entity", "time": "time"}
@@ -610,12 +610,12 @@ def test_registered_as_rowwise_frame_ops(name: str) -> None:
 
 
 def test_covariance_is_lazy_and_light() -> None:
-    """``import panelary`` does not load it; loading it pulls no heavy module."""
+    """``import nogpu`` does not load it; loading it pulls no heavy module."""
     probe = (
         "import json, sys\n"
-        "import panelary\n"
-        "before = 'panelary.covariance' in sys.modules\n"
-        "panelary.covariance.avg_correlation\n"
+        "import nogpu\n"
+        "before = 'nogpu.covariance' in sys.modules\n"
+        "nogpu.covariance.avg_correlation\n"
         "tops = sorted({m.split('.')[0] for m in sys.modules})\n"
         "print(json.dumps({'before': before, 'tops': tops}))\n"
     )

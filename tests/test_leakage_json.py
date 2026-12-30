@@ -10,10 +10,10 @@ content-addresses the payload. That only works if the serialised form is
 * **self-describing** -- a ``schema`` tag and a ``produced_by`` tag naming what
   to re-run.
 
-These tests pin all three for :class:`~panelary.leakage.CompileResult`,
-:class:`~panelary.leakage.Finding`, :class:`~panelary.leakage.FeatureSetAudit`
-and :class:`~panelary.core.pipeline.PipelineAudit`, and exercise
-:func:`~panelary.leakage._compile.audit_features`.
+These tests pin all three for :class:`~nogpu.leakage.CompileResult`,
+:class:`~nogpu.leakage.Finding`, :class:`~nogpu.leakage.FeatureSetAudit`
+and :class:`~nogpu.core.pipeline.PipelineAudit`, and exercise
+:func:`~nogpu.leakage._compile.audit_features`.
 """
 
 from __future__ import annotations
@@ -29,12 +29,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.pipeline import Pipeline, PipelineAudit
-from panelary.core.protocol import PanelTransformer
-from panelary.leakage._compile import audit, audit_features
-from panelary.leakage._types import (
+import nogpu
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.pipeline import Pipeline, PipelineAudit
+from nogpu.core.protocol import PanelTransformer
+from nogpu.leakage._compile import audit, audit_features
+from nogpu.leakage._types import (
     POLARS_TREE_FORMAT_TESTED,
     Classification,
     CompileResult,
@@ -64,9 +64,9 @@ requires_cloudpickle = pytest.mark.skipif(
     importlib.util.find_spec("cloudpickle") is None,
     reason="serialising a Python UDF needs cloudpickle (absent in the bare-core install)",
 )
-from panelary.testing import assert_no_lookahead
+from nogpu.testing import assert_no_lookahead
 
-VERSION = panelary.__version__
+VERSION = nogpu.__version__
 
 LAG = pl.col("x").shift(1).over("e", order_by="t")
 LEAD = pl.col("x").shift(-1).over("e", order_by="t")
@@ -145,8 +145,8 @@ def test_finding_to_dict_shape_and_locator() -> None:
 def test_compile_result_refused_payload() -> None:
     res = audit(LEAD, time="t", entity="e")
     d = res.to_dict()
-    assert d["schema"] == "panelary.CompileResult/1"
-    assert d["produced_by"] == f"panelary.leakage.audit@{VERSION}"
+    assert d["schema"] == "nogpu.CompileResult/1"
+    assert d["produced_by"] == f"nogpu.leakage.audit@{VERSION}"
     assert d["verdict"] == "refused"
     assert d["expr"] is None  # nothing compiled
     assert d["source"] == render_expr(LEAD)  # but we know what was audited
@@ -215,7 +215,7 @@ def test_to_json_is_byte_identical_within_a_process() -> None:
 _SUBPROCESS = textwrap.dedent(
     """
     import polars as pl
-    from panelary.leakage._compile import audit_features
+    from nogpu.leakage._compile import audit_features
     fs = {
         "lag": pl.col("x").shift(1).over("e", order_by="t"),
         "lead": pl.col("x").shift(-1).over("e", order_by="t"),
@@ -275,14 +275,14 @@ def test_audit_features_matches_per_expression_audit() -> None:
 
 def test_audit_features_payload() -> None:
     d = audit_features(_feature_set(), time="t", entity="e").to_dict()
-    assert d["schema"] == "panelary.FeatureSetAudit/1"
-    assert d["produced_by"] == f"panelary.leakage.audit_features@{VERSION}"
+    assert d["schema"] == "nogpu.FeatureSetAudit/1"
+    assert d["produced_by"] == f"nogpu.leakage.audit_features@{VERSION}"
     assert d["verdict"] == "refused" and d["ok"] is False
     assert d["counts"] == {"safe": 1, "rewritten": 1, "refused": 1}
     assert d["refused"] == ["lead"] and d["rewritten"] == ["bfill"]
     assert [f["name"] for f in d["features"]] == ["lag", "lead", "bfill"]
     for f in d["features"]:
-        assert f["result"]["schema"] == "panelary.CompileResult/1"
+        assert f["result"]["schema"] == "nogpu.CompileResult/1"
 
 
 def test_audit_features_accepts_named_expressions() -> None:
@@ -396,8 +396,8 @@ def test_pipeline_audit_to_dict() -> None:
     report = _pipeline().audit()
     assert isinstance(report, PipelineAudit)
     d = report.to_dict()
-    assert d["schema"] == "panelary.PipelineAudit/1"
-    assert d["produced_by"] == f"panelary.core.pipeline.Pipeline.audit@{VERSION}"
+    assert d["schema"] == "nogpu.PipelineAudit/1"
+    assert d["produced_by"] == f"nogpu.core.pipeline.Pipeline.audit@{VERSION}"
     assert d["verdict"] == "refused" and d["ok"] is False
     assert d["refused"] == ["inner"]
     assert d["rewritten"] == ["feats"]
@@ -408,7 +408,7 @@ def test_pipeline_audit_to_dict() -> None:
     assert [r["name"] for r in feats["results"]] == ["lag", "bfill"]
     assert feats["results"][1]["result"]["verdict"] == "rewritten"
     assert inner["audited_by"] == "pipeline"
-    assert inner["nested"]["schema"] == "panelary.PipelineAudit/1"
+    assert inner["nested"]["schema"] == "nogpu.PipelineAudit/1"
     assert inner["nested"]["refused"] == ["leaky"]
     assert passthrough["audited_by"] == "declaration"
     assert passthrough["results"] == [] and passthrough["nested"] is None
@@ -479,7 +479,7 @@ def test_documented_evidence_mapping_is_json_and_complete() -> None:
     features = {r["locator"].split("#")[0] for r in records}
     assert features == {"feature:lead", "feature:bfill"}
     for r in records:
-        assert r["produced_by"].startswith("panelary.leakage.audit@")
+        assert r["produced_by"].startswith("nogpu.leakage.audit@")
         # the engine hashes observed/expected with exactly this dumps
         json.dumps(r["observed"], sort_keys=True, separators=(",", ":"))
         json.dumps(r["expected"], sort_keys=True, separators=(",", ":"))

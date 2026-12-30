@@ -9,7 +9,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
-from panelary.offsets import freq_to_sp
+from nogpu.offsets import freq_to_sp
 
 # Test data lives in `<repo root>/data`. Anchor every read to this file rather
 # than to the current working directory, so the suite runs from anywhere.

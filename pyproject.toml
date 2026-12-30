@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "panelary"
-version = "0.7.0"
-description = "Point-in-time joins, feature engineering, econometrics and machine learning for panel data in Polars."
+name = "nogpu"
+version = "0.8.0"
+description = "CPU models for series, tables and panels with automatic input detection and reproducible model selection."
 requires-python = ">=3.10"
 authors = [{ name = "Sov.ai", email = "research@sov.ai" }]
 readme = "README.md"
@@ -45,28 +45,28 @@ classifiers = [
 # Light core: the mandatory footprint is numpy + polars only. Everything heavier
 # (scikit-learn, scipy, flaml, holidays, tqdm, boosters, plotting, LLM, ...) is an
 # optional extra below, imported lazily at first use via
-# `panelary._deps.require`, which raises an actionable
-# `pip install 'panelary[<extra>]'` hint when it is missing. The
+# `nogpu._deps.require`, which raises an actionable
+# `pip install 'nogpu[<extra>]'` hint when it is missing. The
 # `recommended` extra restores the old batteries-included experience.
 dependencies = [
   "numpy",
-  # 1.33 is the oldest release on which the tests of `panelary.evolve` pass.
+  # 1.33 is the oldest release on which the tests of `nogpu.evolve` pass.
   "polars>=1.33.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/sovai-research/panelary"
-Repository = "https://github.com/sovai-research/panelary"
+Homepage = "https://nogpu.ai"
+Repository = "https://github.com/sovai-research/nogpu"
 # The real docs site (mkdocs `site_url`), not the repo root.
-Documentation = "https://sovai-research.github.io/panelary/"
+Documentation = "https://sovai-research.github.io/nogpu/"
 # `HEAD` resolves to whatever the repository's default branch is, so this link
 # cannot rot when the default branch is renamed.
-Changelog = "https://github.com/sovai-research/panelary/blob/HEAD/CHANGELOG.md"
-Issues = "https://github.com/sovai-research/panelary/issues"
+Changelog = "https://github.com/sovai-research/nogpu/blob/HEAD/CHANGELOG.md"
+Issues = "https://github.com/sovai-research/nogpu/issues"
 
 [project.optional-dependencies]
-# Extra names below intentionally mirror `panelary._deps._MODULE_TO_EXTRA`
-# so the `require(...)` install hints ("pip install 'panelary[<extra>]'")
+# Extra names below intentionally mirror `nogpu._deps._MODULE_TO_EXTRA`
+# so the `require(...)` install hints ("pip install 'nogpu[<extra>]'")
 # always resolve to a real extra.
 
 # --- classical ML: sklearn-backed estimators, selection, reduction, clustering.
@@ -89,7 +89,7 @@ automl = ["flaml[automl]>=2.0.2", "lightgbm"]
 lightgbm = ["lightgbm"]
 catboost = ["catboost"]
 xgboost = ["xgboost"]
-# --- approximate-nearest-neighbour retrieval (panelary/forecasting/lance.py).
+# --- approximate-nearest-neighbour retrieval (nogpu/forecasting/lance.py).
 # The distribution is `pylance`; the module it installs is `lance`. That module
 # is imported at module scope there, not through `_deps.require`, so this extra
 # has no `_MODULE_TO_EXTRA` row. ---
@@ -102,42 +102,42 @@ llm = ["openai", "anthropic", "tiktoken", "tenacity"]
 # GPU acceleration. Polars exposes its GPU engine via the collect engine
 # (`.collect(engine="gpu")`), which pulls in the cudf-polars backend (Linux only).
 gpu = ["cudf-polars-cu12"]
-# Plotting utilities (see panelary/plotting.py -> plotly).
+# Plotting utilities (see nogpu/plotting.py -> plotly).
 viz = ["plotly"]
 # CAFE imputation backend (cafe_impute / CafeImputer). MIT, Sov.ai.
 cafe = ["cafe-impute>=0.1"]
 # Non-linear dimensionality reduction (reduce.PanelUMAP). PCA/SVD/FA/NMF use the
 # `ml` extra's scikit-learn; only UMAP needs this extra.
 dimreduce = ["umap-learn>=0.5"]
-# --- feature attribution (panelary.explain). The v1 TreeAttributor path
+# --- feature attribution (nogpu.explain). The v1 TreeAttributor path
 # uses the boosters' own native exact TreeSHAP and needs nothing here; `shap`
 # provides the sklearn/interventional fallback and `shapiq` the any-order
 # Shapley interaction indices. ---
 explain = ["shap>=0.44", "shapiq>=1.0"]
-# --- declarative schema backend for panelary.quality; the pure-Polars
+# --- declarative schema backend for nogpu.quality; the pure-Polars
 # validator is the default and needs nothing here. ---
 schema = ["dataframely"]
-# --- fast fuzzy string scoring for panelary.clean (EntityResolver); a numpy
+# --- fast fuzzy string scoring for nogpu.clean (EntityResolver); a numpy
 # edit-distance fallback is the default and needs nothing here. ---
 fuzzy = ["rapidfuzz>=3.0"]
-# --- the Pyra models (panelary.pyra). SciPy covers all of them but PyraBoost,
+# --- the Pyra models (nogpu.pyra). SciPy covers all of them but PyraBoost,
 # which corrects a CatBoost fit and reads pandas tables. ---
 pyra = ["scipy>=1.12"]
 pyraboost = ["scipy>=1.12", "catboost>=1.2.8", "pandas>=2.2"]
 # Batteries-included bundle: the common heavy deps that reproduce the old
 # effective feature set (minus GPU / niche back-ends). Restores the pre-slim
 # experience for users who want `pip install` to "just work".
-recommended = ["panelary[ml,scipy,seasonality,cafe]"]
+recommended = ["nogpu[ml,scipy,seasonality,cafe]"]
 # The kitchen sink: every user-facing feature extra above (self-referential
 # extras require pip>=21.2). Only the tooling extras -- `dev` and `docs` -- are
-# deliberately left out; they are for working *on* Panelary, not with it.
+# deliberately left out; they are for working *on* NoGPU, not with it.
 # Keep this list in sync when a feature extra is added.
 # `gpu` is spelled out with a marker instead of listed: its wheels exist for
-# Linux only, and naming it here made `panelary[all]` impossible to install on
+# Linux only, and naming it here made `nogpu[all]` impossible to install on
 # macOS and Windows.
 all = [
   "cudf-polars-cu12; sys_platform == 'linux'",
-  "panelary[ml,scipy,progress,seasonality,forecasting,automl,lightgbm,catboost,xgboost,ann,fast,llm,viz,cafe,dimreduce,explain,schema,fuzzy,pyra,pyraboost]",
+  "nogpu[ml,scipy,progress,seasonality,forecasting,automl,lightgbm,catboost,xgboost,ann,fast,llm,viz,cafe,dimreduce,explain,schema,fuzzy,pyra,pyraboost]",
 ]
 # Documentation toolchain (mkdocs-material site under docs/, config in
 # mkdocs.yml). Kept out of `dev` so test/lint CI stays lean; the docs workflow
@@ -182,10 +182,10 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 # Pure-Python distribution: one universal py3-none-any wheel, no compiler needed.
-packages = ["panelary"]
+packages = ["nogpu"]
 
 [tool.hatch.build.targets.sdist]
-include = ["panelary", "README.md", "LICENSE", "NOTICE", "CHANGELOG.md"]
+include = ["nogpu", "README.md", "LICENSE", "NOTICE", "CHANGELOG.md"]
 
 [tool.ruff]
 line-length = 88
@@ -214,7 +214,7 @@ ignore = [
 "tests/**" = ["B", "F401", "F811", "E402"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["panelary"]
+known-first-party = ["nogpu"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -242,7 +242,7 @@ markers = [
 # a parser flag. Unset, the 3.10 semantics we care about are still enforced,
 # just by the CI matrix: the mypy job installs Python 3.10 (see
 # `.github/workflows/ci.yml`), so 3.11+-only syntax or stdlib still fails there.
-files = ["panelary"]
+files = ["nogpu"]
 warn_unused_ignores = true
 # The optional back-ends (sklearn, scipy, flaml, plotly, boosters, ...) are not
 # installed in every environment and several ship no stubs, so missing-import

@@ -1,6 +1,6 @@
 # Shape algebra: compress, lift, factorise
 
-`panelary.shape` holds transforms that change the **shape** of a panel: the
+`nogpu.shape` holds transforms that change the **shape** of a panel: the
 width of one named axis, the order of the tensor, or the numerical rank of a
 factorisation. What `entity`, `time` and `feature` mean stays the same. It is
 pure numpy + polars. No scipy, scikit-learn or tensorly is on any default
@@ -53,8 +53,8 @@ step across a train/test boundary.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
-from panelary.shape import PAA, Spectral, Delay
+import nogpu as pn
+from nogpu.shape import PAA, Spectral, Delay
 
 rng = np.random.default_rng(0)
 df = pl.DataFrame({
@@ -112,7 +112,7 @@ runs **once** over every row of every entity, with no per-entity Python loop.
 
 | Transform | What you get | Fit |
 | --- | --- | --- |
-| `RandomizedPCA(n_components=k)` | principal components (Halko–Martinsson–Tropp randomized SVD, sign-fixed like `panelary.reduce`) | training rows (scaler + rotation) |
+| `RandomizedPCA(n_components=k)` | principal components (Halko–Martinsson–Tropp randomized SVD, sign-fixed like `nogpu.reduce`) | training rows (scaler + rotation) |
 | `SparseRandomProjection(n_components=k, seed=)` | Li et al. very sparse JL projection | **nothing**: a function of width and seed |
 | `SRHT(n_components=k, seed=)` | subsampled randomized Hadamard transform | **nothing** |
 | `ColumnSubset(k=)` | `k` of **your real columns**, chosen by pivoted QR (interpolative decomposition) | training rows (column choice) |
@@ -136,7 +136,7 @@ columns, under their actual names, plus `Z_`, which says how every other column
 is reconstructed from them:
 
 ```python
-from panelary.shape import ColumnSubset
+from nogpu.shape import ColumnSubset
 
 wide = pl.DataFrame({
     "ticker": np.repeat(["A", "B"], 200),
@@ -186,7 +186,7 @@ explained_variance_ratio, reconstruction_error`. It is a tidy frame, so one
 line answers what a component is:
 
 ```python
-from panelary.shape import RandomizedPCA
+from nogpu.shape import RandomizedPCA
 
 p = RandomizedPCA(n_components=3).fit(wide, entity="ticker", time="date")
 p.explain().filter(pl.col("component") == "rpc_1").sort("abs_loading", descending=True).head(5)

@@ -11,7 +11,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ.features import (
+from nogpu.econ.features import (
     evt_features,
     gpd_fit,
     hill_index,

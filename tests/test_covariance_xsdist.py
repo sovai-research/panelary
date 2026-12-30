@@ -24,13 +24,13 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core.panel_frame import PanelFrame
-from panelary.detect._panel import residualise
-from panelary.econ.features._common import rolling_beta
-from panelary.econ.features._evt import hill_index
-from panelary.registry import registry
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.detect._panel import residualise
+from nogpu.econ.features._common import rolling_beta
+from nogpu.econ.features._evt import hill_index
+from nogpu.registry import registry
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 cov = pn.covariance
 KEYS = {"entity": "entity", "time": "time"}

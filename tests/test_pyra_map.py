@@ -11,11 +11,11 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.pyra import PyraMap
-from panelary.pyra import map as pyra_map
-from panelary.pyra._map import _forces, _graph, _neighbours
-from panelary.pyra._map._place import FrozenMap
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.pyra import PyraMap
+from nogpu.pyra import map as pyra_map
+from nogpu.pyra._map import _forces, _graph, _neighbours
+from nogpu.pyra._map._place import FrozenMap
 
 
 def _groups(n: int, d: int, count: int, spread: float, seed: int = 1):

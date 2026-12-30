@@ -1,8 +1,8 @@
-"""TensorSketch (`panelary.embed.TensorSketch`) -- CountSketch composed with the FFT.
+"""TensorSketch (`nogpu.embed.TensorSketch`) -- CountSketch composed with the FFT.
 
 Contracts touched: ``fit_is_empty = True`` (stateless given the seed; see
 ``test_embed_stateless.py``), a row-wise map (``panel_safe``), and the
-composition boundary with `panelary.shape`: the CountSketch is shape's.
+composition boundary with `nogpu.shape`: the CountSketch is shape's.
 """
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.embed import TensorSketch
-from panelary.shape._sketch import CountSketch
+from nogpu.embed import TensorSketch
+from nogpu.shape._sketch import CountSketch
 
 E, T = "entity", "time"
 

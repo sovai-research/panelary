@@ -27,7 +27,7 @@ repos:
     rev: v0.16
     hooks:
       - id: validate-pyproject
-  # mypy over the package (config in pyproject.toml: files = ["panelary"]).
+  # mypy over the package (config in pyproject.toml: files = ["nogpu"]).
   # Opt-in, not automatic: mypy is still ~1000 errors from clean, so a blocking
   # commit hook would be red on every commit and would only teach contributors
   # to reach for `--no-verify`, taking ruff down with it. CI ratchets the count
@@ -41,7 +41,7 @@ repos:
         entry: mypy
         language: system
         types: [python]
-        files: ^panelary/
+        files: ^nogpu/
         pass_filenames: false
         stages: [manual]
   - repo: https://github.com/commitizen-tools/commitizen

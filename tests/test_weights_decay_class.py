@@ -8,9 +8,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core._spans import _spans_from_t1
-from panelary.weights._weights import _time_decay
+import nogpu as pn
+from nogpu.core._spans import _spans_from_t1
+from nogpu.weights._weights import _time_decay
 from tests import _spans_reference as ref
 
 

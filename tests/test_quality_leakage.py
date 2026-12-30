@@ -13,17 +13,17 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.protocol import PanelTransformer
-from panelary.preprocessing import LeakageWarning
-from panelary.quality import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.protocol import PanelTransformer
+from nogpu.preprocessing import LeakageWarning
+from nogpu.quality import (
     PanelValidator,
     check_fitted_state,
     check_near_duplicate_straddle,
     validate_panel,
 )
-from panelary.transform.scaling import TimeSeriesScaler
-from panelary.validation import IndexSplit
+from nogpu.transform.scaling import TimeSeriesScaler
+from nogpu.validation import IndexSplit
 
 
 def _panel(n_times: int = 20, seed: int = 0) -> pl.DataFrame:
@@ -68,7 +68,7 @@ def test_full_panel_fit_is_caught_by_provenance_and_refit():
     witness = result.offending[0]
     assert witness["source"] == "fit_panel" and witness["keys"]["t"] >= 12
     assert result.evidence_kind == "counterfactual-run"
-    assert result.locator.startswith("panelary.quality/fitted_state/scaler#")
+    assert result.locator.startswith("nogpu.quality/fitted_state/scaler#")
 
 
 def test_refit_catches_the_leak_without_provenance():
@@ -211,7 +211,7 @@ def test_warn_level_leak_raises_leakage_warning():
 
 
 # --------------------------------------------------------------------------- #
-# Near-duplicate straddle with precomputed cluster ids (no panelary.clean)
+# Near-duplicate straddle with precomputed cluster ids (no nogpu.clean)
 # --------------------------------------------------------------------------- #
 def _clustered() -> pl.DataFrame:
     """Two entities x 10 times; (b, 2) and (a, 8) share a cluster."""
@@ -338,7 +338,7 @@ def test_validator_uses_precomputed_clusters_and_warns():
 
 
 # --------------------------------------------------------------------------- #
-# Near-duplicate straddle through panelary.clean
+# Near-duplicate straddle through nogpu.clean
 # --------------------------------------------------------------------------- #
 def _texts(seed: int = 0) -> pl.DataFrame:
     rng = np.random.default_rng(seed)
@@ -362,7 +362,7 @@ def _texts(seed: int = 0) -> pl.DataFrame:
 
 
 def test_planted_near_duplicate_across_boundary_is_detected():
-    pytest.importorskip("panelary.clean")
+    pytest.importorskip("nogpu.clean")
     df = _texts()
     split = (list(range(6)), list(range(6, 10)))
     result = check_near_duplicate_straddle(
@@ -384,7 +384,7 @@ def test_planted_near_duplicate_across_boundary_is_detected():
 
 
 def test_agrees_with_clean_straddling_clusters_oracle():
-    clean = pytest.importorskip("panelary.clean")
+    clean = pytest.importorskip("nogpu.clean")
     df = _texts(seed=1)
     train_t, test_t = list(range(5)), list(range(5, 10))
     ours = check_near_duplicate_straddle(
@@ -403,7 +403,7 @@ def test_agrees_with_clean_straddling_clusters_oracle():
 
 
 def test_dedup_before_split_clears_the_straddle():
-    clean = pytest.importorskip("panelary.clean")
+    clean = pytest.importorskip("nogpu.clean")
     df = _texts(seed=2)
     split = (list(range(6)), list(range(6, 10)))
     before = check_near_duplicate_straddle(
@@ -421,7 +421,7 @@ def test_dedup_before_split_clears_the_straddle():
 
 
 def test_fold_label_column_is_excluded_from_clustering():
-    pytest.importorskip("panelary.clean")
+    pytest.importorskip("nogpu.clean")
     df = _texts().with_columns((pl.col("t") >= 6).cast(pl.Int8).alias("is_test"))
     result = check_near_duplicate_straddle(
         df, "is_test", entity="id", time="t", threshold=0.7

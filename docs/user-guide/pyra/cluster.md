@@ -2,7 +2,7 @@
 
 `pn.pyra.cluster` puts every entity of a panel into one group, as of a date you choose.
 `PyraCluster` is the model behind it, for any numeric table. Both run on one
-ordinary CPU and need `pip install 'panelary[pyra]'`.
+ordinary CPU and need `pip install 'nogpu[pyra]'`.
 
 Use them to find stocks that trade alike, shops with the same rhythm, or customers
 with similar numbers, when nobody has labelled the groups for you.
@@ -19,7 +19,7 @@ On a table this small k-means is enough, and the chart says so.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 rng = np.random.default_rng(0)
 markets = rng.normal(size=(3, 250))
 prices = pl.concat(
@@ -86,7 +86,7 @@ change at all, or a missing value in its last row.
 ## A table: which rows are alike?
 
 ```python
-from panelary.pyra import PyraCluster
+from nogpu.pyra import PyraCluster
 
 kind = np.arange(400) % 4
 x = 5 * np.eye(4)[kind] + rng.normal(size=(400, 4))

@@ -1,6 +1,6 @@
 # Forecast & residual evaluation
 
-`panelary.evaluation` ranks backtested forecasts and interrogates their residuals. Given a
+`nogpu.evaluation` ranks backtested forecasts and interrogates their residuals. Given a
 frame of forecasts and one of actuals, it scores every entity, sorts the panel by the metric
 you care about, and surfaces the entities whose errors are worst — or whose residuals are
 still structured, which is the signal that a feature is missing.
@@ -27,4 +27,4 @@ construction, so read them as summaries of a completed backtest, never as per-ro
 
 ## API
 
-::: panelary.evaluation
+::: nogpu.evaluation

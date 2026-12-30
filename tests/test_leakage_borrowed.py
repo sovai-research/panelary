@@ -1,13 +1,13 @@
 """Borrowed accuracy and its exact Shapley decomposition.
 
 The Shapley axioms *are* the proof of correctness for
-:mod:`panelary.leakage._borrowed`, so most of this file is axioms rather than
+:mod:`nogpu.leakage._borrowed`, so most of this file is axioms rather than
 examples: efficiency (the attribution sums to the measured gap), null player,
 symmetry, additivity on a separable game, and the interaction case that
 justifies Shapley over one-at-a-time ablation.
 
-The last test is the real thing: a panel, Panelary's own
-:func:`~panelary.core.model_selection.expanding_window_split`, and a pipeline
+The last test is the real thing: a panel, NoGPU's own
+:func:`~nogpu.core.model_selection.expanding_window_split`, and a pipeline
 whose scaler/imputer/selector are each fit either on everything (leaky) or per
 fold on training rows only (honest). The leaky pipeline shows positive
 out-of-sample R^2 where the honest one shows none; borrowed accuracy is
@@ -25,10 +25,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.model_selection import expanding_window_split
-from panelary.core.panel_frame import PanelFrame
-from panelary.leakage import _borrowed
-from panelary.leakage._borrowed import (
+from nogpu.core.model_selection import expanding_window_split
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.leakage import _borrowed
+from nogpu.leakage._borrowed import (
     DEFAULT_MAX_COMPONENTS,
     BorrowedAccuracyReport,
     Component,
@@ -787,16 +787,14 @@ def test_permutation_is_never_a_silent_fallback() -> None:
 # to_dict / to_json
 # --------------------------------------------------------------------------- #
 def test_to_dict_is_json_safe_and_carries_schema_and_provenance() -> None:
-    import panelary
+    import nogpu
 
     report = borrowed_accuracy(
         ["scaler", "imputer"], additive_game({"scaler": 0.2, "imputer": 0.05})
     )
     d = report.to_dict()
-    assert d["schema"] == "panelary.BorrowedAccuracyReport/1"
-    assert d["produced_by"] == (
-        f"panelary.leakage.borrowed_accuracy@{panelary.__version__}"
-    )
+    assert d["schema"] == "nogpu.BorrowedAccuracyReport/1"
+    assert d["produced_by"] == (f"nogpu.leakage.borrowed_accuracy@{nogpu.__version__}")
     assert d["components"] == ["scaler", "imputer"]
     assert d["method"] == "exact" and d["n_replicates"] is None
     assert len(d["coalitions"]) == 4

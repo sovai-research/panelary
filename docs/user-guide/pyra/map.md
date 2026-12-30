@@ -10,7 +10,7 @@ and SciPy. How it compares with other methods is measured at
 [nogpu.ai](https://nogpu.ai/d/dr).
 
 ```bash
-pip install 'panelary[pyra]'
+pip install 'nogpu[pyra]'
 ```
 
 ## Try it here
@@ -27,7 +27,7 @@ date.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 rng = np.random.default_rng(0)
 kind = np.repeat(rng.integers(0, 3, 60), 4)          # three hidden kinds of firm
 panel = pl.DataFrame({
@@ -60,7 +60,7 @@ Use the class on a matrix. It takes the columns as they are, so bring them to on
 scale first if their units differ.
 
 ```python
-from panelary.pyra import PyraMap
+from nogpu.pyra import PyraMap
 
 centre = rng.normal(size=(4, 30)) * 5
 x = centre[rng.integers(0, 4, 2000)] + rng.normal(size=(2000, 30))

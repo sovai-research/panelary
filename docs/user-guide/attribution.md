@@ -1,11 +1,11 @@
 # Feature Attribution
 
-`panelary.explain` answers "why did the model predict *this*, for *this
+`nogpu.explain` answers "why did the model predict *this*, for *this
 entity*, on *this date*?" — without letting the future into the answer.
 
-Panelary reimplements none of the SHAP math. Exact TreeSHAP already ships inside
+NoGPU reimplements none of the SHAP math. Exact TreeSHAP already ships inside
 the boosters you train; `shap` ships the reference interventional engine;
-`shapiq` ships any-order interactions. What Panelary adds is the argument all of
+`shapiq` ships any-order interactions. What NoGPU adds is the argument all of
 them leave to you and nobody gets right in a panel: **the background set**. See
 [The background-set leak](../concepts/attribution-leakage.md) for why that is the
 dominant leakage surface in attribution.
@@ -15,7 +15,7 @@ dominant leakage surface in attribution.
     the reference set; `transform(test)` applies it and learns nothing. Calling
     `fit_transform` on the whole panel explains training rows against a
     background drawn from their own past — fine — but explaining a *test* fold
-    means `fit(train).transform(test)`, exactly as with any other Panelary step.
+    means `fit(train).transform(test)`, exactly as with any other NoGPU step.
 
 ## Quick start
 
@@ -23,8 +23,8 @@ dominant leakage surface in attribution.
 import numpy as np
 import polars as pl
 
-from panelary.explain import TimeAwareBackground, TreeAttributor
-from panelary.models import PanelLGBMRegressor
+from nogpu.explain import TimeAwareBackground, TreeAttributor
+from nogpu.models import PanelLGBMRegressor
 
 rng = np.random.default_rng(0)
 n_e, n_t = 8, 60
@@ -54,7 +54,7 @@ shap = attr.attributions(test)
 !!! note "The default mode needs the `explain` extra"
     `mode="interventional"` (the default) routes XGBoost, LightGBM and sklearn
     ensembles through `shap`'s exact C++ kernel, so the quick start above needs
-    `pip install 'panelary[explain]'`. CatBoost is interventional natively, and
+    `pip install 'nogpu[explain]'`. CatBoost is interventional natively, and
     `mode="conditional"` uses the booster's own kernel — neither needs `shap`.
 
 `shap` is a plain Polars frame: `ticker`, `date`, one `shap_<feature>` column per
@@ -112,12 +112,12 @@ The single most consequential knob, and the one every library hides:
     Momentum, volatility and drawdown are all functions of the same price path,
     so one feature is partly a cause of another. Read interventional SHAP as a
     statement about the model: "if I change this input, what moves?" It says
-    nothing about what moves returns. Panelary does not port the paper's
+    nothing about what moves returns. NoGPU does not port the paper's
     observational estimators. They assume discrete features and a causal graph
     over features that you cannot justify, and their random-halves
     cross-fitting is invalid on a serially dependent panel.
 
-    Two Panelary numbers *are* do-Shapley values in the paper's sense, because
+    Two NoGPU numbers *are* do-Shapley values in the paper's sense, because
     each coalition is **executed** rather than estimated. They are
     [`leakage.borrowed_accuracy`](../api-reference/leakage.md), whose players
     are pipeline stages, and
@@ -128,14 +128,14 @@ Two honest notes:
 
 * **`conditional` and `path_dependent` run the same tree kernel.** For a tree
   ensemble, the standard exact estimator of the conditional expectation *is* the
-  trees' own path-dependent traversal. Panelary does not pretend otherwise. The
+  trees' own path-dependent traversal. NoGPU does not pretend otherwise. The
   difference is governance: `conditional` binds a fold-bound, past-only
   `TimeAwareBackground` and reports `E[f]` over it as an auditable column, while
   `path_dependent` binds nothing and must be acknowledged:
 
     ```python
     TimeAwareBackground(mode="path_dependent")
-    # ValueError: ... Panelary will not select it silently.
+    # ValueError: ... NoGPU will not select it silently.
     ```
 
 * **Interventional evaluates the model off-manifold.** Blending a row's
@@ -145,7 +145,7 @@ Two honest notes:
   the whole dataset is both leaky *and* more off-manifold.
 
     The interventional engine for XGBoost / LightGBM / sklearn is `shap`'s exact
-    C++ kernel (`pip install 'panelary[explain]'`); CatBoost provides it
+    C++ kernel (`pip install 'nogpu[explain]'`); CatBoost provides it
     natively via `reference_data` + `shap_calc_type="Independent"`.
 
 ## Choosing a background policy
@@ -211,10 +211,10 @@ above), keyed by `(entity, time)`.
 
 An attribution that moves is not automatically a signal. Redrawing the background
 moves attributions too — especially for collinear features, where credit is
-shared almost arbitrarily. Panelary measures both on the same footing:
+shared almost arbitrarily. NoGPU measures both on the same footing:
 
 ```python
-from panelary.explain import attribution_stability
+from nogpu.explain import attribution_stability
 
 attribution_stability(attr, test, seeds=(0, 1, 2, 3, 4, 5), threshold=2.0)
 # feature │ mean_abs_attribution │ reference_sd │ temporal_sd │ drift_ratio │ verdict
@@ -240,10 +240,10 @@ so it does not depend on the units of your target.
 ## Interactions (optional)
 
 `max_order=k` gives any-order Shapley interactions via `shapiq` interop
-(`pip install 'panelary[explain]'`):
+(`pip install 'nogpu[explain]'`):
 
 ```python
-from panelary.explain import interaction_matrix, interaction_values
+from nogpu.explain import interaction_matrix, interaction_values
 
 iv = interaction_values(
     model, test, background=attr.background_, max_order=2, max_rows=200
@@ -257,19 +257,19 @@ engine — `interventional` → `TabularExplainer(imputer="marginal")` against t
 fold-bound reference, `path_dependent` → `TreeExplainer` (TreeSHAP-IQ).
 
 !!! note "The interactions theme"
-    Panelary uses one word — *interactions* — for higher-order structure on both
+    NoGPU uses one word — *interactions* — for higher-order structure on both
     sides of a model, with deliberately distinct keyword names so a call site is
     never ambiguous: **`max_order=k`** on the model side (feature interactions,
     here) and **`order=3|4`** on the data side (higher-order factor analysis in
-    `panelary.reduce`). Running `interaction_values` on HFA-derived
+    `nogpu.reduce`). Running `interaction_values` on HFA-derived
     factors is the flagship combination: "factor 2 × factor 5 synergy drove this
     forecast."
 
-## Custom models: the `panelary_shap_values` hook
+## Custom models: the `nogpu_shap_values` hook
 
-Panelary detects a model's family from its type, but one duck-typed hook
+NoGPU detects a model's family from its type, but one duck-typed hook
 short-circuits that detection entirely. **If your estimator defines a method
-named `panelary_shap_values`, Panelary treats it as the attribution engine** —
+named `nogpu_shap_values`, NoGPU treats it as the attribution engine** —
 no booster is imported, `shap` is not required, and every panel-side guarantee
 on this page (fold-bound background, past-only references, the efficiency check,
 group and window aggregation) applies unchanged.
@@ -280,7 +280,7 @@ The contract:
 import numpy as np
 
 class MyPanelModel:
-    def panelary_shap_values(
+    def nogpu_shap_values(
         self,
         X: np.ndarray,                  # (n_rows, n_features), float
         background: np.ndarray | None,  # (n_reference, n_features) or None
@@ -292,8 +292,8 @@ class MyPanelModel:
 Four things to get right:
 
 * **Column order.** `X`'s columns are the resolved feature list, in the order
-  Panelary froze at `fit` time (`attr.features_`). Return `phi` in that same
-  order — Panelary names the output columns positionally.
+  NoGPU froze at `fit` time (`attr.features_`). Return `phi` in that same
+  order — NoGPU names the output columns positionally.
 * **`background` is the fold-bound reference.** Under `mode="interventional"`
   the hook is called **once per reference group**, with `background` set to that
   group's past-only, embargoed reference matrix and `X` restricted to the rows
@@ -307,7 +307,7 @@ Four things to get right:
   regressor. That identity is what `attr.check_efficiency(...)` verifies.
 * **Where to put the method.** The hook is looked up on the *native* estimator.
   If you pass a bare estimator, that is the object you pass; if you pass a
-  Panelary model wrapper, it is the wrapper's fitted `estimator_`.
+  NoGPU model wrapper, it is the wrapper's fitted `estimator_`.
 
 ```python
 attr = TreeAttributor(MyPanelModel(), features=["momentum", "value", "size"],
@@ -316,13 +316,13 @@ attr.attributions(test)
 attr.check_efficiency(test, raise_on_fail=True)   # proves the hook is consistent
 ```
 
-This is the supported extension point for a model Panelary does not wrap.
+This is the supported extension point for a model NoGPU does not wrap.
 
 ## Not implemented
 
 Two items from the design are explicitly deferred, not hidden:
 
-* **A native Arrow/Polars TreeSHAP kernel** (a `pyo3-polars` plugin). Panelary
+* **A native Arrow/Polars TreeSHAP kernel** (a `pyo3-polars` plugin). NoGPU
   dropped its Rust extension in 0.4.0 and is a pure-Python distribution; this
   would reintroduce a compiled build. The native library kernels are already
   exact and fast.

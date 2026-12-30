@@ -16,7 +16,7 @@ module never requires it.
 | --- | --- |
 | `CafeImputer` | Point-in-time, model-based imputation as a `PanelTransformer` |
 
-The heavy dependency is optional: `pip install 'panelary[cafe]'`.
+The heavy dependency is optional: `pip install 'nogpu[cafe]'`.
 
 ## See also
 
@@ -25,4 +25,4 @@ The heavy dependency is optional: `pip install 'panelary[cafe]'`.
 
 ## API
 
-::: panelary.imputation
+::: nogpu.imputation

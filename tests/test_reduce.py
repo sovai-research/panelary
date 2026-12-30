@@ -21,14 +21,14 @@ import pytest
 from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
-from panelary.core import PanelFrame
-from panelary.reduce import (
+from nogpu.core import PanelFrame
+from nogpu.reduce import (
     CrossSectionalPCA,
     PanelPCA,
     StatisticalFactors,
     reduce_features,
 )
-from panelary.reduce._base import _sign_of_max_abs
+from nogpu.reduce._base import _sign_of_max_abs
 
 
 def _panel(n_entities: int = 10, n_periods: int = 24, n_feat: int = 5, seed: int = 0):

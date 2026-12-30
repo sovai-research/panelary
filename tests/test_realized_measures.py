@@ -17,13 +17,13 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._realized_kernel import (
+from nogpu._internal._realized_kernel import (
     pre_averaged_returns,
     preaverage_k,
     preaverage_psi,
     realized_kernel,
 )
-from panelary.econ.features import intraday_realized_measures
+from nogpu.econ.features import intraday_realized_measures
 
 _MU43 = 2.0 ** (2.0 / 3.0) * math.gamma(7.0 / 6.0) / math.gamma(0.5)
 _ALL = [

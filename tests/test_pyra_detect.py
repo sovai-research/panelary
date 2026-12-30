@@ -9,15 +9,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.pyra import (
+import nogpu as pn
+from nogpu.pyra import (
     PyraDetect,
     PyraMonitor,
 )
-from panelary.pyra import (
+from nogpu.pyra import (
     detect as pyra_detect,
 )
-from panelary.pyra import (
+from nogpu.pyra import (
     monitor as pyra_monitor,
 )
 

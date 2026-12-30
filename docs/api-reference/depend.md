@@ -49,7 +49,7 @@ irrelevant fields null. No function returns a bare p-value.
 
 ## Features in the `.ts` namespace
 
-Importing `panelary.depend` adds four trailing-window operators to the `.ts`
+Importing `nogpu.depend` adds four trailing-window operators to the `.ts`
 expression namespace (additively — no existing method is replaced) and
 registers a `FeatureSpec` for each (`safe_scope="rowwise"`, `panel_safe=True`,
 `leakage_safe=True`, `license="Apache-2.0"`):
@@ -68,4 +68,4 @@ count. `tests/test_depend_prefix.py` checks all three bitwise, alongside a
 deliberately leaky twin of each (window `n // 6`, global ranks, global
 quantile) that must fail the same check.
 
-::: panelary.depend
+::: nogpu.depend

@@ -19,8 +19,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.reduce._base import _sign_of_max_abs
-from panelary.shape import (
+from nogpu.reduce._base import _sign_of_max_abs
+from nogpu.shape import (
     RandomizedPCA,
     fwht,
     hosvd,
@@ -34,7 +34,7 @@ from panelary.shape import (
     tucker_to_tensor,
     unfold,
 )
-from panelary.shape._project import _srht_draw, hadamard_rows
+from nogpu.shape._project import _srht_draw, hadamard_rows
 
 TOL = 1e-6
 
@@ -135,7 +135,7 @@ def test_reduce_numpy_backend_matches_sklearn_backend(
     cls_name: str, n_components: int | None
 ) -> None:
     pytest.importorskip("sklearn")
-    import panelary.reduce as reduce
+    import nogpu.reduce as reduce
 
     cls = getattr(reduce, cls_name)
     df, _ = _fixed_panel(d=10)
@@ -153,7 +153,7 @@ def test_reduce_numpy_backend_matches_sklearn_backend(
 
 
 def test_reduce_backend_auto_routing_and_validation() -> None:
-    from panelary.reduce import PanelPCA, PanelRandomProjection
+    from nogpu.reduce import PanelPCA, PanelRandomProjection
 
     assert PanelPCA(n_components=3, backend="auto")._numpy_path(30)
     assert not PanelPCA(n_components=4, backend="auto")._numpy_path(30)
@@ -169,7 +169,7 @@ def test_reduce_backend_auto_routing_and_validation() -> None:
 
 @pytest.mark.parametrize("method", ["sparse", "srht"])
 def test_panel_random_projection_numpy_methods(method: str) -> None:
-    from panelary.reduce import PanelRandomProjection
+    from nogpu.reduce import PanelRandomProjection
 
     df, X = _fixed_panel(d=10)
     r = PanelRandomProjection(n_components=4, method=method, random_state=5).fit(

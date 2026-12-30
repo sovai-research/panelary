@@ -16,11 +16,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._special import norm_pdf, norm_ppf
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
-from panelary.validation import _risk_backtest as rb
-from panelary.validation._results import EVALUATION_SCHEMA
-from panelary.validation._risk_backtest import (
+from nogpu._internal._special import norm_pdf, norm_ppf
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.validation import _risk_backtest as rb
+from nogpu.validation._results import EVALUATION_SCHEMA
+from nogpu.validation._risk_backtest import (
     PredictiveSpec,
     acerbi_szekely_test,
     christoffersen_test,

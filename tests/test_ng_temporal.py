@@ -7,8 +7,8 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
+from nogpu import pyra
 from nogpu._temporal import change_a, detect_a, forecast_a, impute_a, monitor_a
-from panelary import pyra
 
 
 def _recordings(n: int = 90) -> pl.DataFrame:

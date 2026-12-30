@@ -8,7 +8,7 @@ import math
 import numpy as np
 import pytest
 
-from panelary.depend import (
+from nogpu.depend import (
     gcmi,
     gcmi_conditional,
     gcmi_matrix,

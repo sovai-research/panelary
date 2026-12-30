@@ -33,10 +33,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.catch22 as c22
-from panelary import feature_extractors as fe
-from panelary._internal._numpy_stats import chebyshev_neighbour_counts
-from panelary.cluster._kshape import KShapeCore, _distance_matrix, ncc
+import nogpu.catch22 as c22
+from nogpu import feature_extractors as fe
+from nogpu._internal._numpy_stats import chebyshev_neighbour_counts
+from nogpu.cluster._kshape import KShapeCore, _distance_matrix, ncc
 
 GOLDEN_PATH = pathlib.Path(__file__).parent / "data" / "perf_parity_golden.json"
 
@@ -627,7 +627,7 @@ def test_cross_sectional_pca_matches_golden(standardize, sign_fix, golden):
     computation -- 1e-11 is the documented ceiling.
     """
     pytest.importorskip("sklearn")
-    from panelary.reduce.xs import CrossSectionalPCA
+    from nogpu.reduce.xs import CrossSectionalPCA
 
     frame = _xs_fixture()
     reducer = CrossSectionalPCA(

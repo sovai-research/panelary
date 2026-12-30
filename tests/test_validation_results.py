@@ -8,7 +8,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.validation._results import (
+from nogpu.validation._results import (
     EVALUATION_SCHEMA,
     EvaluationResult,
     evaluation_table,

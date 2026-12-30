@@ -1,4 +1,4 @@
-"""The batched catch22 kernels (:func:`panelary.catch22.catch22_batch`).
+"""The batched catch22 kernels (:func:`nogpu.catch22.catch22_batch`).
 
 Parity with the pre-batch implementation is pinned by the golden baseline in
 ``tests/test_perf_parity_vectorization.py`` (the scalar functions are now thin
@@ -21,8 +21,8 @@ import time
 import numpy as np
 import pytest
 
-import panelary.catch22 as c22
-from panelary.catch22._batch import (
+import nogpu.catch22 as c22
+from nogpu.catch22._batch import (
     _outlier_include_1d,
     _outlier_include_sweep,
     _rowsum_compact,
@@ -160,10 +160,9 @@ def test_rowsum_compact_is_the_one_dimensional_sum():
 @pytest.mark.benchmark
 @pytest.mark.skipif(
     os.environ.get("GITHUB_ACTIONS") == "true"
-    and os.environ.get("PANELARY_STRICT_TIMING", "").lower()
-    not in {"1", "true", "yes"},
+    and os.environ.get("NOGPU_STRICT_TIMING", "").lower() not in {"1", "true", "yes"},
     reason="wall-clock floor; hosted runners measured 822-920 windows/s against "
-    "~11,500 locally (PANELARY_STRICT_TIMING=1 enforces it anywhere)",
+    "~11,500 locally (NOGPU_STRICT_TIMING=1 enforces it anywhere)",
 )
 def test_batch_throughput_floor():
     """Plan acceptance: >= 1,000 windows/s at L=128 (measured ~11,500 locally)."""

@@ -14,9 +14,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.factor import forward_return
-from panelary.label import fixed_horizon, triple_barrier
-from panelary.label._barriers import _trailing_std
+from nogpu.factor import forward_return
+from nogpu.label import fixed_horizon, triple_barrier
+from nogpu.label._barriers import _trailing_std
 from tests import _spans_reference as ref
 
 

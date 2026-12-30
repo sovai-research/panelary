@@ -16,9 +16,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.shape import PanelWindows, trailing_windows
-from panelary.shape._window import sort_panel
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.shape import PanelWindows, trailing_windows
+from nogpu.shape._window import sort_panel
 
 
 def test_row_t_reads_exactly_its_trailing_window() -> None:

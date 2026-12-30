@@ -9,7 +9,7 @@ roughly what the broken one should say.
 
 ## Try it here
 
-<iframe src="https://nogpu.ai/embed/all" title="One line broken in seven ways, and each repaired by Panelary" loading="lazy" width="100%" height="980" style="border: 0"></iframe>
+<iframe src="https://nogpu.ai/embed/all" title="One line broken in seven ways, and each repaired by NoGPU" loading="lazy" width="100%" height="980" style="border: 0"></iframe>
 
 One line, broken in seven ways, and each repaired by the recipes below. Press one to break it
 yourself. It then runs in your browser, and nothing you do there is sent anywhere.
@@ -38,7 +38,7 @@ first 480 hours are healthy: that is where the models learn what is normal.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 rng = np.random.default_rng(0)
 hour = np.arange(720)
@@ -197,7 +197,7 @@ began with [`change`](change.md), work out how far and how late, and move the li
 size of the gap as a second column, because it needs two to notice a shift in level.
 
 ```python
-from panelary.pyra import PyraChange
+from nogpu.pyra import PyraChange
 
 late = np.r_[good["inside"][:600], good["inside"][596:716] + 3.5]  # 3.5 up and 4 hours late
 df = good.with_columns(inside=pl.Series(late))

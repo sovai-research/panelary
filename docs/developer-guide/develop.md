@@ -1,19 +1,19 @@
 # Custom Forecasters and Transformers
 
-This guide shows how to build new **transformers** and **forecasters** on Panelary's own
-primitives. If you would like your implementation to ship inside Panelary, please open a
-[draft pull request on GitHub](https://github.com/sovai-research/panelary/pulls) — all
+This guide shows how to build new **transformers** and **forecasters** on NoGPU's own
+primitives. If you would like your implementation to ship inside NoGPU, please open a
+[draft pull request on GitHub](https://github.com/sovai-research/nogpu/pulls) — all
 contributions are welcome. See the [Contributing guide](contributing.md) for the development
 setup, and [Leakage & Correctness](../leakage.md) for the rules any new component must obey.
 
-Panelary has a [two-tier API](../concepts/two-tier-api.md), and which tier you extend depends
+NoGPU has a [two-tier API](../concepts/two-tier-api.md), and which tier you extend depends
 on whether your component **learns anything**:
 
 | Your component | Extend | Lives in |
 | --- | --- | --- |
-| Stateless reshaping / windowing of a panel | the `@transformer` decorator | `panelary.preprocessing` |
+| Stateless reshaping / windowing of a panel | the `@transformer` decorator | `nogpu.preprocessing` |
 | Anything with parameters learned from data | `PanelTransformer` | the relevant subpackage |
-| A model that terminates a pipeline | `PanelEstimator` / `Forecaster` | `panelary.models`, `panelary.forecasting` |
+| A model that terminates a pipeline | `PanelEstimator` / `Forecaster` | `nogpu.models`, `nogpu.forecasting` |
 
 ## The one rule
 
@@ -21,24 +21,24 @@ on whether your component **learns anything**:
 cross-sectional work goes `.over(time_col)`. Anything with a `fit` is fit **per fold on
 training data only** — never globally, and never on the test fold. Every new component is
 expected to come with a future-perturbation test built from
-[`panelary.testing`](../api-reference/testing.md):
+[`nogpu.testing`](../api-reference/testing.md):
 
 ```python
-from panelary.testing import assert_no_lookahead
+from nogpu.testing import assert_no_lookahead
 
 assert_no_lookahead(panel, op=my_transform, entity="entity", time="time")
 ```
 
 ## Build your own stateless `transformer`
 
-`panelary.base.transformer.transformer` is a decorator that turns a **curried** function into a
+`nogpu.base.transformer.transformer` is a decorator that turns a **curried** function into a
 composable `Transformer`. Specify the parameters in the outer function, and return an inner
 `transform(X: pl.LazyFrame) -> dict` that produces `{"X_new": <LazyFrame>}`.
 
 ```python
 import polars as pl
 
-from panelary.base.transformer import transformer
+from nogpu.base.transformer import transformer
 
 
 @transformer
@@ -97,12 +97,12 @@ Key points:
 When a component *learns* something — a scaler's moments, a factor loading matrix, a per-entity
 coefficient — the stateless decorator is the wrong tool, because there is nowhere to say which
 rows the state was learned from. Subclass
-`PanelTransformer` (from `panelary.core.protocol`) instead. It requires two hooks and two
+`PanelTransformer` (from `nogpu.core.protocol`) instead. It requires two hooks and two
 **mandatory** class-level declarations; forgetting either declaration is a loud error, by
 design.
 
 ```python
-from panelary.core.protocol import PanelTransformer
+from nogpu.core.protocol import PanelTransformer
 
 
 class MyScaler(PanelTransformer):
@@ -137,6 +137,6 @@ hooks. Recursive forecasting must build the features for horizon `h` from observ
 before the forecast origin, feeding each step its own prediction forward rather than reading
 the realised value.
 
-🚧 A full walkthrough is under construction. Until it lands, `panelary/forecasting/` contains
+🚧 A full walkthrough is under construction. Until it lands, `nogpu/forecasting/` contains
 the reference implementations — `naive` for the minimal shape, `lightgbm` for the full
 lagged-feature path.

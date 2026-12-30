@@ -8,7 +8,7 @@ There is nothing else to tune.
 Entities may have different lengths and end on different dates. Each one is forecast
 from its own last row on.
 
-It needs SciPy: `pip install "panelary[pyra]"`.
+It needs SciPy: `pip install "nogpu[pyra]"`.
 
 ## Try it here
 
@@ -26,7 +26,7 @@ Four shops with nine years of monthly sales, and a forecast of the year after.
 import numpy as np
 import polars as pl
 from datetime import date
-import panelary as pn
+import nogpu as pn
 rng = np.random.default_rng(0)
 months = pl.date_range(date(2015, 1, 1), date(2023, 12, 1), "1mo", eager=True)
 t = np.arange(len(months))
@@ -130,7 +130,7 @@ methods. They apply only when horizon and season both match.
 The class takes a list of arrays and keeps the fitted model:
 
 ```python
-from panelary.pyra import PyraForecast
+from nogpu.pyra import PyraForecast
 
 shops = [part["sales"].to_numpy() for part in sales.partition_by("shop")]
 model = PyraForecast().fit(shops, horizon=12, season=12)

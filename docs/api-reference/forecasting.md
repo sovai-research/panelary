@@ -1,6 +1,6 @@
 # Forecasting
 
-`panelary.forecasting` is the global-forecasting layer: one model is fit across **all**
+`nogpu.forecasting` is the global-forecasting layer: one model is fit across **all**
 entities at once on lagged features, rather than one model per series. It ships both
 individual forecasters (`lasso`, `ridge`, `lightgbm`, `xgboost`, `catboost`, `knn`, `ann`,
 `naive`, `snaive`, …) and `auto_*` variants that tune the hyperparameters **and** the number
@@ -28,7 +28,7 @@ selected configuration encodes the test period.
 | Tuned (`FLAML`) | `auto_linear_model`, `auto_lasso`, `auto_ridge`, `auto_elastic_net`, `auto_knn`, `auto_lightgbm` |
 | Specialised | `censored_model`, `zero_inflated_model`, `elite` |
 
-Each back-end is an optional extra — `pip install 'panelary[forecasting,lightgbm]'` and
+Each back-end is an optional extra — `pip install 'nogpu[forecasting,lightgbm]'` and
 friends — imported lazily, so importing this module pulls in nothing you have not asked for.
 
 ## See also
@@ -41,14 +41,14 @@ friends — imported lazily, so importing this module pulls in nothing you have 
 
 ### `Forecaster`
 
-::: panelary.base.forecaster.Forecaster
+::: nogpu.base.forecaster.Forecaster
 
 ### `AutoForecaster`
 
-::: panelary.forecasting.automl.AutoForecaster
+::: nogpu.forecasting.automl.AutoForecaster
 
 ### Forecasters
 
-::: panelary.forecasting
+::: nogpu.forecasting
 
 [^1]: <https://arxiv.org/abs/2005.01571>

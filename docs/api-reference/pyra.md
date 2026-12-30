@@ -9,23 +9,23 @@ plain arrays and keeps the fitted model.
 
 ## Functions for a panel
 
-::: panelary.pyra.impute
-::: panelary.pyra.cluster
-::: panelary.pyra.map
-::: panelary.pyra.forecast
-::: panelary.pyra.detect
-::: panelary.pyra.monitor
-::: panelary.pyra.change
-::: panelary.pyra.select
+::: nogpu.pyra.impute
+::: nogpu.pyra.cluster
+::: nogpu.pyra.map
+::: nogpu.pyra.forecast
+::: nogpu.pyra.detect
+::: nogpu.pyra.monitor
+::: nogpu.pyra.change
+::: nogpu.pyra.select
 
 ## Models
 
-::: panelary.pyra.PyraImpute
-::: panelary.pyra.PyraCluster
-::: panelary.pyra.PyraMap
-::: panelary.pyra.PyraForecast
-::: panelary.pyra.PyraDetect
-::: panelary.pyra.PyraMonitor
-::: panelary.pyra.PyraChange
-::: panelary.pyra.PyraSelect
-::: panelary.pyra.PyraBoost
+::: nogpu.pyra.PyraImpute
+::: nogpu.pyra.PyraCluster
+::: nogpu.pyra.PyraMap
+::: nogpu.pyra.PyraForecast
+::: nogpu.pyra.PyraDetect
+::: nogpu.pyra.PyraMonitor
+::: nogpu.pyra.PyraChange
+::: nogpu.pyra.PyraSelect
+::: nogpu.pyra.PyraBoost

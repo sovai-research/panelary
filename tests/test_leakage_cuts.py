@@ -17,8 +17,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 E, T = "entity", "time"
 
@@ -120,7 +120,7 @@ class TestAssertPrefixInvariant:
 
 class TestEvolveAssertCausal:
     def test_the_default_catches_a_period_average_leak(self) -> None:
-        evolve = pytest.importorskip("panelary.evolve")
+        evolve = pytest.importorskip("nogpu.evolve")
         df = _panel(240).collect()
         leak = pl.col("x").mean().over(E, pl.col(T) // 12)
         # The old default fractions (0.4, 0.6, 0.8) cut after dates 95, 143

@@ -1,4 +1,4 @@
-Panelary
+NoGPU (formerly Panelary)
 Copyright 2024-2026 Sov.ai and the Panelary contributors
 
 This product includes software developed at Sov.ai (https://sov.ai)
@@ -24,10 +24,9 @@ validation splitters, and metrics) are derived from functime and remain
 licensed under the Apache License, Version 2.0. The original copyright
 notices and license terms are retained accordingly.
 
-The project/brand name is "Panelary"; the PyPI distribution and the
-Python import package are both named `panelary`. The rename from
-`polars-features` / `polars_features` took effect in 0.5.0 -- see
-MIGRATING.md.
+The project, distribution and Python package are named NoGPU (nogpu).
+Its predecessor was released as Panelary through version 0.7.0. Earlier
+releases used polars-features. See MIGRATING.md for the version history.
 
 ------------------------------------------------------------------------
 Third-party notices

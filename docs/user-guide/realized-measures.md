@@ -1,7 +1,7 @@
 # Realized Measures and Rough Volatility
 
 Intraday prices carry far more information about a day's variance than the
-daily close does. `panelary.econ.features` turns them into daily features in
+daily close does. `nogpu.econ.features` turns them into daily features in
 three layers:
 
 1. `intraday_realized_measures`: one row per `(entity, session)`, holding
@@ -14,7 +14,7 @@ three layers:
    rough-volatility forecast built on it.
 
 ```python
-from panelary.econ.features import (
+from nogpu.econ.features import (
     intraday_realized_measures, HARModel, rough_hurst, RFSVForecaster,
 )
 ```

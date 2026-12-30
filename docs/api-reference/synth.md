@@ -1,4 +1,4 @@
-# Synthetic panels (`panelary.synth`)
+# Synthetic panels (`nogpu.synth`)
 
 A seeded, dial-parameterised generator of long-format panels with **planted
 ground truth**. Pure `numpy` + `polars`, no optional dependency. For the model,
@@ -45,4 +45,4 @@ Every frame is sorted by entity, then time.
 
 ## API
 
-::: panelary.synth
+::: nogpu.synth

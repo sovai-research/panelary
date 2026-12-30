@@ -1,13 +1,13 @@
 # Numerical Embeddings
 
-`panelary.embed` turns every `(entity, date)` row of a panel into a fixed-width
+`nogpu.embed` turns every `(entity, date)` row of a panel into a fixed-width
 vector, using only information available at that date. It is CPU-only and pure
 numpy + polars: the numerical analogue of static text embeddings. Its selling
 point is not a leaderboard rank. Every transform declares, and a test enforces,
 **what it is allowed to learn and from which rows**.
 
 ```python
-import panelary.embed as pe
+import nogpu.embed as pe
 ```
 
 ## The four layers
@@ -109,7 +109,7 @@ comp = pe.EmbeddingCompressor("pca", dim=16)        # fit on the training fold
 ```
 
 The compressor owns no linear algebra: `srp` is
-`panelary.shape`'s sparse random projection, and `pca` / `svd` are its
+`nogpu.shape`'s sparse random projection, and `pca` / `svd` are its
 randomized PCA (standardised or centred-only). Be honest about the dimension.
 **The Johnson–Lindenstrauss bound does not license `dim=64`**: at *n* = 10⁶
 and ε = 0.1 it asks for about 10⁴ dimensions. Small outputs rest on empirical

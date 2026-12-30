@@ -7,13 +7,13 @@ import math
 import numpy as np
 import pytest
 
-from panelary.evolve import (
+from nogpu.evolve import (
     cross_sectional_bootstrap,
     haircut_sharpe_ratio,
     significance_hurdle,
 )
-from panelary.evolve._honest import _hlz_family_pvalues
-from panelary.validation import (
+from nogpu.evolve._honest import _hlz_family_pvalues
+from nogpu.validation import (
     AlphaBootstrapResult,
     EvaluationResult,
     Pi0Estimate,
@@ -25,13 +25,13 @@ from panelary.validation import (
     luck_versus_skill,
     storey_pi0,
 )
-from panelary.validation._luck_skill import (
+from nogpu.validation._luck_skill import (
     _date_indices,
     _gather_ols,
     _joint_dates_stats,
     _spd_solve,
 )
-from panelary.validation._resample import count_matrix
+from nogpu.validation._resample import count_matrix
 
 
 def _mixture(seed: int, m: int = 5000, pi0: float = 0.8) -> np.ndarray:
@@ -283,7 +283,7 @@ def test_hurdle_bonferroni_closed_form() -> None:
 
 
 def _ppf(p: float) -> float:
-    from panelary._internal._special import norm_ppf
+    from nogpu._internal._special import norm_ppf
 
     return float(norm_ppf(p))
 

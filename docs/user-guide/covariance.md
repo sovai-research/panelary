@@ -1,6 +1,6 @@
 # Covariance and market state, as of every date
 
-`panelary.covariance` estimates the entity × entity covariance (or correlation)
+`nogpu.covariance` estimates the entity × entity covariance (or correlation)
 matrix of a return panel **as of each date**, from a trailing window, for
 panels of 50 to 5,000 assets. On top of it sit the per-date market-state
 features that are functions of that matrix: absorption ratio, eigenvalue
@@ -8,7 +8,7 @@ shares, effective rank, Marchenko–Pastur signal count, market-mode
 localisation, average correlation, market loadings and turbulence.
 
 Pure `numpy` + `polars`. scikit-learn and the authors' reference code appear
-only as test oracles. The package is lazy: `import panelary` does not load it,
+only as test oracles. The package is lazy: `import nogpu` does not load it,
 `pn.covariance` does.
 
 ## Why it exists
@@ -32,7 +32,7 @@ singular instead of pseudo-inverting, and reports `cond() == inf`.
 ## The 60-second version
 
 ```python
-import panelary as pn
+import nogpu as pn
 
 cov = pn.covariance
 
@@ -112,7 +112,7 @@ For each evaluated date `t`:
    PSD; correlations attenuate by about `√(fᵢ fⱼ)`, at most 5% at the default
    coverage).
 
-`Schedule` (shared with the rest of the package, `panelary.core._schedule`)
+`Schedule` (shared with the rest of the package, `nogpu.core._schedule`)
 says which dates are evaluated:
 
 | `every=` | Grid |

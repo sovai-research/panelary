@@ -1,6 +1,6 @@
 # Calibration diagnostics, risk backtests and multivariate scores
 
-This page covers three parts of `panelary.validation` that judge a *forecast* rather than
+This page covers three parts of `nogpu.validation` that judge a *forecast* rather than
 a strategy:
 
 | Question | Entry point |
@@ -25,7 +25,7 @@ isotonic regression of the outcome on the forecast. That fit has no tuning param
 
 ```python
 import numpy as np
-from panelary.validation import corp_reliability
+from nogpu.validation import corp_reliability
 
 rng = np.random.default_rng(7)
 p = rng.beta(0.7, 0.7, 2000)                 # forecast probabilities
@@ -99,7 +99,7 @@ threshold θ, then A beats B under **every** consistent score, and no choice of 
 reverse the ranking.
 
 ```python
-from panelary.validation import murphy_diagram
+from nogpu.validation import murphy_diagram
 
 md = murphy_diagram(np.column_stack([f_a, f_b]), y, functional="mean", names=["a", "b"])
 wide = md.pivot(on="model", index="theta", values="mean_elementary_score")
@@ -119,7 +119,7 @@ probabilities are reported instead.
 
 ```python
 import numpy as np
-from panelary.validation import PredictiveSpec, var_backtest
+from nogpu.validation import PredictiveSpec, var_backtest
 
 # forecasts for row t were computed from data up to t - 1:
 #   var_t = var_model(returns[:t]), e.g. a polars rolling op followed by .shift(1).over(entity)

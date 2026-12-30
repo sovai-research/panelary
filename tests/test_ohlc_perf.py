@@ -21,18 +21,17 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ import features as F
+from nogpu.econ import features as F
 
 pytestmark = pytest.mark.benchmark
 
 #: Hosted CI runners are shared and several times slower; the repo's stance
 #: (tests/test_depend_perf.py) is to skip wall-clock budgets there unless
-#: ``PANELARY_STRICT_TIMING=1``.
+#: ``NOGPU_STRICT_TIMING=1``.
 wall_clock = pytest.mark.skipif(
     os.environ.get("GITHUB_ACTIONS") == "true"
-    and os.environ.get("PANELARY_STRICT_TIMING", "").lower()
-    not in {"1", "true", "yes"},
-    reason="wall-clock budget; hosted-runner timings are noisy (PANELARY_STRICT_TIMING=1 enforces)",
+    and os.environ.get("NOGPU_STRICT_TIMING", "").lower() not in {"1", "true", "yes"},
+    reason="wall-clock budget; hosted-runner timings are noisy (NOGPU_STRICT_TIMING=1 enforces)",
 )
 
 _SCALE = (500 * 2000) / (5000 * 5000)

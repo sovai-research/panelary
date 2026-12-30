@@ -27,7 +27,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from panelary.covariance._estimate import estimate
+from nogpu.covariance._estimate import estimate
 
 pytestmark = pytest.mark.slow
 
@@ -102,7 +102,7 @@ def test_market_state_separates_planted_volatility_regimes() -> None:
     high-volatility regime planted by ``synth`` (read from GroundTruth)."""
     import polars as pl
 
-    import panelary as pn
+    import nogpu as pn
 
     data = pn.synth.generate_panel(
         seed=2, n_entities=60, n_periods=800, n_regimes=2, regime_vol_ratio=2.0,

@@ -1,6 +1,6 @@
 """Parity between the two cross-sectional neutralization surfaces.
 
-``panelary.transform.Neutralize`` (a :class:`PanelTransformer`) and
+``nogpu.transform.Neutralize`` (a :class:`PanelTransformer`) and
 ``pl.col(...).xs.neutralize(...)`` (the expression namespace) must compute the
 *same* per-date OLS residual. They used to hold two independent copies of that
 arithmetic — the same regression written twice, free to drift. This module
@@ -8,7 +8,7 @@ arithmetic — the same regression written twice, free to drift. This module
 1. pins them to bit-identical outputs across numeric / categorical factors,
    intercept on and off, nulls, NaN/inf, and the rank-deficient edge case, and
 2. asserts structurally that both now route through the single shared kernel
-   :mod:`panelary.namespaces._neutralize_kernel`, so the duplication cannot be
+   :mod:`nogpu.namespaces._neutralize_kernel`, so the duplication cannot be
    quietly reintroduced.
 
 It also re-checks the ``leakage_safe`` contract at this seam: a cross-sectional
@@ -23,12 +23,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.namespaces  # noqa: F401  (registers the `.xs` namespace)
-import panelary.namespaces.xs as xs_mod
-import panelary.transform.neutralize as tf_mod
-from panelary.core import PanelFrame
-from panelary.namespaces import _neutralize_kernel as kernel
-from panelary.transform import Neutralize
+import nogpu.namespaces  # noqa: F401  (registers the `.xs` namespace)
+import nogpu.namespaces.xs as xs_mod
+import nogpu.transform.neutralize as tf_mod
+from nogpu.core import PanelFrame
+from nogpu.namespaces import _neutralize_kernel as kernel
+from nogpu.transform import Neutralize
 
 SEED = 20240917
 
@@ -227,23 +227,23 @@ def test_neither_call_site_reimplements_the_least_squares_solve() -> None:
         src = inspect.getsource(mod)
         assert "np.linalg.lstsq(" not in src, (
             f"{mod.__name__} reimplements the OLS solve; it must delegate to "
-            "panelary.namespaces._neutralize_kernel instead."
+            "nogpu.namespaces._neutralize_kernel instead."
         )
         assert ".to_dummies(" not in src, (
             f"{mod.__name__} reimplements the per-date one-hot encoding; it must"
-            "delegate to panelary.namespaces._neutralize_kernel instead."
+            "delegate to nogpu.namespaces._neutralize_kernel instead."
         )
 
 
 def test_kernel_is_a_leaf_module() -> None:
-    """The kernel may import numpy/polars only -- nothing from panelary.
+    """The kernel may import numpy/polars only -- nothing from nogpu.
 
     That is what lets ``namespaces`` (which must not import ``transform``) and
     ``transform`` share it without an import cycle.
     """
     src = inspect.getsource(kernel)
-    assert "import panelary" not in src
-    assert "from panelary" not in src
+    assert "import nogpu" not in src
+    assert "from nogpu" not in src
 
 
 # --------------------------------------------------------------------------

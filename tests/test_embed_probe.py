@@ -1,4 +1,4 @@
-"""PreValidated Ridge readout (`panelary.embed.PreValidatedRidge`).
+"""PreValidated Ridge readout (`nogpu.embed.PreValidatedRidge`).
 
 Contracts touched: the section-5 guardrails -- never ridgeless (``alpha <= 0``
 raises), a hard warning when features outnumber dates (Nagel, 2025) -- and
@@ -14,8 +14,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.model_selection import PurgedKFold
-from panelary.embed import OverparameterisedReadoutWarning, PreValidatedRidge
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.embed import OverparameterisedReadoutWarning, PreValidatedRidge
 
 
 def _data(n: int = 120, p: int = 8, noise: float = 0.5, seed: int = 0):

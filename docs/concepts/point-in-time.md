@@ -3,10 +3,10 @@
 > **Discipline does not scale.** A compiler does.
 
 [Leak-safety](leak-safety.md) explains *what* leakage is on a panel and how every
-operator Panelary ships is built, flagged and verified not to leak. This page is
+operator NoGPU ships is built, flagged and verified not to leak. This page is
 about the other half of the problem: the code you write yourself, and the
 libraries you reach for, which are not built that way and never declared
-anything. `panelary.leakage` compiles that code into a point-in-time form, or
+anything. `nogpu.leakage` compiles that code into a point-in-time form, or
 refuses.
 
 ## Why discipline does not scale
@@ -50,9 +50,9 @@ A public splitter, in a library whose stated value proposition is leak-safety,
 trained on data ten steps *after* the block it was scoring. It was not found by
 review or by the leakage suite — the existing tests only exercised the
 panel-aware variants. It was found by accident, in commit
-[`20ce293`](https://github.com/sovai-research/panelary/commit/20ce293), while
+[`20ce293`](https://github.com/sovai-research/nogpu/commit/20ce293), while
 de-duplicating two splitters that were assumed to be the same code. See the
-`Fixed` section of the [changelog](https://github.com/sovai-research/panelary/blob/main/CHANGELOG.md)
+`Fixed` section of the [changelog](https://github.com/sovai-research/nogpu/blob/main/CHANGELOG.md)
 for the full write-up.
 
 That is the case for a compiler rather than discipline. Careful people, a
@@ -142,7 +142,7 @@ with multiple row groups, or a shuffle at any point in a longer pipeline, then
 physically adjacent.
 
 This is a precondition every panel library states in its docs and none of them
-enforces, Panelary included. The frame-level `.panel` namespace guards the
+enforces, NoGPU included. The frame-level `.panel` namespace guards the
 *grouping* — it refuses to run without an entity key — but nothing checks the
 sort, and nothing can, because sortedness is a property of the data rather than
 of the expression.
@@ -175,7 +175,7 @@ intended direction to fail in, but it is a real cost.
 
 **`map_batches` and `map_elements` are opaque and always refused.** An arbitrary
 Python callable cannot be analysed; there is no tree to walk. This collides with
-Panelary's own escape hatch, since some shipped operators are implemented that
+NoGPU's own escape hatch, since some shipped operators are implemented that
 way — which is what the [operator registry](../api-reference/registry.md) is for.
 A registered `FeatureSpec` already declares `panel_safe` / `leakage_safe`, so a
 registered operator is a **trusted leaf**: the compiler reads the declaration

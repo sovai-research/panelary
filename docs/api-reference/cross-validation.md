@@ -1,6 +1,6 @@
 # Cross-validation splitters
 
-`panelary.cross_validation` holds the **simple, chronological** panel splitters: a single
+`nogpu.cross_validation` holds the **simple, chronological** panel splitters: a single
 train/test cut and the two classic rolling-origin schemes. Each returns a callable that takes a
 panel frame and yields `(train, test)` frames, split **within each entity** in time order, so a
 test fold is always strictly later than its training fold for every entity.
@@ -21,7 +21,7 @@ embargoed splitters in [`validation`](validation.md) instead.
 ## Calendar-aware embargo and purge
 
 The purged splitters — `PurgedKFold` and `CombinatorialPurgedCV` in
-`panelary.core.model_selection`, and the positional `cpcv_splits`,
+`nogpu.core.model_selection`, and the positional `cpcv_splits`,
 `walk_forward_splits` and `purged_calibration_split` in `validation` — take
 `embargo` and `horizon` either as an **`int`** (time-steps: positions in the
 sorted unique-time index, exactly as before, byte-identical folds) or as a
@@ -44,7 +44,7 @@ calibration helpers the embargo is a gap: training ends more than `embargo`
 of real time before the test block starts.
 
 ```python
-from panelary.core.model_selection import BusinessDays, PurgedKFold
+from nogpu.core.model_selection import BusinessDays, PurgedKFold
 
 cv = PurgedKFold(
     n_splits=5,
@@ -65,4 +65,4 @@ the time values as `times=` when a spec is calendar-valued.
 
 ## API
 
-::: panelary.cross_validation
+::: nogpu.cross_validation

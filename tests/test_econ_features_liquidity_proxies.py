@@ -16,15 +16,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._special import norm_ppf
-from panelary.econ.features import (
+from nogpu._internal._special import norm_ppf
+from nogpu.econ.features import (
     fht_spread,
     pastor_stambaugh_gamma,
     price_impact,
     zero_return_share,
 )
-from panelary.econ.features._liquidity import _fht_quantiles
-from panelary.registry import registry
+from nogpu.econ.features._liquidity import _fht_quantiles
+from nogpu.registry import registry
 
 
 def _panel(n=120, entities=("A", "B"), seed=11, offset=0.0) -> pl.DataFrame:

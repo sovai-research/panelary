@@ -12,7 +12,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary._internal._variogram import (
+from nogpu._internal._variogram import (
     check_lags,
     fit_power_law,
     log_slope_weights,

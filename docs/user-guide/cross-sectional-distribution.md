@@ -13,7 +13,7 @@ bit. Pure `numpy` + `polars`.
 
 ```python
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 cov = pn.covariance  # lazy: nothing loads until first use
 
@@ -61,7 +61,7 @@ Conventions, the same for all four:
 - Quantiles use linear interpolation (numpy's default), set explicitly because
   the Polars default is `"nearest"`.
 - The Hill threshold is the `(k + 1)`-th largest loss, an order statistic, so
-  `.xs.tail_index` equals `panelary.econ.features._evt.hill_index` with `k`
+  `.xs.tail_index` equals `nogpu.econ.features._evt.hill_index` with `k`
   matched (tested to 1e-12). It is null when the threshold is not a loss;
   `hill_index` shifts the sample instead.
 - Registry names carry an `xs_` prefix because the registry keys on bare names
@@ -99,7 +99,7 @@ recomputed on the kernel. It weights volatile names more, so it approximates,
 but does not equal, `kind="equal"`.
 
 **Common idiosyncratic volatility.** Residuals come from
-`panelary.detect._panel.residualise`, reused unchanged: PCA loadings fit on the
+`nogpu.detect._panel.residualise`, reused unchanged: PCA loadings fit on the
 `fit_window` dates before each refit date `fit_window + k · refit_every`,
 frozen, and applied to each later date's own cross-section. The wrapper calls it
 one refit segment at a time on the names with enough history in the training

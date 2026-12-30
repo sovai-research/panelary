@@ -1,19 +1,19 @@
 # Quickstart
 
-**Panelary** is leak-safe, fast feature engineering and ML for panel data, built on
+**NoGPU** is leak-safe, fast feature engineering and ML for panel data, built on
 [Polars](https://pola.rs/). This is a runnable 5-minute tour: build a panel, engineer
 leak-safe features, extract a feature matrix, label events, impute gaps, and validate a model
 with combinatorial purged cross-validation — proving no lookahead along the way.
 
-The canonical import is `import panelary as pn`. Every code block below runs against the
+The canonical import is `import nogpu as pn`. Every code block below runs against the
 synthetic panel we build in step 1 — copy them in order.
 
 ## Install
 
-Install Panelary with the recommended extras for imputation and model validation.
+Install NoGPU with the recommended extras for imputation and model validation.
 
 ```bash
-python -m pip install "panelary[recommended]"
+python -m pip install "nogpu[recommended]"
 ```
 
 See [Installation](./installation.md) for the lighter core and other extras.
@@ -27,7 +27,7 @@ computes nothing until you `.collect()`.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 rng = np.random.default_rng(0)
 rows = []
@@ -46,7 +46,7 @@ print(panel.collect().shape)       # (120, 4)
 
 ## 2. Engineer leak-safe features (`.panel` / `.xs`)
 
-Panelary registers two Polars expression namespaces:
+NoGPU registers two Polars expression namespaces:
 
 - **`.panel`** — *within-entity, causal* transforms (use `.over(entity)`): `frac_diff`,
   `zscore` (trailing rolling), `rolling_vol` (trailing rolling standard deviation).
@@ -152,7 +152,7 @@ print(gappy["close"].null_count(), "->", filled["close"].null_count())   # 18 ->
 !!! note "Function form"
     A pipe-friendly transformer factory is also available:
     `gappy.pipe(pn.cafe_impute(engine="joint")).collect()`. Both share the same leak-safe
-    engine; `CafeImputer` additionally slots into a Panelary `Pipeline`.
+    engine; `CafeImputer` additionally slots into a NoGPU `Pipeline`.
 
 ## 6. Prove no lookahead (`assert_no_lookahead`)
 
@@ -191,7 +191,7 @@ train = panel.with_columns(
     pl.col("close").pct_change().shift(-1).over("ticker").alias("target"),
 ).collect().drop_nulls()
 
-from panelary.models import PanelSklearnRegressor
+from nogpu.models import PanelSklearnRegressor
 
 est = PanelSklearnRegressor(target="target", features=["x1", "x2"])
 
@@ -209,14 +209,14 @@ print(report.summary())
 Prefer a plain purged K-fold? Build the splitter and pass it to `cross_validate`:
 
 ```python
-from panelary import PurgedKFold
+from nogpu import PurgedKFold
 
 cv = PurgedKFold(n_splits=4, embargo=1)
 report = pn.cross_validate(est, train, "target", cv, entity="ticker", time="day")
 print(report.summary())
 ```
 
-Both accept any sklearn-shaped estimator (`fit(X, y)` / `predict(X)`) as well as Panelary
+Both accept any sklearn-shaped estimator (`fit(X, y)` / `predict(X)`) as well as NoGPU
 estimators and `Pipeline`s; the estimator is deep-copied per fold so folds stay independent.
 
 ## Where to next

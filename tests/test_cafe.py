@@ -17,8 +17,8 @@ import pytest
 
 pytest.importorskip("cafe")
 
-from panelary.imputation import CafeImputer  # noqa: E402
-from panelary.preprocessing import cafe_impute, impute  # noqa: E402
+from nogpu.imputation import CafeImputer  # noqa: E402
+from nogpu.preprocessing import cafe_impute, impute  # noqa: E402
 
 
 def _panel() -> pl.DataFrame:

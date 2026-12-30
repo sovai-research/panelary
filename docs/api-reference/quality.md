@@ -37,13 +37,13 @@ can produce a data-quality profile. See the
 
 The top level of the output carries two keys:
 
-- `"schema"`, for example `"panelary.ValidationReport/1"`;
-- `"produced_by"`, for example `"panelary.quality.validate_panel@0.5.0"`.
+- `"schema"`, for example `"nogpu.ValidationReport/1"`;
+- `"produced_by"`, for example `"nogpu.quality.validate_panel@0.5.0"`.
 
 Each check carries its `locator`, `observed` and `expected` values. The locator
-has the form `panelary.quality/<check>[/<target>][#<offending keys as canonical
+has the form `nogpu.quality/<check>[/<target>][#<offending keys as canonical
 JSON>]`.
 
 ## API
 
-::: panelary.quality
+::: nogpu.quality

@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-import panelary as pn
+import nogpu as pn
 
 pytest.importorskip("scipy")
 

@@ -15,9 +15,9 @@ import math
 import numpy as np
 import pytest
 
-from panelary._internal._jit import assert_backend_parity, force_numpy
-from panelary.validation import _calibration as cal
-from panelary.validation._calibration import (
+from nogpu._internal._jit import assert_backend_parity, force_numpy
+from nogpu.validation import _calibration as cal
+from nogpu.validation._calibration import (
     CORPResult,
     _pav,
     _pav_rows,
@@ -417,7 +417,7 @@ def _integral(x: np.ndarray, y: np.ndarray, functional: str, level: float) -> fl
 
 def test_murphy_mixture_identities() -> None:
     """Ehm et al. (2016): integrating the elementary scores gives the score."""
-    from panelary.validation import pinball_loss
+    from nogpu.validation import pinball_loss
 
     rng = np.random.default_rng(24)
     y = rng.standard_normal(500)

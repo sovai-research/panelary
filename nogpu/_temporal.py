@@ -42,8 +42,8 @@ def _check_reports(data: Prepared, live: bool) -> None:
 
 def _forecast_origins(data: Prepared, horizon: int, season: int) -> pl.DataFrame:
     """Cut peer histories at each origin, including when the panel is ragged."""
-    from panelary import pyra
-    from panelary.pyra._forecast._model import MIN_ROWS
+    from nogpu import pyra
+    from nogpu.pyra._forecast._model import MIN_ROWS
 
     ent, tim = data.entity, data.time
     multiple = len(data.columns) > 1
@@ -214,7 +214,7 @@ def impute_a(
     >>> ng.impute_a(values)["value"].null_count()
     0
     """
-    from panelary import pyra
+    from nogpu import pyra
 
     prepared = prepare(
         data,
@@ -295,7 +295,7 @@ def monitor_a(
     >>> ng.monitor_a(stream, history=40)["alarm"].null_count()
     40
     """
-    from panelary import pyra
+    from nogpu import pyra
 
     prepared = prepare(
         data,
@@ -375,7 +375,7 @@ def detect_a(
         raise ValueError(
             "detect is offline. Use ng.monitor(..., anomaly=True) for live alerts."
         )
-    from panelary import pyra
+    from nogpu import pyra
 
     prepared = prepare(
         data,
@@ -452,7 +452,7 @@ def change_a(
     """
     if live:
         raise ValueError("change is offline. Use ng.monitor for live alerts.")
-    from panelary import pyra
+    from nogpu import pyra
 
     prepared = prepare(
         data,

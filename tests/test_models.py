@@ -1,4 +1,4 @@
-"""Tests for concrete panel estimators in :mod:`panelary.models`."""
+"""Tests for concrete panel estimators in :mod:`nogpu.models`."""
 
 from __future__ import annotations
 
@@ -8,13 +8,13 @@ import numpy as np
 import polars as pl
 from sklearn.linear_model import LinearRegression
 
-from panelary.core import Pipeline
-from panelary.models import (
+from nogpu.core import Pipeline
+from nogpu.models import (
     PanelLGBMRegressor,
     PanelSklearnClassifier,
     PanelSklearnRegressor,
 )
-from panelary.transform.scaling import TimeSeriesScaler
+from nogpu.transform.scaling import TimeSeriesScaler
 
 
 def _synthetic_panel(

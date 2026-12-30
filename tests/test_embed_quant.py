@@ -1,4 +1,4 @@
-"""QUANT over trailing windows (`panelary.embed.QuantEmbedder`).
+"""QUANT over trailing windows (`nogpu.embed.QuantEmbedder`).
 
 Contracts touched: ``panel_safe`` (a window never spans two entities; input
 order does not matter), ``leakage_safe`` (strictly trailing windows; the
@@ -15,7 +15,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.embed import (
+from nogpu.embed import (
     EmbeddingWarmupWarning,
     QuantEmbedder,
     dyadic_intervals,
@@ -258,7 +258,7 @@ def test_default_columns_are_every_numeric_feature():
 
 
 def test_budget_is_checked_before_allocating():
-    from panelary.shape import ShapeBudgetError
+    from nogpu.shape import ShapeBudgetError
 
     q = QuantEmbedder(
         window=8, columns="x", warmup="null", max_bytes=10, entity=E, time=T

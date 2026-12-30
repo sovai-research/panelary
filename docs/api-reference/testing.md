@@ -1,6 +1,6 @@
 # Leak verifiers
 
-Mechanical leak verifiers — the keystone of Panelary's leak-safety guarantee. A
+Mechanical leak verifiers — the keystone of NoGPU's leak-safety guarantee. A
 transform is *leak-free* if its output at time `t` depends only on data at times
 `<= t` (within each entity). There are two independent ways to break that, so
 there are two independent checks.
@@ -48,8 +48,8 @@ entity's answer — including rows that had not happened yet.
 ```python
 import numpy as np
 import polars as pl
-from panelary import PanelFrame
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu import PanelFrame
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 x = np.random.default_rng(0).standard_normal(24)
 panel = PanelFrame(
@@ -80,4 +80,4 @@ future *row count* that does. Run both on any new operator.
 
 ## API
 
-::: panelary.testing
+::: nogpu.testing

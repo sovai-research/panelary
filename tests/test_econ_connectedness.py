@@ -18,7 +18,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ import (
+from nogpu.econ import (
     ConnectednessFeatures,
     connectedness,
     generalized_fevd,
@@ -26,7 +26,7 @@ from panelary.econ import (
     rolling_connectedness,
     var_ols,
 )
-from panelary.econ._connectedness import connectedness_from_var
+from nogpu.econ._connectedness import connectedness_from_var
 
 # --------------------------------------------------------------------------- #
 # Simulation helpers

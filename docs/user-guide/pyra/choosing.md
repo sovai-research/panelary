@@ -36,7 +36,7 @@ the earlier days. The final week is scored once, after the choice is fixed.
 
 ```python
 import numpy as np
-from panelary.pyra import PyraForecast
+from nogpu.pyra import PyraForecast
 
 rng = np.random.default_rng(42)
 day = np.arange(140)

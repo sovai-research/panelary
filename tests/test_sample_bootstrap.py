@@ -12,10 +12,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary._internal._jit import assert_backend_parity, force_numpy, numba_available
-from panelary.core._spans import _spans_from_t1, _uniqueness
-from panelary.sample._kernels import _seq_boot
+import nogpu as pn
+from nogpu._internal._jit import assert_backend_parity, force_numpy, numba_available
+from nogpu.core._spans import _spans_from_t1, _uniqueness
+from nogpu.sample._kernels import _seq_boot
 from tests import _spans_reference as ref
 
 
@@ -151,8 +151,8 @@ def test_stratified_draws_are_stable_under_entity_changes() -> None:
 _SUBPROCESS = r"""
 import json, sys, datetime as dt
 import numpy as np, polars as pl
-import panelary as pn
-from panelary._internal._jit import force_numpy
+import nogpu as pn
+from nogpu._internal._jit import force_numpy
 n = 40
 df = pl.DataFrame({
     "id": ["x"] * n + ["y"] * n,

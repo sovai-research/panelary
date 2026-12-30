@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Panelary are documented in this file.
+All notable changes to NoGPU and its predecessor Panelary are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -19,11 +19,22 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
-### Added — docs
+## [0.8.0] — NoGPU
 
-- [Choosing a model](https://sovai-research.github.io/panelary/user-guide/pyra/choosing/) compares three approaches per task, walks through a forecast replay and explains the proposed generation names.
+- The distribution, import and repository are now `nogpu`. The earlier
+  `panelary` distribution remains separate. [Move an existing project](MIGRATING.md).
+- `from nogpu import ng` exposes automatic input detection and nine CPU
+  models with explicit Generation A calls. A bare install can forecast.
+- Inspect the visible history with `ng.inspect`. Use `ng.plan` and
+  `ng.execute` to catch changes in the input, settings or installed model.
+- Supervised decisions use released labels. Retrospective detectors reject
+  live use. Replay historical decisions separately at each cutoff.
 
-- [Repair a broken line, seven ways](https://sovai-research.github.io/panelary/user-guide/pyra/repair/):
+### Guides
+
+- [Choosing a model](https://sovai-research.github.io/nogpu/user-guide/pyra/choosing/) compares three approaches per task, walks through a forecast replay and explains which generation names are available.
+
+- [Repair a broken line, seven ways](https://sovai-research.github.io/nogpu/user-guide/pyra/repair/):
   recipes that put the `pn.pyra` models together to mend a missing, wrong, stuck, shaking,
   moved, cut-off or torn-off line. You can try all seven in your browser.
 - The guides for finding changes, forecasting and watching a stream let you try the model
@@ -38,7 +49,7 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
   each. Prices are the default rate card of [NoGPU](https://nogpu.ai), or your own.
 - The receipt ends with a link that opens it as a page on nogpu.ai. Panelary sends nothing:
   the numbers stand after the `#`, which browsers keep to themselves.
-- A [guide](https://sovai-research.github.io/panelary/user-guide/receipt/) on how to read
+- A [guide](https://sovai-research.github.io/nogpu/user-guide/receipt/) on how to read
   it, and on what it does not see.
 
 ### Changed — docs
@@ -59,7 +70,7 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 - `pn.impute(method="pyra")` and `pn.select(method="pyra")`.
 - Extras `pyra` (SciPy) and `pyraboost` (also CatBoost and pandas). Importing Panelary loads
   none of them.
-- A [guide](https://sovai-research.github.io/panelary/user-guide/pyra/) for each model: how it
+- A [guide](https://sovai-research.github.io/nogpu/user-guide/pyra/) for each model: how it
   works, whether it sees the future, and when not to use it.
 
 ### Fixed — installation

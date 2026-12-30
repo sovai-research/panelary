@@ -6,8 +6,8 @@ separate channels:
 ``pooling``
     PPV pooled over each entity's *whole* series (the way the transform is
     applied to a whole series) instead of over a trailing window ending at
-    ``t``. Permissive: :class:`~panelary.embed._rocket.LeakyMiniRocketReference`.
-    Point-in-time: :class:`~panelary.embed._rocket.CausalMiniRocket`.
+    ``t``. Permissive: :class:`~nogpu.embed._rocket.LeakyMiniRocketReference`.
+    Point-in-time: :class:`~nogpu.embed._rocket.CausalMiniRocket`.
 ``bias_fit``
     The per-feature biases (quantiles of convolution output) fitted once on
     the whole sample instead of on the training fold. Point-in-time fits on a
@@ -15,7 +15,7 @@ separate channels:
     fit reads no test-fold value and no response straddles the gap.
 
 Both are scored with the same purged k-fold CV, the same rows and the same
-ridge head, and :func:`panelary.leakage.borrowed_accuracy` decomposes the total
+ridge head, and :func:`nogpu.leakage.borrowed_accuracy` decomposes the total
 gap into the two channels by exact Shapley value (``2 ** 2 = 4`` backtests per
 replicate). Each replicate is an independent draw of the feature seed and of
 the entity subsample; ``evaluate`` returns one score per replicate.
@@ -63,12 +63,12 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from panelary.core.model_selection import PurgedKFold
-from panelary.core.panel_frame import PanelFrame
-from panelary.embed._rocket import CausalMiniRocket, LeakyMiniRocketReference
-from panelary.leakage import Component, borrowed_accuracy
-from panelary.leakage._borrowed import resolve_modes
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.embed._rocket import CausalMiniRocket, LeakyMiniRocketReference
+from nogpu.leakage import Component, borrowed_accuracy
+from nogpu.leakage._borrowed import resolve_modes
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "sp500.parquet"

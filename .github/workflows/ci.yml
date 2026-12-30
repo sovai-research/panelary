@@ -1,6 +1,6 @@
 name: CI
 
-# Continuous integration for Panelary (panelary).
+# Continuous integration for NoGPU (nogpu).
 #
 # 0.4.0 dropped the Rust extension: the distribution is pure Python and ships a
 # single universal `py3-none-any` wheel, so there is no toolchain to install and
@@ -67,7 +67,7 @@ jobs:
         run: uvx ruff@0.15.10 format --check .
 
   # ---------------------------------------------------------------------------
-  # Type-check (mypy). Blocking. mypy config (files = ["panelary"])
+  # Type-check (mypy). Blocking. mypy config (files = ["nogpu"])
   # lives in pyproject.toml.
   # ---------------------------------------------------------------------------
   typecheck:
@@ -107,7 +107,7 @@ jobs:
           MYPY_BASELINE: "1033"
         run: |
           set +e
-          uv run --no-sync mypy panelary > mypy.log 2>&1
+          uv run --no-sync mypy nogpu > mypy.log 2>&1
           STATUS=$?
           set -e
           tail -n 30 mypy.log
@@ -171,15 +171,15 @@ jobs:
           uv venv
           uv pip install -e ".[dev,recommended]" build hatchling
 
-      - name: Profile Panelary and Polars imports
+      - name: Profile NoGPU and Polars imports
         shell: bash
         run: |
-          uv run --no-sync python -X importtime -c "import panelary" 2>&1 |
-            grep -E '\| +(panelary|polars[[:space:]]*$)'
+          uv run --no-sync python -X importtime -c "import nogpu" 2>&1 |
+            grep -E '\| +(nogpu|polars[[:space:]]*$)'
 
       - name: Check import hygiene and startup budget
         # Run before xdist so no worker starts a CPU-heavy test between
-        # the Polars and Panelary probes.
+        # the Polars and NoGPU probes.
         run: uv run --no-sync pytest -q tests/test_import_hygiene.py
 
       - name: Run remaining tests
@@ -219,7 +219,7 @@ jobs:
       - name: Run the evolve tests
         # Deselected: this test shows what *raw* Polars does with a nested
         # window. Releases before the all-null behaviour raise an error instead.
-        # Panelary's own staged compiler, tested next to it, is not affected.
+        # NoGPU's own staged compiler, tested next to it, is not affected.
         run: >-
           uv run --no-sync pytest -q -n auto --dist loadfile
           tests/test_evolve.py tests/test_evolve_leakage.py
@@ -446,7 +446,7 @@ jobs:
           uv venv
           uv pip install -e ".[recommended]" pandas pyarrow
 
-      - name: Panelary vs pandas
+      - name: NoGPU vs pandas
         run: uv run --no-sync python benchmarks/bench_vs_pandas.py
 
       - name: Hotspot profile (small sizes)

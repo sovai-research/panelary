@@ -1,7 +1,7 @@
 # Interactions: higher-order structure, end to end
 
 > **Ordinary tools stop at first-order, additive structure.** PCA finds covariance
-> factors; SHAP gives additive attributions. Panelary's throughline is what lies
+> factors; SHAP gives additive attributions. NoGPU's throughline is what lies
 > *above* first order: the **interacting latent factors** hiding in your data, and
 > the **interacting features** driving your model — the same mathematical idea,
 > applied on the input side and the output side, both leak-safe on panels.
@@ -9,9 +9,9 @@
 This page is the connective tissue between two subpackages that look unrelated
 until you see the shared spine:
 
-- [`panelary.reduce`](../api-reference/reduce.md) — higher-order **cumulant**
+- [`nogpu.reduce`](../api-reference/reduce.md) — higher-order **cumulant**
   factor analysis (HFA) on the *distribution of your inputs*.
-- [`panelary.explain`](../api-reference/explain.md) — Shapley **interaction**
+- [`nogpu.explain`](../api-reference/explain.md) — Shapley **interaction**
   indices on the *function your model learned*.
 
 ## The `order` vocabulary
@@ -72,7 +72,7 @@ Because it reads third- (or fourth-) order structure, it recovers factors that a
 selects the cumulant order.
 
 ```python
-from panelary.reduce import HFAFactors
+from nogpu.reduce import HFAFactors
 
 hfa = HFAFactors(n_factors=3, order=3)
 factors_train = hfa.fit_transform(train)   # loadings learned on train only
@@ -99,7 +99,7 @@ expansion you go.
 (which computes first-order attributions):
 
 ```python
-from panelary.explain import TimeAwareBackground, interaction_values
+from nogpu.explain import TimeAwareBackground, interaction_values
 
 background = TimeAwareBackground().fit(train, entity="id", time="t")
 

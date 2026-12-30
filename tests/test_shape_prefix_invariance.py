@@ -23,10 +23,10 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-import panelary.shape as shape
-from panelary.core.panel_frame import PanelFrame
-from panelary.shape import PAA, Delay, Flavour, ShapeTransform, Spectral
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu.shape as shape
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.shape import PAA, Delay, Flavour, ShapeTransform, Spectral
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 ENT, TIME = "e", "t"
 

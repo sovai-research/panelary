@@ -1,6 +1,6 @@
 """Conformance suite for the operator registry: the safety claims, checked.
 
-Every :class:`~panelary.registry.FeatureSpec` in the registry declares
+Every :class:`~nogpu.registry.FeatureSpec` in the registry declares
 ``leakage_safe=True``. Until this file existed nothing verified a single one of
 those declarations -- ``assert_no_lookahead`` appeared 28 times in ``tests/``,
 every one of them inside a hand-written leakage suite, never once over the
@@ -11,16 +11,16 @@ What is checked, and why each check is the shape it is
 -----------------------------------------------------
 1. **Every spec declares a scope.** ``leakage_safe`` alone is a boolean answer
    to a question with no boolean answer (*safe evaluated how?*), which is why
-   :data:`~panelary.registry.VALID_SAFE_SCOPES` exists. ``"unspecified"`` is
-   tolerated by the dataclass so third-party specs keep working; Panelary's own
+   :data:`~nogpu.registry.VALID_SAFE_SCOPES` exists. ``"unspecified"`` is
+   tolerated by the dataclass so third-party specs keep working; NoGPU's own
    catalogue is held to the stricter standard here.
 2. **Structural consistency**, proved from metadata with no data at all: a spec
    whose ``output_shape`` is ``"scalar"`` cannot be ``"rowwise"``. Reducing a
    series to one number and broadcasting it onto every row makes the value at
    *every* ``t`` a function of the entity's whole series, future included.
 3. **``"rowwise"`` specs are verified per row with BOTH instruments.**
-   :func:`~panelary.testing.assert_no_lookahead` perturbs future *values* and so
-   catches value-dependence; :func:`~panelary.testing.assert_prefix_invariant`
+   :func:`~nogpu.testing.assert_no_lookahead` perturbs future *values* and so
+   catches value-dependence; :func:`~nogpu.testing.assert_prefix_invariant`
    truncates the panel and so catches *length*-dependence. Neither subsumes the
    other, and a spec is only verified when it survives both.
 4. **``"window"`` specs get the structural claim, plus evidence.** The claim
@@ -29,7 +29,7 @@ What is checked, and why each check is the shape it is
    label a rubber stamp, so each window spec is additionally required to be
    demonstrably NOT prefix-invariant when evaluated per row across the panel.
 5. **The provenance/licence audit still passes**, via
-   :meth:`~panelary.registry.FeatureRegistry.audit` rather than a second
+   :meth:`~nogpu.registry.FeatureRegistry.audit` rather than a second
    hand-rolled copy of it.
 
 Why a passing ``assert_no_lookahead`` is never treated as evidence of safety
@@ -70,27 +70,27 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary  # noqa: F401  -- registers the ts / xs / panel / factor specs
-from panelary.core.panel_frame import PanelFrame
-from panelary.econ import features as _econ_features
-from panelary.factor import forward_return as _factor_forward_return
-from panelary.factor import orthogonalize as _factor_orthogonalize
-from panelary.label import excess_over_median as _label_excess_over_median
-from panelary.label import quantile_label as _label_quantile_label
-from panelary.label import trend_scanning as _label_trend_scanning
-from panelary.registry import (
+import nogpu  # noqa: F401  -- registers the ts / xs / panel / factor specs
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.econ import features as _econ_features
+from nogpu.factor import forward_return as _factor_forward_return
+from nogpu.factor import orthogonalize as _factor_orthogonalize
+from nogpu.label import excess_over_median as _label_excess_over_median
+from nogpu.label import quantile_label as _label_quantile_label
+from nogpu.label import trend_scanning as _label_trend_scanning
+from nogpu.registry import (
     VALID_SAFE_SCOPES,
     FeatureRegistry,
     FeatureSpec,
     register_feature,
     registry,
 )
-from panelary.sample import bars as _sample_bars
-from panelary.sample import imbalance_bars as _sample_imbalance_bars
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.sample import bars as _sample_bars
+from nogpu.sample import imbalance_bars as _sample_imbalance_bars
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 # The `evolve` vocabulary registers 52 further specs, but only when
-# `panelary.evolve` is imported -- which `tests/test_evolve.py` does at module
+# `nogpu.evolve` is imported -- which `tests/test_evolve.py` does at module
 # scope, i.e. during collection, i.e. before this module is imported in a
 # full-suite run but not when this file is run alone. Importing it here pins the
 # parametrisation to the same set either way; a conformance suite whose coverage
@@ -98,27 +98,27 @@ from panelary.testing import assert_no_lookahead, assert_prefix_invariant
 # is tolerated (it is an optional subpackage) rather than skipping this file,
 # which would take the other 56 specs down with it.
 try:
-    import panelary.evolve as _evolve
+    import nogpu.evolve as _evolve
 except Exception:  # noqa: BLE001 - an import failure just means fewer specs
     _evolve = None  # type: ignore[assignment]
 
 # The shape algebra registers its catalogue the first time a public name is read
-# from `panelary.shape` -- its package initialiser is lazy, so `import panelary`
+# from `nogpu.shape` -- its package initialiser is lazy, so `import nogpu`
 # loads no transform module (plan `shape-build-contract.md` section 9, item 7).
 # Load it here for the same reason as `evolve` above: the parametrisation must
-# not depend on which test module happened to touch `panelary.shape` first.
+# not depend on which test module happened to touch `nogpu.shape` first.
 try:
-    import panelary.shape as _shape
+    import nogpu.shape as _shape
 
     _shape.PAA  # noqa: B018 - the first access registers every shape FeatureSpec
 except Exception:  # noqa: BLE001 - an import failure just means fewer specs
     _shape = None  # type: ignore[assignment]
 
-# `panelary.covariance` is a lazy subpackage (not loaded by `import panelary`)
+# `nogpu.covariance` is a lazy subpackage (not loaded by `import nogpu`)
 # whose frame-op specs register on the first public-name access -- loaded here
 # for the same reason as `evolve` and `shape` above.
 try:
-    import panelary.covariance as _covariance
+    import nogpu.covariance as _covariance
 
     _covariance.market_state  # noqa: B018 - the first access registers the specs
 except Exception:  # noqa: BLE001 - an import failure just means fewer specs
@@ -314,7 +314,7 @@ _FRAME_OPS: dict[str, Callable[[Any], Any]] = {
     "imbalance_bars": _imbalance_bars_op,
 }
 
-#: How :func:`_call` renders a frame op that is not a ``panelary.factor`` one.
+#: How :func:`_call` renders a frame op that is not a ``nogpu.factor`` one.
 _FRAME_OP_RENDERINGS: dict[str, str] = {}
 
 
@@ -486,36 +486,35 @@ _FRAME_OPS["fht_spread"] = _fht_spread_op
 _FRAME_OP_RENDERINGS.update(
     {
         "price_impact": (
-            "panelary.econ.features.price_impact(<liquidity probe>, window=6) with "
+            "nogpu.econ.features.price_impact(<liquidity probe>, window=6) with "
             "dollar_volume, and with signed_volume and intercept=False"
         ),
         "pastor_stambaugh_gamma": (
-            "panelary.econ.features.pastor_stambaugh_gamma(<liquidity probe>, "
+            "nogpu.econ.features.pastor_stambaugh_gamma(<liquidity probe>, "
             "window=6, min_periods=4)"
         ),
         "zero_return_share": (
-            "panelary.econ.features.zero_return_share(<liquidity probe>, "
+            "nogpu.econ.features.zero_return_share(<liquidity probe>, "
             "volume='dv', window=5, min_periods=3)"
         ),
         "fht_spread": (
-            "panelary.econ.features.fht_spread(<liquidity probe>, window=5, "
-            "min_periods=3)"
+            "nogpu.econ.features.fht_spread(<liquidity probe>, window=5, min_periods=3)"
         ),
     }
 )
 _FRAME_OPS["ohlc_spread"] = _ohlc_spread_op
 _FRAME_OP_RENDERINGS["ohlc_spread"] = (
-    "panelary.econ.features.ohlc_spread(<OHLC probe>, method=<each of 3>, "
+    "nogpu.econ.features.ohlc_spread(<OHLC probe>, method=<each of 3>, "
     "window=5, min_periods=3) and window=None, min_periods=4"
 )
 _FRAME_OP_RENDERINGS["range_volatility"] = (
-    "panelary.econ.features.range_volatility(<OHLC probe>, method=<each of 6>, "
+    "nogpu.econ.features.range_volatility(<OHLC probe>, method=<each of 6>, "
     "window=5, min_periods=3)"
 )
 
 
 def _shape_op(factory: Callable[[], Any]) -> Callable[[Any], Any]:
-    """A ``panelary.shape`` transform as a ``frame -> frame`` callable.
+    """A ``nogpu.shape`` transform as a ``frame -> frame`` callable.
 
     Every call builds a fresh instance and runs ``fit_transform`` on exactly the
     frame it is handed. For a stateless (``fit_is_empty``) transform the fit
@@ -531,7 +530,7 @@ def _shape_op(factory: Callable[[], Any]) -> Callable[[Any], Any]:
     return op
 
 
-#: ``panelary.shape`` transforms, as ``name -> (rendering, factory)``, run on
+#: ``nogpu.shape`` transforms, as ``name -> (rendering, factory)``, run on
 #: the probe panel's two value columns. Windows are short enough that the
 #: shortest entity (12 rows) still has full ones. The ``rowwise`` specs are
 #: exactly the stateless transforms; ``rsvd`` and ``frequent_directions`` are
@@ -582,7 +581,7 @@ _FRAME_OPS.update(
     {name: _shape_op(factory) for name, (_r, factory) in _SHAPE_FRAME_OPS.items()}
 )
 
-#: ``panelary.covariance`` frame operations, as ``name -> (rendering, op)``.
+#: ``nogpu.covariance`` frame operations, as ``name -> (rendering, op)``.
 #: All mix entities by design. Each returns one row per date (or panel rows,
 #: for ``kelly_jiang_beta``); the per-date forms run with ``broadcast=True`` so the result is joined back onto
 #: the probe panel's ``(entity, time)`` keys the verifiers compare on. Windows
@@ -689,7 +688,7 @@ def _intraday_realized_op(frame: Any) -> Any:
     own rows -- the per-row broadcast that the ``"window"`` scope forbids, and
     that section 4 below must therefore find length-dependent.
     """
-    from panelary.econ.features import intraday_realized_measures
+    from nogpu.econ.features import intraday_realized_measures
 
     df = frame.collect() if isinstance(frame, pl.LazyFrame) else frame
     df = df.with_columns((pl.col(TIME) // 4).alias("__session"))
@@ -709,7 +708,7 @@ def _intraday_realized_op(frame: Any) -> Any:
 
 def _rough_hurst_op(frame: Any) -> Any:
     """``rough_hurst`` on the probe's ``x`` as a log-variance proxy."""
-    from panelary.econ.features import rough_hurst
+    from nogpu.econ.features import rough_hurst
 
     return rough_hurst(
         frame,
@@ -723,7 +722,7 @@ def _rough_hurst_op(frame: Any) -> Any:
     )
 
 
-#: ``panelary.econ.features`` frame functions, as ``name -> (rendering, op)``.
+#: ``nogpu.econ.features`` frame functions, as ``name -> (rendering, op)``.
 _ECON_FRAME_OPS: dict[str, tuple[str, Callable[[Any], Any]]] = {
     "intraday_realized_measures": (
         "intraday_realized_measures(<probe panel>, session=time // 4, "
@@ -807,12 +806,12 @@ def _build_evolve_op(spec: FeatureSpec) -> tuple[Any | None, str | None]:
     only prefix invariance, and only with a NaN-masked ``allclose``).
     """
     if _evolve is None:  # pragma: no cover - evolve is a pure-Python subpackage
-        return None, "panelary.evolve is not importable in this environment"
+        return None, "nogpu.evolve is not importable in this environment"
     op = _evolve_descriptor(spec)
     if op is None:
         return None, (
             f"no Op named {spec.name.removeprefix('evolve_')!r} in "
-            "panelary.evolve.OPS, so the expression cannot be reconstructed"
+            "nogpu.evolve.OPS, so the expression cannot be reconstructed"
         )
     over = _EVOLVE_OVER.get(op.kind)
     if over is None:
@@ -881,15 +880,17 @@ def _build_op(spec: FeatureSpec) -> tuple[Any | None, str | None]:
 def _call(spec: FeatureSpec) -> str:
     """A human-readable rendering of what this suite actually ran."""
     if spec.name in _SHAPE_FRAME_OPS:
-        return f"panelary.shape.{_SHAPE_FRAME_OPS[spec.name][0]}.fit_transform(<probe panel>)"
+        return (
+            f"nogpu.shape.{_SHAPE_FRAME_OPS[spec.name][0]}.fit_transform(<probe panel>)"
+        )
     if spec.name in _COVARIANCE_FRAME_OPS:
-        return f"panelary.covariance.{_COVARIANCE_FRAME_OPS[spec.name][0]}"
+        return f"nogpu.covariance.{_COVARIANCE_FRAME_OPS[spec.name][0]}"
     if spec.name in _ECON_FRAME_OPS:
-        return f"panelary.econ.features.{_ECON_FRAME_OPS[spec.name][0]}"
+        return f"nogpu.econ.features.{_ECON_FRAME_OPS[spec.name][0]}"
     if spec.name in _FRAME_OP_RENDERINGS:
         return _FRAME_OP_RENDERINGS[spec.name]
     if spec.name in _FRAME_OPS:
-        return f"panelary.{spec.namespace}.{spec.name}(<probe panel>)"
+        return f"nogpu.{spec.namespace}.{spec.name}(<probe panel>)"
     if spec.namespace == "evolve":
         op = _evolve_descriptor(spec)
         if op is None:  # pragma: no cover - only when the Op has gone missing
@@ -947,7 +948,7 @@ def test_registry_is_populated() -> None:
     assert _SPECS, (
         "the registry is empty, so every parametrised check in this file "
         "expanded to zero cases and the suite proves nothing. Importing "
-        "`panelary` must register the ts / xs / panel / factor catalogues."
+        "`nogpu` must register the ts / xs / panel / factor catalogues."
     )
     missing = {"ts", "xs", "panel", "factor"} - {s.namespace for s in _SPECS}
     assert not missing, (
@@ -1019,7 +1020,7 @@ def test_this_suite_handles_every_scope_it_can_see() -> None:
 
     ``rowwise`` is checked behaviourally, ``window`` structurally-plus-evidence,
     ``unspecified`` is rejected outright. A fourth value added to
-    :data:`~panelary.registry.VALID_SAFE_SCOPES` would otherwise be covered by
+    :data:`~nogpu.registry.VALID_SAFE_SCOPES` would otherwise be covered by
     nothing at all, which is the failure mode this file exists to end.
     """
     unhandled = set(VALID_SAFE_SCOPES) - {"rowwise", "window", "unspecified"}
@@ -1035,7 +1036,7 @@ def test_this_suite_handles_every_scope_it_can_see() -> None:
 # --------------------------------------------------------------------------- #
 @pytest.mark.parametrize("spec", _SPECS, ids=_IDS)
 def test_spec_declares_a_safe_scope(spec: FeatureSpec) -> None:
-    """No Panelary spec may be left ``"unspecified"``.
+    """No NoGPU spec may be left ``"unspecified"``.
 
     The field defaults to ``"unspecified"`` so third-party specs keep working;
     the library's own catalogue does not get that dispensation. An operator that
@@ -1213,7 +1214,7 @@ def test_window_spec_is_documented_window_only(spec: FeatureSpec) -> None:
     """A window-scope spec must be honest about what it is claiming.
 
     ``"window"`` says: causal as the summary of an already-delimited window --
-    which is what :func:`panelary.extract_features` computes, one row per entity
+    which is what :func:`nogpu.extract_features` computes, one row per entity
     -- and a look-ahead the moment it is broadcast per row. That is a
     *qualification* of ``leakage_safe``, not a substitute for it, so the two must
     agree; and the scope is claimed against a shape that can actually hold it.
@@ -1346,7 +1347,7 @@ _INTENTIONALLY_NOT_PANEL_SAFE = frozenset(
 def test_registry_audit_is_clean() -> None:
     """The catalogue's provenance and licence guard still passes.
 
-    :meth:`~panelary.registry.FeatureRegistry.audit` is the existing check, so
+    :meth:`~nogpu.registry.FeatureRegistry.audit` is the existing check, so
     this asserts its verdict rather than re-implementing it.
     ``missing_panel_safe`` is the one category not expected to be empty --
     cross-sectional operators mix entities by design -- so it is pinned to a
@@ -1356,7 +1357,7 @@ def test_registry_audit_is_clean() -> None:
 
     assert report["missing_provenance"] == [], (
         f"operators with an empty `source`: {report['missing_provenance']}. "
-        "Panelary's clean-room claim rests on provenance being recorded on "
+        "NoGPU's clean-room claim rests on provenance being recorded on "
         "every spec."
     )
     assert report["non_permissive_license"] == [], (
@@ -1388,7 +1389,7 @@ def test_the_public_registration_decorator_can_declare_a_scope() -> None:
     """``register_feature`` must forward ``safe_scope`` to the spec it builds.
 
     ``AGENTS.md`` tells new operators to register via
-    :func:`~panelary.registry.register_feature`, and
+    :func:`~nogpu.registry.register_feature`, and
     :func:`test_spec_declares_a_safe_scope` requires every registered operator to
     declare a scope. If the decorator cannot pass one through, those two rules
     are in direct contradiction: every operator added the documented way is born
@@ -1397,10 +1398,10 @@ def test_the_public_registration_decorator_can_declare_a_scope() -> None:
     """
     params = inspect.signature(register_feature).parameters
     assert "safe_scope" in params, (
-        "panelary.registry.register_feature takes no `safe_scope` argument, so "
+        "nogpu.registry.register_feature takes no `safe_scope` argument, so "
         "an operator registered the documented way "
         '(AGENTS.md: "New operators should register a FeatureSpec via '
-        'panelary.registry.register_feature") cannot declare one and is born '
+        'nogpu.registry.register_feature") cannot declare one and is born '
         "'unspecified' -- permanently in violation of "
         'test_spec_declares_a_safe_scope. Add `safe_scope: str = "unspecified"` '
         "to the decorator and forward it to the FeatureSpec it builds. "
@@ -1418,7 +1419,7 @@ def test_the_public_registration_decorator_can_declare_a_scope() -> None:
         panel_safe=True,
         leakage_safe=True,
         safe_scope="rowwise",
-        source="Panelary",
+        source="NoGPU",
         license="Apache-2.0",
         target=scratch,
     )

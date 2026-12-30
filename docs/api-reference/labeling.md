@@ -25,4 +25,4 @@ derive from the same intervals and cannot desync.
 
 ## API
 
-::: panelary.label
+::: nogpu.label

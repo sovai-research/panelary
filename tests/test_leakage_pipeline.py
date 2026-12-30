@@ -1,15 +1,15 @@
 """``Pipeline.audit`` / ``Pipeline.causalize`` — the pipeline face of the compiler.
 
-A :class:`~panelary.core.pipeline.Pipeline` holds ``(name, PanelTransformer)``
+A :class:`~nogpu.core.pipeline.Pipeline` holds ``(name, PanelTransformer)``
 tuples and nothing else, so these tests exercise the two halves of the audit
 separately:
 
 * **attribute-based** — an ordinary step is judged by the ``panel_safe`` /
   ``leakage_safe`` declaration that every concrete ``PanelTransformer`` is
-  required to make. These tests need nothing from :mod:`panelary.leakage`.
+  required to make. These tests need nothing from :mod:`nogpu.leakage`.
 * **expression-based** — a step that offers its expressions through
   ``leakage_exprs()`` is judged by the point-in-time compiler. These tests are
-  skipped while :mod:`panelary.leakage._rules` is unbuilt.
+  skipped while :mod:`nogpu.leakage._rules` is unbuilt.
 """
 
 from __future__ import annotations
@@ -17,21 +17,21 @@ from __future__ import annotations
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.pipeline import Pipeline
-from panelary.core.protocol import PanelTransformer
-from panelary.testing import assert_no_lookahead
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.pipeline import Pipeline
+from nogpu.core.protocol import PanelTransformer
+from nogpu.testing import assert_no_lookahead
 
 
 # --------------------------------------------------------------------------- #
 # Is the point-in-time compiler actually usable yet?
 # --------------------------------------------------------------------------- #
-# `panelary.leakage` imports today, but `audit()` reaches for
-# `panelary.leakage._rules`, which is still being written. Probe a real call
+# `nogpu.leakage` imports today, but `audit()` reaches for
+# `nogpu.leakage._rules`, which is still being written. Probe a real call
 # rather than the import so the skip reason names the true cause.
 def _compiler_status() -> tuple[bool, str]:
     try:
-        import panelary.leakage as leakage
+        import nogpu.leakage as leakage
 
         leakage.audit(pl.col("x").rolling_mean(3, center=True), time="t", entity="e")
     except Exception as exc:  # pragma: no cover - depends on build order
@@ -43,7 +43,7 @@ _COMPILER_OK, _COMPILER_WHY = _compiler_status()
 requires_compiler = pytest.mark.skipif(
     not _COMPILER_OK,
     reason=(
-        f"panelary.leakage's point-in-time compiler is not usable yet: {_COMPILER_WHY}"
+        f"nogpu.leakage's point-in-time compiler is not usable yet: {_COMPILER_WHY}"
     ),
 )
 
@@ -187,7 +187,7 @@ def test_nested_pipeline_is_audited_recursively() -> None:
 
 
 def test_causalize_refuses_an_unrepairable_step() -> None:
-    from panelary.leakage import LeakageRefused
+    from nogpu.leakage import LeakageRefused
 
     pipe = Pipeline([("bad", _NotLeakageSafe())])
     with pytest.raises(LeakageRefused) as excinfo:

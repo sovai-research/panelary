@@ -1,6 +1,6 @@
 """The golden-path verbs: `pn.impute`, `pn.select`, ... must exist and work.
 
-Panelary's top-level surface is eight verbs (``panelary/_verbs.py``). This file
+NoGPU's top-level surface is eight verbs (``nogpu/_verbs.py``). This file
 is the contract for that surface, and it is deliberately paranoid about three
 things:
 
@@ -19,8 +19,8 @@ things:
 4. **Three of them collide with a subpackage.** ``select``, ``cluster`` and
    ``reduce`` are verbs *and* module names, so they are delegating wrappers
    rather than plain functions, and all four access patterns
-   (call, ``pn.select.mrmr``, ``from panelary.select import mrmr``,
-   ``import panelary.select as s``) are pinned here. The other five must stay
+   (call, ``pn.select.mrmr``, ``from nogpu.select import mrmr``,
+   ``import nogpu.select as s``) are pinned here. The other five must stay
    plain functions -- no machinery where there is no conflict.
 """
 
@@ -35,7 +35,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
+import nogpu as pn
 
 #: The complete public verb list. Adding a name here without an implementation
 #: is exactly the failure mode this file exists to prevent.
@@ -104,16 +104,16 @@ def gappy(panel: pl.DataFrame) -> pl.DataFrame:
 # --------------------------------------------------------------------------- #
 @pytest.mark.parametrize("verb", VERBS)
 def test_verb_is_importable_and_callable(verb: str) -> None:
-    """``pn.<verb>`` resolves to a callable defined in `panelary._internal._verbs`."""
+    """``pn.<verb>`` resolves to a callable defined in `nogpu._internal._verbs`."""
     assert hasattr(pn, verb), f"pn.{verb} does not resolve"
     fn = getattr(pn, verb)
     assert callable(fn), f"pn.{verb} is not callable"
-    assert fn.__module__ == "panelary._internal._verbs"
+    assert fn.__module__ == "nogpu._internal._verbs"
 
 
 @pytest.mark.parametrize("verb", VERBS)
 def test_verb_is_advertised(verb: str) -> None:
-    """The verb is in ``__all__`` (so ``from panelary import *`` finds it)."""
+    """The verb is in ``__all__`` (so ``from nogpu import *`` finds it)."""
     assert verb in pn.__all__
     assert verb in dir(pn)
 
@@ -321,7 +321,7 @@ def test_impute_default_never_reads_the_future() -> None:
 
 def test_impute_leaky_methods_warn() -> None:
     """`bfill` reads later rows; the warning is the feature."""
-    from panelary.preprocessing import LeakageWarning
+    from nogpu.preprocessing import LeakageWarning
 
     df = pl.DataFrame({"ticker": ["A", "A"], "date": [1, 2], "px": [None, 2.0]})
     with pytest.warns(LeakageWarning):
@@ -396,7 +396,7 @@ def test_colliding_verb_is_callable(verb: str, symbol: str) -> None:
     obj = getattr(pn, verb)
     assert callable(obj)
     assert not inspect.isfunction(obj), (
-        f"pn.{verb} collides with panelary.{verb}; a plain function here loses "
+        f"pn.{verb} collides with nogpu.{verb}; a plain function here loses "
         "the module's contents"
     )
 
@@ -407,7 +407,7 @@ def test_colliding_verb_delegates_attributes_to_its_subpackage(
 ) -> None:
     """Pattern 2: `pn.select.mrmr` resolves to the module's own object."""
     obj = getattr(pn, verb)
-    module = importlib.import_module(f"panelary.{verb}")
+    module = importlib.import_module(f"nogpu.{verb}")
     assert getattr(obj, symbol) is getattr(module, symbol)
     assert obj.__all__ == module.__all__
     assert symbol in dir(obj)
@@ -415,22 +415,22 @@ def test_colliding_verb_delegates_attributes_to_its_subpackage(
 
 @pytest.mark.parametrize(("verb", "symbol"), COLLIDING)
 def test_colliding_verb_leaves_from_import_untouched(verb: str, symbol: str) -> None:
-    """Pattern 3: `from panelary.select import mrmr` goes via sys.modules."""
-    module = importlib.import_module(f"panelary.{verb}")
+    """Pattern 3: `from nogpu.select import mrmr` goes via sys.modules."""
+    module = importlib.import_module(f"nogpu.{verb}")
     assert hasattr(module, symbol)
-    assert module.__name__ == f"panelary.{verb}"
+    assert module.__name__ == f"nogpu.{verb}"
 
 
 @pytest.mark.parametrize(("verb", "symbol"), COLLIDING)
 def test_colliding_verb_survives_import_as_alias(verb: str, symbol: str) -> None:
-    """Pattern 4: `import panelary.cluster as c` binds the wrapper, which behaves.
+    """Pattern 4: `import nogpu.cluster as c` binds the wrapper, which behaves.
 
     ``import a.b as c`` resolves through ``getattr(a, "b")``, so the alias picks
     up the verb rather than the module. Delegation is what keeps that working.
     """
-    import panelary.cluster as c
-    import panelary.reduce as r
-    import panelary.select as s
+    import nogpu.cluster as c
+    import nogpu.reduce as r
+    import nogpu.select as s
 
     alias = {"select": s, "cluster": c, "reduce": r}[verb]
     assert hasattr(alias, symbol)
@@ -457,7 +457,7 @@ def test_colliding_verb_keeps_the_verbs_signature_and_docstring(
 @pytest.mark.parametrize(("verb", "symbol"), COLLIDING)
 def test_colliding_verb_reports_a_real_miss_clearly(verb: str, symbol: str) -> None:
     """A genuine typo must name both places we looked, not 'function has no ...'."""
-    with pytest.raises(AttributeError, match=f"panelary.{verb}"):
+    with pytest.raises(AttributeError, match=f"nogpu.{verb}"):
         getattr(pn, verb).no_such_name
 
 
@@ -479,7 +479,7 @@ def _declared_version() -> str | None:
 
 
 def test_version_matches_pyproject() -> None:
-    """`panelary.__version__` and pyproject's version are two copies of one fact.
+    """`nogpu.__version__` and pyproject's version are two copies of one fact.
 
     They silently desynced once already (module 0.4.0 against pyproject 0.5.0),
     because nothing compared them.
@@ -488,14 +488,14 @@ def test_version_matches_pyproject() -> None:
     if declared is None:
         pytest.skip("not running from a source checkout with a readable pyproject")
     assert pn.__version__ == declared, (
-        f"panelary/__init__.py says {pn.__version__}, pyproject.toml says "
+        f"nogpu/__init__.py says {pn.__version__}, pyproject.toml says "
         f"{declared}. Update both, or make the version dynamic."
     )
 
 
 def test_version_matches_the_installed_distribution() -> None:
     """The number users see in `pip show` is the number the module reports."""
-    installed = importlib.metadata.version("panelary")
+    installed = importlib.metadata.version("nogpu")
     declared = _declared_version()
     if declared is not None and installed != declared:
         pytest.skip(
@@ -542,16 +542,16 @@ def test_regression_hdfe_requires_absorb(panel: pl.DataFrame) -> None:
 @pytest.mark.parametrize(
     ("module", "symbol"),
     [
-        ("panelary.select", "mrmr"),
-        ("panelary.cluster", "KShapeClusterer"),
-        ("panelary.reduce", "PanelPCA"),
+        ("nogpu.select", "mrmr"),
+        ("nogpu.cluster", "KShapeClusterer"),
+        ("nogpu.reduce", "PanelPCA"),
     ],
 )
 def test_shadowed_subpackages_are_still_importable(module: str, symbol: str) -> None:
-    """`pn.select` is the verb, but `from panelary.select import mrmr` still works.
+    """`pn.select` is the verb, but `from nogpu.select import mrmr` still works.
 
     Module resolution goes through ``sys.modules``, not through the parent
     package's attributes, so importing the submodule by name is unaffected by
-    the verb sitting on ``panelary.select``.
+    the verb sitting on ``nogpu.select``.
     """
     assert hasattr(importlib.import_module(module), symbol)

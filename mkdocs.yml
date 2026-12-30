@@ -1,8 +1,8 @@
-site_name: Panelary
-site_description: "The best methods for panel data. Panelary is a Polars-native, leak-safe toolkit for feature engineering and ML on panel data, built on the foundations of functime (Apache-2.0, actively maintained)."
-site_url: https://sovai-research.github.io/panelary/
-repo_url: https://github.com/sovai-research/panelary
-repo_name: sovai-research/panelary
+site_name: NoGPU
+site_description: "The best methods for panel data. NoGPU is a Polars-native, leak-safe toolkit for feature engineering and ML on panel data, built on the foundations of functime (Apache-2.0, actively maintained)."
+site_url: https://sovai-research.github.io/nogpu/
+repo_url: https://github.com/sovai-research/nogpu
+repo_name: sovai-research/nogpu
 copyright: "Apache-2.0, Sov.ai. Derived from functime (Apache-2.0)."
 
 theme:
@@ -106,7 +106,7 @@ nav:
     - Feature Extraction (legacy): user-guide/feature-extraction.md
     - Synthetic Panels: user-guide/synthetic-panels.md
   - Benchmarks:
-    - Panelary vs pandas: benchmarks/vs_pandas.md
+    - NoGPU vs pandas: benchmarks/vs_pandas.md
     - Borrowed accuracy: benchmarks/leakage-table.md
     - Prefix-safe MiniRocket: benchmarks/prefix-safe-rocket.md
     - CrossROCKET: benchmarks/cross-rocket.md
@@ -161,7 +161,7 @@ nav:
 #   analytics:
 #     provider: google
 #     # NOTE: the previous value here (G-CYGTL9FJ4R) was inherited verbatim from
-#     # the upstream functime site and is NOT a Panelary property -- leaving it
+#     # the upstream functime site and is NOT a NoGPU property -- leaving it
 #     # enabled would ship this site's traffic to someone else's account. Set a
-#     # real Panelary GA4 property and uncomment to re-enable analytics.
+#     # real NoGPU GA4 property and uncomment to re-enable analytics.
 #     property: G-XXXXXXXXXX

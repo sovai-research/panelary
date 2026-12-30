@@ -6,13 +6,13 @@ near-copy of a test row sitting in the training fold hands the model the
 answer. Three vendor ids for the same company split that company's history
 across three entities that `.over(entity)` treats as strangers.
 
-`panelary.clean` handles this stage, before features are built. It covers
+`nogpu.clean` handles this stage, before features are built. It covers
 canonicalisation, deduplication, survivorship, outlier treatment and entity
 resolution. Everything is pure Polars and NumPy. `rapidfuzz` is an optional
 speed-up for string similarity; nothing needs it.
 
 ```python
-from panelary.clean import (
+from nogpu.clean import (
     Canonicalizer, Deduplicator, OutlierCleaner, EntityResolver,
     Survivorship, golden_records, normalize_text, fingerprint,
     near_duplicate_clusters, SplitAwareCV, assert_no_straddle,
@@ -325,7 +325,7 @@ missing value scores `NaN`, so the field is left out of a weighted comparison
 rather than counted as "different". The `backend` option controls the engine:
 
 - `"auto"` (the default) uses `rapidfuzz` when it is installed
-  (`pip install 'panelary[fuzzy]'`).
+  (`pip install 'nogpu[fuzzy]'`).
 - Otherwise it uses the built-in fallback: a vectorised NumPy edit distance
   and a pure-Python Jaro–Winkler.
 - `backend="rapidfuzz"` requests the extra explicitly, and raises an
@@ -348,5 +348,5 @@ each claim with a deliberately leaky variant that must fail. One variant fits
 on all rows; the other re-learns at transform time.
 
 `preprocessing.reindex(drop_duplicates=True)` now takes the unique entity and
-time values through `panelary.clean.exact_unique`. Its behaviour is unchanged.
+time values through `nogpu.clean.exact_unique`. Its behaviour is unchanged.
 For row-level deduplication, use `Deduplicator`.

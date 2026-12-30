@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from panelary.depend import DcorResult, dcor, dcor_pvalue, dcov2, partial_dcor
+from nogpu.depend import DcorResult, dcor, dcor_pvalue, dcov2, partial_dcor
 
 
 def _brute(

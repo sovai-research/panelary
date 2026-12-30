@@ -10,7 +10,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.validation import (
+from nogpu.validation import (
     EvaluationResult,
     _hac,
     annualize_sharpe,
@@ -19,8 +19,8 @@ from panelary.validation import (
     sharpe_ratio_inference,
     sharpe_ratio_test,
 )
-from panelary.validation._selection_stats import _sharpe_estimator_std
-from panelary.validation._sharpe import (
+from nogpu.validation._selection_stats import _sharpe_estimator_std
+from nogpu.validation._sharpe import (
     _influence,
     _moments,
     _nct_cdf,
@@ -81,7 +81,7 @@ def test_hac_bartlett_is_lo_non_iid_standard_error() -> None:
     res = sharpe_ratio_inference(x, method="hac", hac="bartlett", hac_lags=4)
     mom = _moments(x[:, None])
     psi = _influence(mom, "sharpe")[:, 0]
-    from panelary.validation import newey_west_variance
+    from nogpu.validation import newey_west_variance
 
     assert res.std_error[0] == pytest.approx(
         math.sqrt(newey_west_variance(psi, lags=4) / x.size), rel=1e-12

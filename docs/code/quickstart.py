@@ -3,11 +3,11 @@ from timeit import default_timer
 
 import polars as pl
 
-from panelary.cross_validation import train_test_split
-from panelary.forecasting import auto_linear_model, linear_model, naive, snaive
-from panelary.metrics import smape
-from panelary.preprocessing import scale
-from panelary.seasonality import add_fourier_terms
+from nogpu.cross_validation import train_test_split
+from nogpu.forecasting import auto_linear_model, linear_model, naive, snaive
+from nogpu.metrics import smape
+from nogpu.preprocessing import scale
+from nogpu.seasonality import add_fourier_terms
 
 start_time = default_timer()
 

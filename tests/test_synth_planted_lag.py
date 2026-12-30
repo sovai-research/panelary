@@ -13,7 +13,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.synth import (
+from nogpu.synth import (
     PlantedLagReport,
     SynthConfig,
     check_planted_lag,
@@ -254,7 +254,7 @@ def test_report_shape_and_inputs(data) -> None:
     assert tab.columns == ["lag", "correlation", "z", "n_obs", "significant", "leaks"]
     assert tab.filter("leaks")["lag"].to_list() == list(rep.leak_lags)
     # PanelFrame and LazyFrame inputs give the same answer
-    from panelary.core.panel_frame import PanelFrame
+    from nogpu.core.panel_frame import PanelFrame
 
     via_pf = check_planted_lag(
         PanelFrame(frame, entity="entity", time="time"), "f", data.truth

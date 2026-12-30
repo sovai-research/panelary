@@ -15,10 +15,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp  # noqa: F401 -- registers the .ts rolling ops
-from panelary.depend._coef import _xi_rows
-from panelary.depend._ranks import ranks
-from panelary.depend._rolling import window_statistic
+import nogpu.depend as dp  # noqa: F401 -- registers the .ts rolling ops
+from nogpu.depend._coef import _xi_rows
+from nogpu.depend._ranks import ranks
+from nogpu.depend._rolling import window_statistic
 
 
 def _series(n: int = 300, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
@@ -110,7 +110,7 @@ def test_rolling_matches_direct_window_computation() -> None:
     ].to_numpy()
     assert lo[100] == pytest.approx(dp.tail_dependence(a[41:101], b[41:101], q=0.1)[0])
     g = df.select(pl.col("y").ts.rolling_gcmi("x", window=w).alias("f"))["f"].to_numpy()
-    from panelary.depend._info import _gcmi_rows
+    from nogpu.depend._info import _gcmi_rows
 
     assert g[90] == pytest.approx(
         float(_gcmi_rows(a[61:91][None], b[61:91][None])[0]), abs=1e-12

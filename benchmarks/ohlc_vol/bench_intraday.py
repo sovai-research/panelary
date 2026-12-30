@@ -37,8 +37,8 @@ import time
 import numpy as np
 import polars as pl
 
-from panelary.econ.features import intraday_realized_measures, rough_hurst
-from panelary.econ.features._realized import _DEFAULT_MEASURES
+from nogpu.econ.features import intraday_realized_measures, rough_hurst
+from nogpu.econ.features._realized import _DEFAULT_MEASURES
 
 
 def _best(fn, reps: int = 2) -> float:  # type: ignore[no-untyped-def]

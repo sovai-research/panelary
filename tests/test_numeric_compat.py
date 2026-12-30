@@ -3,8 +3,8 @@
 import numpy as np
 import polars as pl
 
-import panelary  # noqa: F401 - register the xs namespace
-from panelary.feature_extractors import benford_correlation
+import nogpu  # noqa: F401 - register the xs namespace
+from nogpu.feature_extractors import benford_correlation
 
 
 def test_zero_shares_count_towards_the_normalizer() -> None:

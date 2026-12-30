@@ -6,9 +6,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary import PanelFrame
-from panelary.pyra import PyraSelect
-from panelary.pyra import select as pyra_select
+from nogpu import PanelFrame
+from nogpu.pyra import PyraSelect
+from nogpu.pyra import select as pyra_select
 
 
 def table(name: str) -> tuple[np.ndarray, np.ndarray]:

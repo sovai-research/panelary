@@ -1,4 +1,4 @@
-"""Leak-safety tests: the brand-defining guarantees of the Panelary core.
+"""Leak-safety tests: the brand-defining guarantees of the NoGPU core.
 
 Covers purge+embargo (PurgedKFold), CPCV split counts / paths, walk-forward
 no-lookahead, and the end-to-end Pipeline + CV leakage guarantee. Pure-Python
@@ -14,15 +14,15 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from panelary.core.model_selection import (
+from nogpu.core.model_selection import (
     CombinatorialPurgedCV,
     PurgedKFold,
     expanding_window_split,
     sliding_window_split,
 )
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.pipeline import Pipeline
-from panelary.core.protocol import PanelTransformer
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.pipeline import Pipeline
+from nogpu.core.protocol import PanelTransformer
 
 ENTITIES = ["A", "B", "C"]
 

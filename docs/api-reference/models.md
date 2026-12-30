@@ -29,4 +29,4 @@ fallback.
 
 ## API
 
-::: panelary.models
+::: nogpu.models

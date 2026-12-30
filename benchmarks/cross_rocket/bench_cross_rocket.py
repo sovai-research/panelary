@@ -10,7 +10,7 @@ compared on *exactly the same rows and folds*:
 * **RFF** -- random Fourier features of each asset's *own* characteristics
   (inputs: the per-date centred ranks, scaled to unit variance), in the style of
   Kelly & Malamud's random-feature ridge. Multi-scale bandwidths {0.5, 1, 2}.
-* **CR** -- :class:`panelary.embed._cross_rocket.CrossRocket` over the raw
+* **CR** -- :class:`nogpu.embed._cross_rocket.CrossRocket` over the raw
   characteristics, with peers from trailing daily-return correlations.
 
 plus ``H+RFF`` and ``H+CR`` (direct links), CrossROCKET ablations (no peer
@@ -58,11 +58,11 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-import panelary  # noqa: F401  (registers the .xs namespace)
-from panelary.core.model_selection import PurgedKFold
-from panelary.core.panel_frame import PanelFrame
-from panelary.embed._cross_rocket import FAMILIES, CrossRocket
-from panelary.testing import assert_no_lookahead
+import nogpu  # noqa: F401  (registers the .xs namespace)
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.embed._cross_rocket import FAMILIES, CrossRocket
+from nogpu.testing import assert_no_lookahead
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "data" / "sp500.parquet"

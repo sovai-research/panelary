@@ -1,6 +1,6 @@
 # Multi-objective scoring
 
-`panelary.metrics.multi_objective` scores forecasts against **several** metrics at once.
+`nogpu.metrics.multi_objective` scores forecasts against **several** metrics at once.
 Real forecast selection is rarely single-objective: accuracy, bias and scale-robustness
 trade against each other, and a model chosen on `rmse` alone is usually systematically
 biased. `score_forecast` computes the whole metric set per entity for one forecast,
@@ -23,7 +23,7 @@ score the output of a purged backtest, not of a globally-fitted model.
 | `summarize_scores` | Reduce the per-entity score frame to one `Metrics` record (mean or median) |
 | `Metrics` | Frozen dataclass holding one aggregated score per metric |
 
-All four are re-exported from `panelary.metrics`, so `pn.metrics.score_forecast` and
+All four are re-exported from `nogpu.metrics`, so `pn.metrics.score_forecast` and
 `pn.metrics.multi_objective.score_forecast` are the same function.
 
 ## See also
@@ -32,4 +32,4 @@ All four are re-exported from `panelary.metrics`, so `pn.metrics.score_forecast`
 
 ## API
 
-::: panelary.metrics.multi_objective
+::: nogpu.metrics.multi_objective

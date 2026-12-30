@@ -1,18 +1,18 @@
-"""The rank primitive layer of :mod:`panelary.depend`."""
+"""The rank primitive layer of :mod:`nogpu.depend`."""
 
 from __future__ import annotations
 
 import numpy as np
 import pytest
 
-from panelary.depend import (
+from nogpu.depend import (
     dominance_counts,
     normal_scores,
     pairwise_complete,
     ranks,
     sliding_ranks,
 )
-from panelary.depend._ranks import lag1_rank_autocorr
+from nogpu.depend._ranks import lag1_rank_autocorr
 
 
 @pytest.mark.parametrize("method", ["average", "ordinal", "dense", "min", "max"])

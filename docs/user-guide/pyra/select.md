@@ -23,7 +23,7 @@ Set the link to "Straight" to see when you do not need it: plain correlation the
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 x = np.random.default_rng(0).normal(size=(600, 4))
 df = pl.DataFrame(x, schema=["size", "value", "speed", "noise"]).with_columns(
     stock=pl.Series(["A"] * 300 + ["B"] * 300),
@@ -42,7 +42,7 @@ against it. PyraSelect finds it all the same.
 You get a list of names, best first, like `pn.select`. With cross-validation:
 
 ```python
-from panelary import PanelFrame, PurgedKFold
+from nogpu import PanelFrame, PurgedKFold
 
 panel = PanelFrame(df, entity="stock", time="day")
 for train, test in PurgedKFold(n_splits=4, horizon=1, embargo=1).split(panel):
@@ -90,7 +90,7 @@ while ranking, and constant columns are never chosen.
 - **To decide what causes what.** It finds columns that predict.
 - **To test whether a column matters at all.** It always fills the list, with
   noise if there is nothing better. Check the choice on rows it has not seen, for
-  example with `panelary.select.mda`.
+  example with `nogpu.select.mda`.
 - **When each entity has its own level.** All entities are ranked together. Bring
   the columns to one scale per entity first, or the ranking sees who a row belongs
   to and not what happened.

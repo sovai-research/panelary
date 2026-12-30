@@ -9,9 +9,9 @@ from types import SimpleNamespace
 import polars as pl
 import pytest
 
-from panelary._internal._deps import have
-from panelary.quality import ColumnContract, PanelValidator, validate_panel
-from panelary.quality._common import FAILED_CHECKS_COL
+from nogpu._internal._deps import have
+from nogpu.quality import ColumnContract, PanelValidator, validate_panel
+from nogpu.quality._common import FAILED_CHECKS_COL
 
 
 def _frame() -> pl.DataFrame:
@@ -164,7 +164,7 @@ def test_schema_must_be_mapping_or_dataframely():
 # --------------------------------------------------------------------------- #
 @pytest.mark.skipif(have("dataframely"), reason="dataframely is installed")
 def test_dataframely_backend_missing_gives_install_hint():
-    with pytest.raises(ImportError, match=r"panelary\[schema\]"):
+    with pytest.raises(ImportError, match=r"nogpu\[schema\]"):
         PanelValidator(schema={"px": pl.Float64}, backend="dataframely")
 
 
@@ -278,7 +278,7 @@ def test_dataframely_backend_translates_contracts(monkeypatch):
     )
     ids = [c.id for c in report.checks]
     # dtype / nullability went to dataframely; the range stayed pure Polars
-    assert "dataframely:PanelaryContract" in ids and "range:px" in ids
+    assert "dataframely:NoGPUContract" in ids and "range:px" in ids
     assert "nullability:px" not in ids and "dtype:px" not in ids
     assert report.check("dataframely").observed["rule_counts"] == {"px|nullability": 1}
 

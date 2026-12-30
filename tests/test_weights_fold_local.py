@@ -15,10 +15,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core.model_selection import CombinatorialPurgedCV, PurgedKFold
-from panelary.validation import cpcv_splits, walk_forward_splits
-from panelary.weights import FoldWeights
+import nogpu as pn
+from nogpu.core.model_selection import CombinatorialPurgedCV, PurgedKFold
+from nogpu.validation import cpcv_splits, walk_forward_splits
+from nogpu.weights import FoldWeights
 from tests import _spans_reference as ref
 
 LOOKBACK = 5
@@ -371,7 +371,7 @@ class _PanelSpy:
 
 
 def test_panel_estimators_receive_weights_through_a_column() -> None:
-    from panelary.models import PanelSklearnRegressor
+    from nogpu.models import PanelSklearnRegressor
 
     data = _data().select("id", "date", "x", "y", "t1")
     est = PanelSklearnRegressor(
@@ -408,7 +408,7 @@ def test_cpcv_splits_t1_matches_the_panel_splitter() -> None:
     lab = pn.label.triple_barrier(_prices(7), **TB)
     pf = pn.as_panel(lab, "id", "date")
     times = pf.time_index()
-    from panelary.core.model_selection import _resolve_t1
+    from nogpu.core.model_selection import _resolve_t1
 
     t1 = _resolve_t1("t1", pf, times.to_numpy())
     got = cpcv_splits(

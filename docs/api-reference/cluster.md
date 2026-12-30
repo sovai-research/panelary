@@ -29,4 +29,4 @@ for choosing the cluster count.
 
 ## API
 
-::: panelary.cluster
+::: nogpu.cluster

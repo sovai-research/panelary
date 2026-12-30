@@ -8,10 +8,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary import PanelFrame
-from panelary.pyra import PyraImpute
-from panelary.pyra import impute as pyra_impute
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu import PanelFrame
+from nogpu.pyra import PyraImpute
+from nogpu.pyra import impute as pyra_impute
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 PRESETS = ("fast", "balanced")
 WARMUP = 300
@@ -294,7 +294,7 @@ def test_one_column_as_a_vector() -> None:
 
 
 def test_conditional_mean_matches_the_textbook() -> None:
-    from panelary.pyra._impute._gaussian import Gaussian, condition
+    from nogpu.pyra._impute._gaussian import Gaussian, condition
 
     rng = np.random.default_rng(1)
     root = rng.normal(size=(7, 7))

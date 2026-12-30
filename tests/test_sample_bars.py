@@ -13,12 +13,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary._internal._jit import assert_backend_parity, force_numpy
-from panelary.core.panel_frame import PanelFrame
-from panelary.registry import registry
-from panelary.sample import _bars, _imbalance
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu._internal._jit import assert_backend_parity, force_numpy
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.registry import registry
+from nogpu.sample import _bars, _imbalance
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 T0 = datetime(2024, 3, 1, 9, 30)
 
@@ -753,4 +753,4 @@ def test_registry_specs() -> None:
             "compress",
             "trailing",
         )
-    assert "panelary.sample.bars(" in registry.to_llms_txt()
+    assert "nogpu.sample.bars(" in registry.to_llms_txt()

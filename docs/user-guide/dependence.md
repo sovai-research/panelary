@@ -1,6 +1,6 @@
 # Nonlinear dependence, with a p-value you can trust
 
-`panelary.depend` measures, tests and screens **nonlinear dependence** in panel
+`nogpu.depend` measures, tests and screens **nonlinear dependence** in panel
 data. Every dependence library ships a coefficient; the coefficient is the easy
 half. This module is built around the other half: **the p-value being real**
 on the data panels actually contain — persistent series, common shocks,
@@ -12,8 +12,8 @@ path; external packages appear only as test oracles.
 ## The 60-second version
 
 ```python
-import panelary as pn
-import panelary.depend as dep
+import nogpu as pn
+import nogpu.depend as dep
 
 # One pair, with the null chosen for you (and reported).
 dep.dependence(panel, "x", "y", method="xi")               # by entity, common-time null
@@ -198,7 +198,7 @@ honest selector and **0.082** for one that screened the full panel.
 because it re-runs the screen inside `fit` on the training fold only):
 
 ```python
-from panelary.depend import ScreenSelector
+from nogpu.depend import ScreenSelector
 sel = ScreenSelector("fwd_ret_20d", features=cols, method="xi", k=20)
 pipeline = pn.Pipeline([..., ("screen", sel), ...])
 ```

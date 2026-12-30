@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from panelary.covariance._estimate import estimate
-from panelary.covariance._gram import window_stats
-from panelary.covariance._linear import oas_intensity
+from nogpu.covariance._estimate import estimate
+from nogpu.covariance._gram import window_stats
+from nogpu.covariance._linear import oas_intensity
 
 _FIXTURES = Path(__file__).parent / "data" / "covariance_covshrinkage_fixtures.json"
 

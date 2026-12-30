@@ -1,4 +1,4 @@
-"""Tests for ``panelary.clean`` deduplication (M1): exact + MinHash-LSH.
+"""Tests for ``nogpu.clean`` deduplication (M1): exact + MinHash-LSH.
 
 Covers the kernels (union-find, sketches, LSH), the oracle comparison against
 brute-force Jaccard, the ``near_duplicate_clusters`` contract other packages
@@ -16,7 +16,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.clean import (
+from nogpu.clean import (
     Deduplicator,
     SplitAwareCV,
     assert_no_straddle,
@@ -29,8 +29,8 @@ from panelary.clean import (
     straddling_clusters,
     straddling_pairs,
 )
-from panelary.clean._cluster import later_endpoints
-from panelary.clean._sketch import (
+from nogpu.clean._cluster import later_endpoints
+from nogpu.clean._sketch import (
     bbit,
     estimate_jaccard,
     lsh_candidate_pairs,
@@ -38,8 +38,8 @@ from panelary.clean._sketch import (
     minhash_signatures,
     simhash_bits,
 )
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.protocol import PanelTransformer
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.protocol import PanelTransformer
 
 
 # --------------------------------------------------------------------------- #
@@ -465,10 +465,10 @@ def test_deduplicator_validation_errors():
     with pytest.raises(ValueError):
         Deduplicator(num_perm=0)
     with pytest.raises(ValueError, match="survivorship"):
-        from panelary.clean import Survivorship
+        from nogpu.clean import Survivorship
 
         Deduplicator(survivorship=Survivorship())
-    df = pl.DataFrame({"id": ["a"], "t": [1], "__panelary_row": [0]})
+    df = pl.DataFrame({"id": ["a"], "t": [1], "__nogpu_row": [0]})
     with pytest.raises(ValueError, match="reserved"):
         Deduplicator(entity="id", time="t", columns=["id"]).fit_transform(df)
     with pytest.raises(RuntimeError, match="not fitted"):
@@ -583,7 +583,7 @@ def test_straddling_clusters_from_the_cluster_table():
 
 
 def test_dedup_before_split_leaves_no_straddle():
-    from panelary.validation import PurgedKFold
+    from nogpu.validation import PurgedKFold
 
     df = _straddle_panel()
     clean = dedup(df, entity="id", time="t")
@@ -593,7 +593,7 @@ def test_dedup_before_split_leaves_no_straddle():
 
 
 def test_split_aware_cv_purges_every_fold():
-    from panelary.validation import PurgedKFold
+    from nogpu.validation import PurgedKFold
 
     df = _straddle_panel()
     pf = PanelFrame(df, entity="id", time="t")
@@ -608,11 +608,11 @@ def test_split_aware_cv_purges_every_fold():
     for (tr, te), (_ptr, pte) in zip(wrapped, plain, strict=True):
         assert_no_straddle(tr, te)
         assert te.collect().equals(pte.collect())
-        assert "__panelary_row" not in tr.columns
+        assert "__nogpu_row" not in tr.columns
 
 
 def test_split_aware_cv_accepts_callable_splitters():
-    from panelary.validation import expanding_window_split
+    from nogpu.validation import expanding_window_split
 
     df = _straddle_panel()
     pf = PanelFrame(df, entity="id", time="t")
@@ -620,7 +620,7 @@ def test_split_aware_cv_accepts_callable_splitters():
     for tr, te in cv.split(pf):
         assert_no_straddle(tr, te)
     with pytest.raises(ValueError, match="return_indices"):
-        from panelary.validation import PurgedKFold
+        from nogpu.validation import PurgedKFold
 
         SplitAwareCV(PurgedKFold(return_indices=True))
 
@@ -629,7 +629,7 @@ def test_split_aware_cv_accepts_callable_splitters():
 # Reconciliation: preprocessing.reindex(drop_duplicates=True)
 # --------------------------------------------------------------------------- #
 def test_reindex_drop_duplicates_behaviour_is_unchanged():
-    from panelary.preprocessing import reindex
+    from nogpu.preprocessing import reindex
 
     df = pl.DataFrame(
         {"e": ["a", "a", "b", "b", "a"], "t": [1, 2, 1, 3, 1], "x": [1.0, 2, 3, 4, 5]}

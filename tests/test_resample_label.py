@@ -14,9 +14,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.preprocessing import resample
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.preprocessing import resample
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 _T0 = datetime(2024, 1, 1)
 

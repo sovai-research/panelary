@@ -1,7 +1,7 @@
-"""Guard the reachability of `panelary.metrics.multi_objective`.
+"""Guard the reachability of `nogpu.metrics.multi_objective`.
 
 The module was documented (`docs/api-reference/multi-objective.md`, navigated by
-`mkdocs.yml`) long before it was importable as an attribute of `panelary.metrics`
+`mkdocs.yml`) long before it was importable as an attribute of `nogpu.metrics`
 -- defect B2 in `plans/done/layout-build-contract.md`. These tests fail if the
 re-export is ever dropped again, or if the docs page starts promising a name the
 package does not export.
@@ -16,7 +16,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-import panelary as pn
+import nogpu as pn
 
 DOCUMENTED = ("Metrics", "score_forecast", "score_backtest", "summarize_scores")
 DOCS_PAGE = (
@@ -29,7 +29,7 @@ DOCS_PAGE = (
 
 def test_submodule_is_reachable_as_an_attribute():
     assert hasattr(pn.metrics, "multi_objective")
-    assert pn.metrics.multi_objective.__name__ == "panelary.metrics.multi_objective"
+    assert pn.metrics.multi_objective.__name__ == "nogpu.metrics.multi_objective"
     assert "multi_objective" in pn.metrics.__all__
 
 
@@ -53,7 +53,7 @@ def test_docs_directive_target_resolves():
     assert targets, "docs page lost its mkdocstrings directive"
     for target in targets:
         head, *parts = target.split(".")
-        assert head == "panelary", target
+        assert head == "nogpu", target
         obj = pn
         for part in parts:
             assert hasattr(obj, part), f"{target} does not resolve at {part!r}"

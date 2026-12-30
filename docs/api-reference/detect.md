@@ -136,4 +136,4 @@ consecutive-exceedance run length emitted by `panel_features`.
 
 ## API
 
-::: panelary.detect
+::: nogpu.detect

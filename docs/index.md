@@ -1,16 +1,16 @@
-# Panelary
+# NoGPU
 
-![Panelary](./img/banner.png)
+![NoGPU](./img/banner.png)
 
 **Replay decisions with the data you had at the time.**
 
-Panelary is a Polars-native toolkit for **panel data** — many entities observed over time
+NoGPU is a Polars-native toolkit for **panel data** — many entities observed over time
 (stocks, customers, sensors, regions). It treats the `(entity, time)` panel as a first-class,
 lazy object. Use it to build features, label events, select inputs and validate models.
 Point-in-time joins can reconstruct earlier observations when you supply release dates.
 
-[Install Panelary](./installation.md) with `python -m pip install panelary` and import it as
-`import panelary as pn`. It is pure Python and runs on an ordinary CPU.
+[Install NoGPU](./installation.md) with `python -m pip install nogpu` and import it as
+`import nogpu as pn`. It is pure Python and runs on an ordinary CPU.
 
 For fast models that need no GPU, start with [Pyra](./user-guide/pyra/index.md): fill gaps,
 group, map, forecast, spot odd readings, find changes and choose columns, each with one call.
@@ -19,7 +19,7 @@ It is built on the foundations of
 [functime](https://github.com/functime-org/functime) (Apache-2.0, actively maintained) and
 interoperates with functime and Nixtla rather than replacing them.
 
-## Why Panelary
+## Why NoGPU
 
 - **No lookahead, and a way to check.** Work inside an entity runs in time order, comparisons
   between entities use one date, and anything fitted sees training folds only. Test your own
@@ -38,7 +38,7 @@ interoperates with functime and Nixtla rather than replacing them.
 
 ```python
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 # A synthetic panel with two tickers, each observed over twelve days.
 prices = pl.DataFrame({
@@ -88,7 +88,7 @@ classes when you want the full parameter surface.
 
 ## The benchmark headline
 
-Panel feature generation (many entities × time) is Panelary's core workload. Each computation
+Panel feature generation (many entities × time) is NoGPU's core workload. Each computation
 is run **both** ways and the results asserted equal (within `1e-6`) *before* timing, so no
 speedup comes from computing something cheaper.
 
@@ -112,8 +112,8 @@ Full methodology and 0.5M-row numbers in the [benchmarks](./benchmarks/vs_pandas
 ## What's shipped today
 
 The functime-derived engine (100+ `ts` feature extractors, forecasting, preprocessing,
-seasonality, cross-validation, metrics) is available now under the `panelary` import.
-On top of it, Panelary adds the leak-safe panel layer:
+seasonality, cross-validation, metrics) is available now under the `nogpu` import.
+On top of it, NoGPU adds the leak-safe panel layer:
 
 | Area | Status |
 | --- | --- |
@@ -144,6 +144,6 @@ On top of it, Panelary adds the leak-safe panel layer:
 
 ## License
 
-Panelary is distributed under the **Apache License 2.0**, retained from functime, which is
+NoGPU is distributed under the **Apache License 2.0**, retained from functime, which is
 credited as the upstream this work derives from. CAFE imputation is powered by the optional
 `cafe-impute` dependency (MIT, Sov.ai), installed via the `cafe` extra.

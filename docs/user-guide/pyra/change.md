@@ -23,7 +23,7 @@ PyraImpute then puts the line back: [how that works](repair.md#the-rest-has-move
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 rng = np.random.default_rng(0)
 df = pl.DataFrame({
     "machine": ["A"] * 1000 + ["B"] * 1000,
@@ -45,7 +45,7 @@ Every entity is split on its own, with all its columns read together.
 For the states as well, use the class on one entity at a time:
 
 ```python
-from panelary.pyra import PyraChange
+from nogpu.pyra import PyraChange
 
 x = rng.normal(size=(3000, 3))
 x[1000:2000] += 4                 # a level that comes, and goes again

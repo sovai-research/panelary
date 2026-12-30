@@ -1,4 +1,4 @@
-"""Interval and dilation samplers (`panelary.embed._intervals`).
+"""Interval and dilation samplers (`nogpu.embed._intervals`).
 
 Contract touched: prefix invariance by construction -- every sampler is a
 function of the window length and the parameters, never of data or of the
@@ -10,8 +10,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from panelary.embed import dilation_ladder, dyadic_intervals, random_dilated_intervals
-from panelary.embed._intervals import IntervalSet, max_dilation_exponent
+from nogpu.embed import dilation_ladder, dyadic_intervals, random_dilated_intervals
+from nogpu.embed._intervals import IntervalSet, max_dilation_exponent
 
 
 @pytest.mark.parametrize(

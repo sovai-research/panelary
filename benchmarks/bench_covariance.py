@@ -1,4 +1,4 @@
-"""Benchmarks for ``panelary.covariance`` (plan section 8).
+"""Benchmarks for ``nogpu.covariance`` (plan section 8).
 
 Times the section 8.1 budget workloads on a synthetic factor panel and prints
 one row per workload with the measured time, the budget and the ratio. A
@@ -27,9 +27,9 @@ from collections.abc import Callable
 import numpy as np
 import polars as pl
 
-import panelary.covariance as cov
-from panelary.covariance._state import DEFAULT_FEATURES
-from panelary.covariance._window import panel_matrix, window_at
+import nogpu.covariance as cov
+from nogpu.covariance._state import DEFAULT_FEATURES
+from nogpu.covariance._window import panel_matrix, window_at
 
 SPECTRUM_SET = tuple(f for f in DEFAULT_FEATURES if f != "ar_shift")
 

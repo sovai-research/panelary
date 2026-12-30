@@ -8,8 +8,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
-from panelary.core.panel_frame import PanelFrame
+import nogpu.depend as dp
+from nogpu.core.panel_frame import PanelFrame
 
 
 def _frame(n_ent: int = 5, t_len: int = 300, seed: int = 0) -> pl.DataFrame:

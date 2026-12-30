@@ -5,7 +5,7 @@ from contextlib import nullcontext as does_not_raise
 import polars as pl
 import pytest
 
-from panelary.cross_validation import (
+from nogpu.cross_validation import (
     expanding_window_split,
     sliding_window_split,
     train_test_split,
@@ -143,7 +143,7 @@ def test_sliding_window_split(test_size, n_splits, step_size, pl_y, benchmark):
 
 # --------------------------------------------------------------------------- #
 # D3: the row-based splitters here vs. the panel-aware splitters in
-# `panelary.core.model_selection`. These pin down exactly where the two agree
+# `nogpu.core.model_selection`. These pin down exactly where the two agree
 # (so the shared schedule kernel can never drift) and exactly where they do
 # not (so nobody merges two different behaviours by accident).
 # --------------------------------------------------------------------------- #
@@ -181,7 +181,7 @@ _GRID = [
 @pytest.mark.parametrize("n_times,ts,ns,ss", _GRID)
 def test_expanding_agrees_with_panel_splitter(n_times, ts, ns, ss):
     """On a balanced panel the two expanding splitters place identical folds."""
-    from panelary.core.model_selection import (
+    from nogpu.core.model_selection import (
         expanding_window_split as panel_expanding,
     )
 
@@ -208,7 +208,7 @@ def test_sliding_agrees_with_panel_splitter(n_times, ts, ns, ss, ws):
     before the first test block), where the training window must be *truncated
     at the start of history* rather than wrapping around to the end of it.
     """
-    from panelary.core.model_selection import sliding_window_split as panel_sliding
+    from nogpu.core.model_selection import sliding_window_split as panel_sliding
 
     df = _balanced_panel(n_times=n_times)
     row_folds = sliding_window_split(
@@ -263,7 +263,7 @@ def test_row_and_panel_splitters_diverge_on_a_ragged_panel():
     entity is tested on the same dates. This is not a bug in either; it is why
     they are two functions and must not be collapsed into one.
     """
-    from panelary.core.model_selection import (
+    from nogpu.core.model_selection import (
         expanding_window_split as panel_expanding,
     )
 
@@ -293,8 +293,8 @@ def test_row_and_panel_splitters_diverge_on_a_ragged_panel():
 
 def test_shared_walk_forward_schedule_is_the_only_copy():
     """Both splitter families take their fold schedule from one kernel."""
-    from panelary.core import model_selection as ms
-    from panelary.cross_validation import _walk_forward_cutoffs
+    from nogpu.core import model_selection as ms
+    from nogpu.cross_validation import _walk_forward_cutoffs
 
     assert ms._walk_forward_cutoffs is _walk_forward_cutoffs
     # test_size=3, n_splits=4, step_size=2: test blocks start 9, 7, 5, 3 from the

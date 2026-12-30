@@ -1,4 +1,4 @@
-"""Calibration of :mod:`panelary.depend` nulls -- the most important tests of
+"""Calibration of :mod:`nogpu.depend` nulls -- the most important tests of
 the module.
 
 These reproduce the build contract's motivating table as assertions:
@@ -24,16 +24,16 @@ import warnings
 import numpy as np
 import pytest
 
-from panelary.depend import (
+from nogpu.depend import (
     SerialDependenceWarning,
     dcor_pvalue,
     dcov2,
     independence_test,
     xi_pvalue,
 )
-from panelary.depend._coef import _xi_rows
-from panelary.depend._engine import panel_test, series_test
-from panelary.depend._kernels import get_kernel
+from nogpu.depend._coef import _xi_rows
+from nogpu.depend._engine import panel_test, series_test
+from nogpu.depend._kernels import get_kernel
 
 LO, HI = 0.03, 0.08
 

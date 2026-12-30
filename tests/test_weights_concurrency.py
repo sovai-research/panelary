@@ -9,8 +9,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core._spans import _concurrency, _span_sums, _spans_from_t1, _uniqueness
+import nogpu as pn
+from nogpu.core._spans import _concurrency, _span_sums, _spans_from_t1, _uniqueness
 from tests import _spans_reference as ref
 
 

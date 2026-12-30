@@ -1,14 +1,14 @@
 # Synthetic panels
 
 Every leakage test needs a panel, and until now every leakage suite wrote its
-own. `panelary.synth` is the shared version: a seeded generator in which each
+own. `nogpu.synth` is the shared version: a seeded generator in which each
 messy property of real panel data is a dial, and every draw comes back with
 the **ground truth** it was drawn from. That includes one planted predictive
 relationship with a known lag and coefficient, which turns "is this pipeline
 leaking?" into a measurement.
 
 ```python
-from panelary.synth import (
+from nogpu.synth import (
     SynthConfig, generate_panel, sample_config, check_planted_lag,
 )
 ```
@@ -145,7 +145,7 @@ The check has limits:
 - **It detects concentrated look-ahead**: shifts, centred windows, backward
   fills, differences with a lead. Look-ahead spread thinly over the whole sample
   is invisible to it. A full-sample mean gives each future step a weight of
-  `1/T`, so use `panelary.testing.assert_no_lookahead` for that; it is the exact,
+  `1/T`, so use `nogpu.testing.assert_no_lookahead` for that; it is the exact,
   perturbation-based check.
 - **Asynchronous panels stretch a shift.** On a period-5 schedule, a one-row
   shift reaches five steps ahead. Widen `max_lead` if schedules are sparse.
@@ -171,7 +171,7 @@ for k in range(10_000):
 
 Pinned dials (`sample_config(k, tail_df=None)`) leave the other draws
 unchanged. The model half of that plan, the pretraining and GPU code, lives in
-its own repository. Panelary supplies only the prior.
+its own repository. NoGPU supplies only the prior.
 
 ## A note on CAFE
 

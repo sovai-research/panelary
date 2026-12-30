@@ -6,14 +6,14 @@ hold 5,000 independent observations -- it holds about 240. An unweighted model
 over-counts crowded periods, and a sample-size claim that ignores the overlap
 overstates the evidence by an order of magnitude.
 
-`panelary.weights` measures that overlap and turns it into sample weights. It
+`nogpu.weights` measures that overlap and turns it into sample weights. It
 reads one thing: the label end time `t1` that every labeler in
-[`panelary.label`](labeling.md) emits. The purged cross-validators purge on the
+[`nogpu.label`](labeling.md) emits. The purged cross-validators purge on the
 same `t1`, through the same span table, so labels, weights and purge can never
 disagree about which rows a label covers.
 
 ```python
-import panelary as pn
+import nogpu as pn
 
 labels = pn.label.triple_barrier(prices, entity="id", time="date", max_holding=20)
 
@@ -114,7 +114,7 @@ w_train = fw.compute(labels, train_positions, test_positions=test_positions)
 
 - Concurrency is counted on the full row axis but only over the fold's labels.
 - The weights reach an sklearn-shaped model as `fit(X, y, sample_weight=w)`,
-  and a Panelary model wrapper through a `__w__` column.
+  and a NoGPU model wrapper through a `__w__` column.
 - `score_weight` calls `metric(y_true, y_pred, sample_weight=w)`; a metric
   without that parameter raises rather than silently scoring unweighted. The
   default metric becomes the weighted negative MSE.

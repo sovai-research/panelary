@@ -12,7 +12,7 @@ feature vector. `StatisticalFactors` extracts K statistical factors from a
 returns panel (train-fit loadings; a `scope="global"` variant is gated
 `leakage_safe=False`). `CrossSectionalPCA` reduces each date's cross-section.
 `PanelUMAP` is available via the optional `dimreduce` extra
-(`pip install 'panelary[dimreduce]'`).
+(`pip install 'nogpu[dimreduce]'`).
 
 ## What's here
 
@@ -29,7 +29,7 @@ returns panel (train-fit loadings; a `scope="global"` variant is gated
 The reducers above project a row onto a lower-dimensional space. The **factor
 extractors** below instead emit new `factor_1 … factor_r` columns from a learned
 loading matrix, and share one `fit`/`transform` contract plus one factor-count
-selector. They are the input-side half of Panelary's *interactions* theme:
+selector. They are the input-side half of NoGPU's *interactions* theme:
 higher-order structure in the **data** (`order=k`) alongside higher-order
 structure in the **model** (`max_order=k`).
 
@@ -52,7 +52,7 @@ covariance-based methods, the eigenvalue ratio of the cumulant spectrum for HFA.
 See the [Latent Factors guide](../user-guide/factors.md) for the full narrative.
 
 HFA, PCA, robust PCA and the selectors are pure NumPy; `ICAFactors` lazily
-requires `scikit-learn` (`pip install 'panelary[ml]'`).
+requires `scikit-learn` (`pip install 'nogpu[ml]'`).
 
 ## See also
 
@@ -62,4 +62,4 @@ requires `scikit-learn` (`pip install 'panelary[ml]'`).
 
 ## API
 
-::: panelary.reduce
+::: nogpu.reduce

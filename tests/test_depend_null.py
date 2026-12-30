@@ -1,4 +1,4 @@
-"""Null distributions and the null policy of :mod:`panelary.depend`."""
+"""Null distributions and the null policy of :mod:`nogpu.depend`."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import warnings
 import numpy as np
 import pytest
 
-from panelary.depend import (
+from nogpu.depend import (
     NULL_POLICY,
     SerialDependenceWarning,
     auto_block_length,
@@ -22,8 +22,8 @@ from panelary.depend import (
     pvalue,
     serial_dependence,
 )
-from panelary.depend._null import resolve_null
-from panelary.preprocessing._base import LeakageWarning
+from nogpu.depend._null import resolve_null
+from nogpu.preprocessing._base import LeakageWarning
 
 
 def _ar1(rng: np.random.Generator, phi: float, n: int) -> np.ndarray:

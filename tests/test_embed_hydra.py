@@ -1,4 +1,4 @@
-"""Hydra competing kernels over trailing windows (`panelary.embed.HydraEmbedder`).
+"""Hydra competing kernels over trailing windows (`nogpu.embed.HydraEmbedder`).
 
 Contracts touched: ``leakage_safe`` via trailing windows (leak suites in
 ``test_embed_leakage.py`` / ``test_embed_prefix_invariance.py``),
@@ -14,8 +14,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.embed import HydraEmbedder
-from panelary.embed._hydra import KERNEL_TAPS, hydra_kernels
+from nogpu.embed import HydraEmbedder
+from nogpu.embed._hydra import KERNEL_TAPS, hydra_kernels
 
 E, T = "entity", "time"
 
@@ -146,7 +146,7 @@ def test_transform_state_and_parameters():
 
 
 def test_scatter_uses_bincount_not_add_at():
-    import panelary.embed._hydra as mod
+    import nogpu.embed._hydra as mod
 
     src = inspect.getsource(mod)
     assert "np.bincount" in src and "add.at(" not in src

@@ -22,7 +22,7 @@ order the stages run in.
 - `Deduplicator` and `dedup`: exact, MinHash, C-MinHash and SimHash with LSH
   and exact verification. Panel-global and point-in-time by default.
 - `near_duplicate_clusters`: the connected-component view (`row_index`, keys,
-  `cluster_id`, `cluster_size`). `panelary.quality` builds on it.
+  `cluster_id`, `cluster_size`). `nogpu.quality` builds on it.
 - `near_duplicate_pairs`: the verified pairs, with their similarity.
 - `exact_unique`: null-equal exact de-duplication of a frame.
 - `connected_components`: union-find over an edge list, in NumPy.
@@ -58,7 +58,7 @@ order the stages run in.
 - `LSHBlocking`: MinHash-LSH blocking on character shingles.
 - `string_similarity`: `levenshtein`, `jaro`, `jaro_winkler`, `token_jaccard`
   and `exact`. It uses `rapidfuzz` when installed (`pip install
-  'panelary[fuzzy]'`) and a NumPy / pure-Python fallback otherwise.
+  'nogpu[fuzzy]'`) and a NumPy / pure-Python fallback otherwise.
 
 ## Contracts
 
@@ -76,4 +76,4 @@ so they share nothing with `OutlierCleaner` and are unchanged.
 
 ## API
 
-::: panelary.clean
+::: nogpu.clean

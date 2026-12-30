@@ -6,7 +6,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-import panelary.depend as dp
+import nogpu.depend as dp
 
 N = 1500
 

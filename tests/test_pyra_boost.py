@@ -15,21 +15,21 @@ pd = pytest.importorskip("pandas")
 pytest.importorskip("scipy")
 pytest.importorskip("catboost")
 
-import panelary as pn  # noqa: E402
-from panelary.pyra import PyraBoost  # noqa: E402
-from panelary.pyra._boost._confidence import (  # noqa: E402
+import nogpu as pn  # noqa: E402
+from nogpu.pyra import PyraBoost  # noqa: E402
+from nogpu.pyra._boost._confidence import (  # noqa: E402
     inverse_temperature,
     partitions,
 )
-from panelary.pyra._boost._history import pooled_weights  # noqa: E402
-from panelary.pyra._boost._input import series  # noqa: E402
-from panelary.pyra._boost._onestep import (  # noqa: E402
+from nogpu.pyra._boost._history import pooled_weights  # noqa: E402
+from nogpu.pyra._boost._input import series  # noqa: E402
+from nogpu.pyra._boost._onestep import (  # noqa: E402
     level_and_change,
     paired,
     pooled_change,
 )
-from panelary.pyra._boost._start import leave_one_out  # noqa: E402
-from panelary.pyra._boost._trajectory import simplex_three  # noqa: E402
+from nogpu.pyra._boost._start import leave_one_out  # noqa: E402
+from nogpu.pyra._boost._trajectory import simplex_three  # noqa: E402
 
 KEYS: dict[str, Any] = {
     "entity": "shop",
@@ -692,7 +692,7 @@ def test_folds_cover_every_row_once_and_the_scale_moves_the_right_way() -> None:
 
 
 def test_a_history_that_overflows_is_an_error_and_a_false_alarm_is_not() -> None:
-    from panelary.pyra._boost import _onestep
+    from nogpu.pyra._boost import _onestep
 
     z = np.random.default_rng(0).normal(size=(6, 60)).cumsum(axis=1)
     want = _onestep.paired(z)

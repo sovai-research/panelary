@@ -9,13 +9,13 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core.panel_frame import PanelFrame
-from panelary.covariance._estimate import estimate
-from panelary.covariance._estimator import MarketState, Turbulence
-from panelary.covariance._turbulence import inv_quad_observed, turbulence
-from panelary.covariance._window import rolling
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.covariance._estimate import estimate
+from nogpu.covariance._estimator import MarketState, Turbulence
+from nogpu.covariance._turbulence import inv_quad_observed, turbulence
+from nogpu.covariance._window import rolling
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 W = 20
 COV = 0.9
@@ -198,16 +198,16 @@ def test_public_surface_is_lazy_and_complete() -> None:
     import sys
 
     code = (
-        "import sys, panelary as pn; "
-        "assert 'panelary.covariance' not in sys.modules; "
+        "import sys, nogpu as pn; "
+        "assert 'nogpu.covariance' not in sys.modules; "
         "cov = pn.covariance; "
         "names = ['estimate', 'rolling', 'market_state', 'market_loading', "
         "'turbulence', 'MarketState', 'Turbulence', 'Schedule', 'Refit', "
         "'CovEstimate']; "
         "assert all(hasattr(cov, n) for n in names); "
-        "from panelary.core._schedule import Schedule; "
+        "from nogpu.core._schedule import Schedule; "
         "assert cov.Schedule is Schedule; "
-        "from panelary.registry import registry; "
+        "from nogpu.registry import registry; "
         "assert registry.get('market_state').namespace == 'covariance'"
     )
     subprocess.run([sys.executable, "-c", code], check=True)
@@ -247,7 +247,7 @@ def test_group_turbulence_matches_each_group_alone() -> None:
 
 
 def test_group_market_loading_matches_each_group_alone() -> None:
-    from panelary.covariance._state import market_loading
+    from nogpu.covariance._state import market_loading
 
     df = _sectored()
     grouped = market_loading(

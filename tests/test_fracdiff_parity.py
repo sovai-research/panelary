@@ -1,14 +1,14 @@
 """Parity + causality tests for the consolidated fractional-differencing surfaces.
 
 After consolidation there is exactly ONE weight recursion
-(:func:`panelary._internal._ffd.ffd_weights`) and ONE causal expression builder
-(:func:`panelary._internal._ffd.frac_diff_expr`). Every public frac-diff surface
+(:func:`nogpu._internal._ffd.ffd_weights`) and ONE causal expression builder
+(:func:`nogpu._internal._ffd.frac_diff_expr`). Every public frac-diff surface
 
 * the ``.panel.frac_diff`` expression namespace,
 * the frame-level ``.panel.frac_diff`` namespace,
 * the ``.ts.frac_diff`` expression (feature_extractors shim),
-* :class:`panelary.transform.frac_diff.FracDiff`, and
-* :func:`panelary.preprocessing.fractional_diff`
+* :class:`nogpu.transform.frac_diff.FracDiff`, and
+* :func:`nogpu.preprocessing.fractional_diff`
 
 must therefore produce numerically identical output on the same panel, with
 nulls in identical positions, and must be strictly causal per entity.
@@ -20,12 +20,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.feature_extractors  # noqa: F401  (registers .ts namespace)
-import panelary.namespaces  # noqa: F401  (registers .panel namespace)
-from panelary._internal._ffd import ffd_weights, frac_diff_expr
-from panelary.core import PanelFrame
-from panelary.preprocessing import fractional_diff
-from panelary.transform.frac_diff import FracDiff
+import nogpu.feature_extractors  # noqa: F401  (registers .ts namespace)
+import nogpu.namespaces  # noqa: F401  (registers .panel namespace)
+from nogpu._internal._ffd import ffd_weights, frac_diff_expr
+from nogpu.core import PanelFrame
+from nogpu.preprocessing import fractional_diff
+from nogpu.transform.frac_diff import FracDiff
 
 # (d, threshold) combos whose kernel width fits inside the panel below so each
 # surface produces a non-trivial (non-all-null) tail to compare.

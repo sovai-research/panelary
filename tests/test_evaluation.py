@@ -6,16 +6,16 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from panelary.cross_validation import train_test_split
-from panelary.evaluation import (
+from nogpu.cross_validation import train_test_split
+from nogpu.evaluation import (
     acf,
     ljung_box_test,
     rank_fva,
     rank_point_forecasts,
     rank_residuals,
 )
-from panelary.forecasting import linear_model, snaive
-from panelary.preprocessing import scale
+from nogpu.forecasting import linear_model, snaive
+from nogpu.preprocessing import scale
 
 MAX_LAGS = 24
 

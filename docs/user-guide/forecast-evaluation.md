@@ -9,7 +9,7 @@ tests stack into one evidence table.
 ## One result type
 
 ```python
-import panelary.validation as pv
+import nogpu.validation as pv
 
 res = pv.sharpe_ratio_test(strategy_returns, benchmark_returns)
 res.to_frame()          # one row per model, fixed EVALUATION_SCHEMA
@@ -184,7 +184,7 @@ One-time reversal, 5 %: 10.50 (trim 0.15), 10.08 (trim 0.20).
 | `benjamini_hochberg(p, pi0=est)` | adaptive BH / Storey q-values (`pi0=None` is plain BH, bitwise unchanged) |
 | `luck_versus_skill(t)` | Barras–Scaillet–Wermers: at each `gamma`, shares significant, expected lucky, truly skilled/unskilled, FDR by sign |
 | `alpha_bootstrap(r, factors)` | Fama–French (2010) cross-sectional bootstrap of `t(alpha)` quantiles, plus per-fund p-values |
-| `panelary.evolve.significance_hurdle(M)` | the Harvey–Liu–Zhu t-statistic hurdle for a test among `M` (Bonferroni, Holm, BHY) |
+| `nogpu.evolve.significance_hurdle(M)` | the Harvey–Liu–Zhu t-statistic hurdle for a test among `M` (Bonferroni, Holm, BHY) |
 
 **Why the joint-date bootstrap.** `alpha_bootstrap(scheme="joint_dates")` imposes zero
 alpha and resamples *dates* jointly for every fund and the factors, so the cross-fund

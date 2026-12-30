@@ -1,16 +1,16 @@
 # Data Quality
 
-Every leak-safety guarantee in Panelary assumes the panel it runs on is what it
+Every leak-safety guarantee in NoGPU assumes the panel it runs on is what it
 claims to be: one row per `(entity, time)`, each entity's rows in time order,
 no silent holes, and fitted statistics that saw only training rows.
-`panelary.quality` checks those assumptions **before** anything is fitted.
+`nogpu.quality` checks those assumptions **before** anything is fitted.
 
 It is the *data* integrity gate, and it is distinct from
-[`panelary.validation`](honest-validation.md), the *statistical* honesty layer
+[`nogpu.validation`](honest-validation.md), the *statistical* honesty layer
 (purged CV, Deflated Sharpe, bootstraps). Run this first.
 
 ```python
-from panelary.quality import (
+from nogpu.quality import (
     PanelValidator, ColumnContract, validate_panel, quality_report,
     check_fitted_state, check_near_duplicate_straddle,
 )
@@ -20,7 +20,7 @@ from panelary.quality import (
 
 ```python
 import polars as pl
-from panelary.quality import ColumnContract, PanelValidator
+from nogpu.quality import ColumnContract, PanelValidator
 
 df = pl.DataFrame({
     "ticker": ["AAA", "AAA", "AAA", "BBB", "BBB", "BBB", "BBB"],
@@ -59,7 +59,7 @@ checks each one failed:
 ```
 
 Both copies of a duplicated key are rejected: which copy is right is a
-survivorship decision for `panelary.clean`, not for a validator.
+survivorship decision for `nogpu.clean`, not for a validator.
 
 `validate_panel(df, entity=..., time=..., ...)` is the same thing as a function,
 and it is on every frame too: `df.panel.validate(entity="ticker", time="date")`,
@@ -145,11 +145,11 @@ same leak on refit, so this check cannot see it.
 
 **Do near-duplicate rows straddle the train/test boundary?**
 `check_near_duplicate_straddle` clusters rows across the whole panel with
-`panelary.clean.near_duplicate_clusters`. It then fails if a cluster has rows
+`nogpu.clean.near_duplicate_clusters`. It then fails if a cluster has rows
 on both sides of the split. A row that sits in both train and test counts as
 well. Purged or embargoed rows, which belong to neither side, are ignored. If
 you already have cluster ids, pass them with `clusters=`. The fix is the one
-`panelary.clean` is built for: collapse near-duplicates across the whole panel
+`nogpu.clean` is built for: collapse near-duplicates across the whole panel
 *before* you assign folds.
 
 ## Evidence
@@ -160,20 +160,20 @@ Every result follows the same serialisation convention:
 - `to_json()` is byte-deterministic: `json.dumps(to_dict(), sort_keys=True,
   separators=(",", ":"))`. It contains no timestamps, and each offending-key
   sample is sorted before it is truncated.
-- The top-level keys include `"schema"` (`"panelary.ValidationReport/1"`) and
-  `"produced_by"` (`"panelary.quality.validate_panel@0.5.0"`).
+- The top-level keys include `"schema"` (`"nogpu.ValidationReport/1"`) and
+  `"produced_by"` (`"nogpu.quality.validate_panel@0.5.0"`).
 - Each finding carries a `locator`, plus `observed` and `expected`.
 
 ```python
 report.check("unique_keys").locator
-# 'panelary.quality/unique_keys#[{"count":2,"keys":{"date":2,"ticker":"BBB"}}]'
+# 'nogpu.quality/unique_keys#[{"count":2,"keys":{"date":2,"ticker":"BBB"}}]'
 
 report.to_evidence()[0]
 # {'kind': 'schema-validation',
-#  'locator': 'panelary.quality/unique_keys#[{"count":2,"keys":{"date":2,"ticker":"BBB"}}]',
+#  'locator': 'nogpu.quality/unique_keys#[{"count":2,"keys":{"date":2,"ticker":"BBB"}}]',
 #  'observed': {'duplicated_keys': 1, 'rows': 2},
 #  'expected': {'duplicated_keys': 0},
-#  'produced_by': 'panelary.quality.PanelValidator@0.5.0'}
+#  'produced_by': 'nogpu.quality.PanelValidator@0.5.0'}
 ```
 
 The keys of each evidence record are the fields of an assessment-engine
@@ -207,7 +207,7 @@ When you give it panel keys, the profile also covers:
 ## Backends
 
 The default is pure Polars and adds no dependencies. With the `schema` extra
-(`pip install 'panelary[schema]'`) you can pass a `dataframely.Schema` subclass
+(`pip install 'nogpu[schema]'`) you can pass a `dataframely.Schema` subclass
 as `schema`. Its rule counts land in one `dataframely` check, and the rows it
 rejects join `report.invalid`. Alternatively, keep a mapping of contracts and
 set `backend="dataframely"`. In that mode dtype and nullability go to

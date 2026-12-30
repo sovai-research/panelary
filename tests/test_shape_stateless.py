@@ -18,9 +18,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.shape as shape
-from panelary.core.panel_frame import PanelFrame
-from panelary.shape import (
+import nogpu.shape as shape
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.shape import (
     PAA,
     SRHT,
     CountSketch,

@@ -8,7 +8,7 @@ It reads the whole recording, so it is for looking back only. To decide while
 rows are still coming in, use [`pn.pyra.monitor`](monitor.md).
 
 ```bash
-pip install 'panelary[pyra]'
+pip install 'nogpu[pyra]'
 ```
 
 ## Try it here
@@ -25,7 +25,7 @@ Two pumps, one reading an hour, with a daily cycle. Pump B runs flat for 12 hour
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 rng = np.random.default_rng(0)
 hour = np.arange(1000)
 flow = np.sin(2 * np.pi * hour / 24) + rng.normal(0, 0.1, (2, 1000))
@@ -87,7 +87,7 @@ negative, and there is no built-in limit. Two good ways to use it:
 The class shows where a score comes from:
 
 ```python
-from panelary.pyra import PyraDetect
+from nogpu.pyra import PyraDetect
 
 pump = df.filter(pl.col("pump") == "B")["flow"].to_numpy()
 model = PyraDetect().fit(pump[:400])

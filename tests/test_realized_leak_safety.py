@@ -20,9 +20,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core import PanelFrame
-from panelary.econ.features import intraday_realized_measures
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.core import PanelFrame
+from nogpu.econ.features import intraday_realized_measures
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 _MEASURES = [
     "rv",

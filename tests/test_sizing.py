@@ -9,8 +9,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary._internal._special import norm_cdf
+import nogpu as pn
+from nogpu._internal._special import norm_cdf
 
 
 # --------------------------------------------------------------------------- #

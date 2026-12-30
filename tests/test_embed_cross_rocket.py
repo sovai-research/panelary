@@ -1,4 +1,4 @@
-"""Tests for CrossROCKET (``panelary.embed._cross_rocket.CrossRocket``).
+"""Tests for CrossROCKET (``nogpu.embed._cross_rocket.CrossRocket``).
 
 Contract under test (AGENTS.md, ``plans/todo/embed-build-contract.md`` §2):
 
@@ -17,10 +17,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary  # noqa: F401  (registers the .xs namespace)
-from panelary.core.panel_frame import PanelFrame
-from panelary.embed._cross_rocket import FAMILIES, CrossRocket
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu  # noqa: F401  (registers the .xs namespace)
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.embed._cross_rocket import FAMILIES, CrossRocket
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 E, T = "ticker", "date"
 COLS = ["a", "b", "c", "ret"]

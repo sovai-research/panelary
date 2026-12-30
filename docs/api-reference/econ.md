@@ -4,7 +4,7 @@ Panel and time-series econometric estimators, written **clean-room from the
 published papers** and depending on nothing beyond `numpy` and `polars` — no
 `scipy`, `statsmodels` or `linearmodels`. The chi-squared, Student-t and F tails
 the tests need are computed from the incomplete gamma / beta expansions in
-`panelary.econ._common`.
+`nogpu.econ._common`.
 
 Every class that learns parameters subclasses `PanelTransformer`, declares
 `panel_safe` / `leakage_safe`, learns everything in `_fit` from the rows it is
@@ -108,7 +108,7 @@ frozen at `fit` time.
 `dml_partial_linear` estimates `theta` in `Y = theta D + g(X) + U` using the
 Neyman-orthogonal residual-on-residual score with **cross-fitting**: the
 nuisance predictions for a row come from a model that never saw it. The folds are
-Panelary's own purged and embargoed
+NoGPU's own purged and embargoed
 [`PurgedKFold`](cross-validation.md), so they are leak-safe temporally as well.
 `post_double_selection` is the Belloni-Chernozhukov-Hansen alternative: LASSO
 `Y` on `X`, LASSO `D` on `X`, then OLS on `D` plus the union of the two selected
@@ -126,4 +126,4 @@ it yourself, this module adds no dependency.
 
 ## API
 
-::: panelary.econ
+::: nogpu.econ

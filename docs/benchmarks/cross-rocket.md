@@ -1,7 +1,7 @@
 # CrossROCKET — random cross-sectional operators against handcrafted features
 
 ROCKET applies fixed random operators *along time*. `CrossRocket`
-(`panelary/embed/_cross_rocket.py`) applies a fixed, seeded bank of random operators
+(`nogpu/embed/_cross_rocket.py`) applies a fixed, seeded bank of random operators
 *across entities* at each date. This page asks two questions. The plan's question is
 whether random cross-sectional operators match handcrafted cross-sectional features under
 a ridge head on a return-prediction task. The reviewer's question is whether they beat

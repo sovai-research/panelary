@@ -16,9 +16,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.embed as pe
-from panelary.core.panel_frame import PanelFrame
-from panelary.embed import (
+import nogpu.embed as pe
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.embed import (
     CrossSectionalEmbedder,
     EmbeddingCompressor,
     HydraEmbedder,

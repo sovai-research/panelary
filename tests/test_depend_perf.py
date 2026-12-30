@@ -1,4 +1,4 @@
-"""Performance budgets of :mod:`panelary.depend` (build contract, 2x slack).
+"""Performance budgets of :mod:`nogpu.depend` (build contract, 2x slack).
 
 Measured on the development machine (Apple Silicon, NumPy + Accelerate):
 rolling xi 200 x 2500 x w=60 in 0.3 s (contract: 1.97 s); RFF-HSIC n=1e5,
@@ -17,7 +17,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
+import nogpu.depend as dp
 
 pytestmark = pytest.mark.benchmark
 
@@ -25,12 +25,11 @@ pytestmark = pytest.mark.benchmark
 #: shared and several times slower (catch22 measured 822-920 windows/s there vs
 #: ~11,500 locally), so on GitHub Actions these assertions are skipped, the same
 #: stance the repo takes for its advisory speed harness. Set
-#: ``PANELARY_STRICT_TIMING=1`` to enforce them anywhere.
+#: ``NOGPU_STRICT_TIMING=1`` to enforce them anywhere.
 wall_clock = pytest.mark.skipif(
     os.environ.get("GITHUB_ACTIONS") == "true"
-    and os.environ.get("PANELARY_STRICT_TIMING", "").lower()
-    not in {"1", "true", "yes"},
-    reason="wall-clock budget; hosted-runner timings are noisy (PANELARY_STRICT_TIMING=1 enforces)",
+    and os.environ.get("NOGPU_STRICT_TIMING", "").lower() not in {"1", "true", "yes"},
+    reason="wall-clock budget; hosted-runner timings are noisy (NOGPU_STRICT_TIMING=1 enforces)",
 )
 
 

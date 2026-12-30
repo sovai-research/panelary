@@ -1,0 +1,11 @@
+"""Odd readings and sudden changes.
+
+:class:`PyraDetect` scores a finished recording and reads all of it.
+:class:`PyraMonitor` watches a live stream and only ever looks back.
+"""
+
+from nogpu.pyra._detect._live import PyraMonitor
+from nogpu.pyra._detect._offline import PyraDetect
+from nogpu.pyra._detect._panel import detect, monitor
+
+__all__ = ["PyraDetect", "PyraMonitor", "detect", "monitor"]

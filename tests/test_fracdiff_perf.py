@@ -1,7 +1,7 @@
 """Performance + correctness regression tests for fractional differencing.
 
 These tests guard the convolution rewrite of the shared frac-diff kernel
-(:func:`panelary._internal._ffd.frac_diff_expr`). The builder no longer expands a
+(:func:`nogpu._internal._ffd.frac_diff_expr`). The builder no longer expands a
 ``pl.sum_horizontal`` of ``width`` lagged ``.shift()`` terms (an ``O(n * width)``
 expression tree, ~1458 nodes for ``d=0.4`` at the old ``1e-5`` default); it now
 applies a causal FIR convolution (``numpy.convolve``) per entity inside a
@@ -29,8 +29,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.namespaces  # noqa: F401  (registers the .panel namespace)
-from panelary._internal._ffd import DEFAULT_THRESHOLD, ffd_weights, frac_diff_expr
+import nogpu.namespaces  # noqa: F401  (registers the .panel namespace)
+from nogpu._internal._ffd import DEFAULT_THRESHOLD, ffd_weights, frac_diff_expr
 
 
 # --------------------------------------------------------------------------- #
@@ -195,7 +195,7 @@ def test_frac_diff_is_prefix_invariant(d: float, thr: float) -> None:
     ``assert_no_lookahead`` could never see that defect; the partial value was
     causal.
     """
-    from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+    from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
     df = _make_panel(n_entities=3, n_time=120)
     op = pl.col("px").panel.frac_diff(d, threshold=thr).over("entity").alias("fd")
@@ -209,7 +209,7 @@ def test_prefix_check_would_catch_the_old_n_minus_one_cap() -> None:
     Guards the guard: if ``assert_prefix_invariant`` stopped seeing a
     length-dependent warm-up, the test above would pass vacuously.
     """
-    from panelary.testing import assert_prefix_invariant
+    from nogpu.testing import assert_prefix_invariant
 
     kernel = ffd_weights(0.4, DEFAULT_THRESHOLD)[::-1].copy()
     width = kernel.shape[0]

@@ -1,4 +1,4 @@
-"""Causal rolling MiniRocket-PPV (`panelary.embed._rocket`).
+"""Causal rolling MiniRocket-PPV (`nogpu.embed._rocket`).
 
 Contracts touched: ``panel_safe`` (entities never mix, unsorted input handled),
 ``leakage_safe`` (no look-ahead, prefix invariance, biases fitted on the train
@@ -17,15 +17,15 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.protocol import PanelTransformer
-from panelary.embed._rocket import (
+from nogpu.core.protocol import PanelTransformer
+from nogpu.embed._rocket import (
     N_KERNELS,
     CausalMiniRocket,
     LeakyMiniRocketReference,
     _dilation_schedule,
     kernel_weights,
 )
-from panelary.testing import (
+from nogpu.testing import (
     assert_no_lookahead,
     assert_no_train_test_leak,
     assert_prefix_invariant,

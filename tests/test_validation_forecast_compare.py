@@ -8,9 +8,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.econ._common import newey_west_lrv
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
-from panelary.validation import (
+from nogpu.econ._common import newey_west_lrv
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
+from nogpu.validation import (
     FluctuationResult,
     _gr_tables,
     clark_west,
@@ -25,7 +25,7 @@ from panelary.validation import (
     oos_r2,
     pesaran_timmermann,
 )
-from panelary.validation._forecast_compare import (
+from nogpu.validation._forecast_compare import (
     _dm_columns,
     historical_mean_benchmark,
     historical_mean_expr,

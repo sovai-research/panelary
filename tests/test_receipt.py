@@ -16,9 +16,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary._internal import _meter, _receipt
-from panelary._internal._meter import billed, note_size
+import nogpu as pn
+from nogpu._internal import _meter, _receipt
+from nogpu._internal._meter import billed, note_size
 
 
 class Clock:
@@ -453,11 +453,11 @@ def test_real_work_takes_real_time() -> None:
 
 def test_import_loads_no_receipt() -> None:
     code = (
-        "import sys, panelary as pn; "
-        "assert 'panelary._internal._receipt' not in sys.modules; "
-        "assert 'panelary._internal._meter' not in sys.modules; "
-        "import panelary.pyra._impute; "
-        "assert 'panelary._internal._receipt' not in sys.modules; "
+        "import sys, nogpu as pn; "
+        "assert 'nogpu._internal._receipt' not in sys.modules; "
+        "assert 'nogpu._internal._meter' not in sys.modules; "
+        "import nogpu.pyra._impute; "
+        "assert 'nogpu._internal._receipt' not in sys.modules; "
         "pn.receipt; assert 'receipt' in dir(pn) and 'receipt' in pn.__all__"
     )
     subprocess.run([sys.executable, "-c", code], check=True)

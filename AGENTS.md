@@ -1,24 +1,24 @@
 # AGENTS.md
 
-Instructions for AI coding agents working on **Panelary** (import name and PyPI
-distribution `panelary`). Human-facing docs live in `README.md`,
+Instructions for AI coding agents working on **NoGPU** (import name and PyPI
+distribution `nogpu`). Human-facing docs live in `README.md`,
 `CONTRIBUTING.md` and `docs/`; this file is the agent-facing contract.
 
 ## Project overview
 
-Panelary is a leak-safe, Polars-native feature-engineering and ML toolkit for
+NoGPU is a leak-safe, Polars-native feature-engineering and ML toolkit for
 **panel data** (many entities observed over time). It is pure Python: the Rust
 extension was dropped in 0.4.0 and the distribution is a single universal
 `py3-none-any` wheel. It is derived from [functime](https://github.com/functime-org/functime)
 (Apache-2.0) and retains that license; see `NOTICE`.
 
-- **Names.** There is exactly one: the project is **Panelary**, the PyPI
-  distribution is `panelary`, and the import is `panelary`. The former names
+- **Names.** There is exactly one: the project is **NoGPU**, the PyPI
+  distribution is `nogpu`, and the import is `nogpu`. The former names
   `polars_features` / `PanelKit` were retired in the 0.4.0 rename and must not
   come back, except where a document says that they are retired.
-- Import convention used in the codebase and docs: `import panelary as pn`.
+- Import convention used in the codebase and docs: `import nogpu as pn`.
 - **Version.** `[project] version` in `pyproject.toml` and `__version__` in
-  `panelary/__init__.py` must agree. `llms.txt` states it too.
+  `nogpu/__init__.py` must agree. `llms.txt` states it too.
 - Requires Python **>=3.10**. The only mandatory runtime dependencies are `numpy`
   and `polars>=1.33.0`; everything heavier is an optional extra.
 - **This repository is public.** Keep customer names, private paths, unpublished
@@ -46,7 +46,7 @@ every feature extra. There are 25 extras in total:
 - bundles: `recommended`, `all`
 - toolchains: `docs`, `dev`
 
-`panelary/_internal/_deps.py` maps each optional module to its extra
+`nogpu/_internal/_deps.py` maps each optional module to its extra
 (`_MODULE_TO_EXTRA`), so every `require(...)` install hint names a real extra.
 Keep the two in step when you add one; `tests/test_dependency_drift.py` checks it.
 
@@ -57,7 +57,7 @@ unpinned. Do not check one in.
 
 ```bash
 make lint        # ruff check . && ruff format --check .
-make typecheck   # mypy panelary (config in pyproject.toml)
+make typecheck   # mypy nogpu (config in pyproject.toml)
 make test        # import checks first, then pytest -n auto --dist loadfile,
                  # without tests/test_forecasting.py
 make check       # all three in sequence
@@ -67,7 +67,7 @@ Equivalently, without make:
 
 ```bash
 ruff check . && ruff format --check .
-mypy panelary
+mypy nogpu
 pytest -q tests/test_import_hygiene.py
 pytest -q -n auto --dist loadfile --ignore=tests/test_import_hygiene.py --ignore=tests/test_forecasting.py
 ```
@@ -93,7 +93,7 @@ Notes for iterating efficiently:
 - `tests/test_import_hygiene.py` measures cold import time. Run it alone, before
   the parallel run, or busy workers will fail it.
 - `tests/test_forecasting.py` is slow and runs in no CI job. Run it yourself when
-  you touch `panelary/forecasting/`.
+  you touch `nogpu/forecasting/`.
 - On a shared machine set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
   VECLIB_MAXIMUM_THREADS=1` and use a small `-n`.
 
@@ -119,7 +119,7 @@ site: `make docs-deps`, then `make docs` (strict: any warning is an error) or
 
 ## The correctness contract (the thing that matters most)
 
-Panelary's value proposition is correctness-by-construction. Every operation
+NoGPU's value proposition is correctness-by-construction. Every operation
 must respect two contracts (see `docs/leakage.md`, `CONTRIBUTING.md`):
 
 - **`panel_safe`**: within-entity operations stay inside their entity and run
@@ -129,7 +129,7 @@ must respect two contracts (see `docs/leakage.md`, `CONTRIBUTING.md`):
   and anything with a `fit` step is fit **per fold on training data only**,
   never globally, never on the test fold.
 
-Public transformers subclass `panelary.core.protocol.PanelTransformer`
+Public transformers subclass `nogpu.core.protocol.PanelTransformer`
 and **must set `panel_safe` / `leakage_safe` class attributes**.
 
 Additional hard invariants. Code and tests refer to them by number, so do not
@@ -164,45 +164,45 @@ leakage regression suites to model on: `tests/test_leakage.py`,
 - **The golden path.** Each workflow stage has one top-level verb on the `pn`
   namespace: `pn.impute`, `pn.features`, `pn.select`, `pn.reduce`,
   `pn.cluster`, `pn.regression`, `pn.causal`, `pn.bubbles`. Each fronts the
-  subpackage that does the work (`panelary/_internal/_verbs.py`).
+  subpackage that does the work (`nogpu/_internal/_verbs.py`).
 - **Expression namespaces.** `pl.col(...).panel`, `.xs`, `.ts` and `.catch22` are
   registered with Polars. The expression forms carry **no grouping of their own**:
   the caller adds `.over(entity)` after a `.panel` or `.ts` operator and
   `.over(time)` after an `.xs` operator. The frame forms, `df.panel.<op>(...)` and
   `df.xs.<op>(...)`, take the key as a required `over=` argument. Typed stubs for
-  `.panel` and `.xs` live in `panelary/namespaces/*.pyi` and ship in the wheel.
+  `.panel` and `.xs` live in `nogpu/namespaces/*.pyi` and ship in the wheel.
 - **Operator registry.** New operators register a `FeatureSpec` via
-  `panelary.registry.register_feature`. The spec carries the safety contract
-  *and* provenance/license. `import panelary` registers 79 today (`ts`=47,
+  `nogpu.registry.register_feature`. The spec carries the safety contract
+  *and* provenance/license. `import nogpu` registers 79 today (`ts`=47,
   `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2); `covariance`
   (8), `evolve` (52) and `shape` (10) add theirs on first use.
   `registry.audit()` lists specs with a missing contract, missing provenance or a
   non-permissive license; `tests/test_registry_conformance.py` runs the operators
   against what their specs claim.
-- **Lazy imports.** `import panelary` must stay fast and load only numpy and
+- **Lazy imports.** `import nogpu` must stay fast and load only numpy and
   polars. Heavy subpackages are listed in `_LAZY_SUBMODULES` in
-  `panelary/__init__.py` and resolve on first use.
+  `nogpu/__init__.py` and resolve on first use.
 - **Optional dependencies.** Import them **inside the function that needs
-  them**, and route the import through `panelary._internal._deps.require`:
+  them**, and route the import through `nogpu._internal._deps.require`:
 
   ```python
-  from panelary._internal._deps import require
+  from nogpu._internal._deps import require
   sklearn = require("sklearn", feature="mrmr selection")
   ```
 
   `require()` turns a missing dependency into an actionable
-  `pip install 'panelary[ml]'` message. `_deps.py` must keep its
+  `pip install 'nogpu[ml]'` message. `_deps.py` must keep its
   zero-third-party-import property. Do **not** add a top-level
   `import sklearn` / `import scipy` to any module.
 - **Typing.** The package ships `py.typed`. Annotate all public signatures.
 - **Docstrings.** NumPy style with `Parameters` / `Returns` / `Raises`.
 - **Changelog.** User-visible changes get an entry in `CHANGELOG.md`.
 
-## The Pyra models (`panelary/pyra`)
+## The Pyra models (`nogpu/pyra`)
 
 Fast CPU models for everyday jobs, developed and measured at
 [NoGPU](https://nogpu.ai). Each has a class and, except PyraBoost, a function
-that takes a panel. `panelary/pyra/__init__.py` is the list of public names and
+that takes a panel. `nogpu/pyra/__init__.py` is the list of public names and
 loads each model on first use.
 
 | Module | Class | Panel function |
@@ -235,7 +235,7 @@ Rules for changing one:
 - **Say whether a model is point in time.** Some read the whole series. The
   docstring says which under `Leak-safety`, and a test shows it.
 - **A new panel function carries `@billed("PyraName")`** from
-  `panelary/_internal/_meter.py`, so that `pn.receipt` can list it. The mark adds one
+  `nogpu/_internal/_meter.py`, so that `pn.receipt` can list it. The mark adds one
   frame: count it in the `stacklevel` of a warning.
 - `tests/test_pyra_contract.py` checks what all of them promise: a runnable
   example, `data` first and the rest by name, a light import, and no private
@@ -266,7 +266,7 @@ plans overlap, `plans/todo/00-cross-plan-coordination.md` decides.
 
 ## What NOT to do
 
-- Do **not** rename the `panelary` package or its public APIs. That is a breaking
+- Do **not** rename the `nogpu` package or its public APIs. That is a breaking
   change that needs an explicit decision, not a refactor.
 - Do **not** add a mandatory dependency. `numpy` + `polars` is the entire
   required footprint; anything else goes behind an extra and `require()`.

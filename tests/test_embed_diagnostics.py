@@ -1,4 +1,4 @@
-"""Guardrail harness (`panelary.embed._diagnostics`).
+"""Guardrail harness (`nogpu.embed._diagnostics`).
 
 Contracts touched: the section-5 guardrails. The reversal check must pass an
 honest leak-safe embedding pipeline and fail a mechanical-momentum one; the
@@ -14,8 +14,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.embed._diagnostics as diag
-from panelary.embed import (
+import nogpu.embed._diagnostics as diag
+from nogpu.embed import (
     PreValidatedRidge,
     QuantEmbedder,
     baseline_report,
@@ -25,7 +25,7 @@ from panelary.embed import (
     null_panel,
     reversal_check,
 )
-from panelary.testing import assert_no_lookahead
+from nogpu.testing import assert_no_lookahead
 
 E, T = "entity", "time"
 

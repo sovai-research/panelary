@@ -11,8 +11,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core import PanelFrame
-from panelary.econ.features import (
+from nogpu.core import PanelFrame
+from nogpu.econ.features import (
     HARModel,
     bipower_variation,
     daily_realized_measures,

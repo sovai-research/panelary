@@ -5,14 +5,14 @@ features — persistence, long memory, realized volatility, curve shape, liquidi
 tail risk — and almost all of them are computed, in the textbooks, on the *whole
 sample*. That is exactly what you must not do inside a backtest.
 
-`panelary.econ.features` reworks the useful ones so that every value is
+`nogpu.econ.features` reworks the useful ones so that every value is
 either **trailing** (row `t` uses only rows `≤ t` of its own entity) or
 **contemporaneous within a date** (a cross-section fitted at one date only), with
 the handful of genuinely fitted parameters pushed into `PanelTransformer`s that
 learn on train and freeze.
 
 ```python
-from panelary.econ.features import (
+from nogpu.econ.features import (
     # per-row feature generators (trailing, causal)
     har_features, liquidity_features, evt_features,
     rolling_unit_root_features, rolling_long_memory_features,
@@ -83,12 +83,12 @@ res.stat, res.pvalue, res.break_index, res.break_fraction
 
 ## Long memory: making frac-diff data driven
 
-The fixed-width fractional-differencing filter (`panelary._internal._ffd`) needs an
+The fixed-width fractional-differencing filter (`nogpu._internal._ffd`) needs an
 order `d`. Picking one number for a whole panel is arbitrary; tuning it by eye on
 the full sample is a leak. Estimate it instead:
 
 ```python
-from panelary.econ.features import local_whittle, gph
+from nogpu.econ.features import local_whittle, gph
 
 local_whittle(x).d     # Robinson (1995): lower variance, the default
 gph(x).d               # Geweke-Porter-Hudak log-periodogram regression

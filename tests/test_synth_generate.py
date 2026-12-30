@@ -19,7 +19,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from panelary.synth import (
+from nogpu.synth import (
     GroundTruth,
     SynthConfig,
     SyntheticPanel,
@@ -79,7 +79,7 @@ def test_byte_identical_across_processes() -> None:
     here = _hashes(generate_panel(seed=9, **kwargs))
     code = (
         "import hashlib, io, json\n"
-        "from panelary.synth import generate_panel\n"
+        "from nogpu.synth import generate_panel\n"
         f"d = generate_panel(seed=9, **{kwargs!r})\n"
         "def sha(df):\n"
         "    b = io.BytesIO(); df.write_ipc(b, compression='uncompressed')\n"

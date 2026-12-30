@@ -14,13 +14,13 @@ Quick reference (details and caveats in `AGENTS.md`):
 ```bash
 uv venv && uv pip install -e ".[dev,recommended]"    # setup
 ruff check . && ruff format --check .                # lint  (~0.1s)
-mypy panelary                                        # types (~1,000 known errors; do not add any)
+mypy nogpu                                        # types (~1,000 known errors; do not add any)
 pytest tests/test_<area>.py -q                       # iterate on one file
 make test                                            # the suite as CI runs it (many minutes)
 ```
 
-The package is `panelary` — PyPI distribution, import name and all. The
-convention is `import panelary as pn`. The pre-0.4.0 names `polars_features`
+The package is `nogpu` — PyPI distribution, import name and all. The
+convention is `import nogpu as pn`. The pre-0.4.0 names `polars_features`
 and `PanelKit` are retired; do not reintroduce them.
 
 The one thing to internalise before editing: **no lookahead, ever.**

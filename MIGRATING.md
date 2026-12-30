@@ -1,4 +1,26 @@
-# Migrating to Panelary
+# Moving to NoGPU
+
+NoGPU 0.8.0 is a standalone distribution. It includes the panel tools and
+the CPU models in one namespace. You can leave Panelary 0.7.0 installed
+while moving a program. To avoid registering Polars extensions twice,
+use one library per process.
+
+| Before | Now |
+| --- | --- |
+| `pip install panelary` | `pip install nogpu` |
+| `import panelary as pn` | `import nogpu as pn` for the existing panel API |
+| `from panelary.pyra import PyraForecast` | `from nogpu.pyra import PyraForecast` |
+| `panelary[recommended]` | `nogpu[recommended]` |
+| `PANELARY_*` environment settings | `NOGPU_*` |
+| `panelary_shap_values` attribution hook | `nogpu_shap_values` |
+
+For new work, use `from nogpu import ng`. The new calls infer the shape
+of the input. `ng.forecast(data, horizon=12)` uses the installed policy.
+`ng.forecast_a(data, horizon=12)` keeps the first generation. The old
+panel API remains available inside NoGPU for existing pipelines.
+
+## Historical migration to Panelary
+
 
 As of **0.5.0** the project is called **Panelary**. The import path and the package
 distribution are both `panelary`.

@@ -1,4 +1,4 @@
-"""Tests for the leakage rule table (:mod:`panelary.leakage._rules`).
+"""Tests for the leakage rule table (:mod:`nogpu.leakage._rules`).
 
 Three things are pinned here, in increasing order of importance.
 
@@ -12,7 +12,7 @@ Three things are pinned here, in increasing order of importance.
    under, or the rule is dead code.
 3. **Invariant 3 of the build contract** -- every rewrite is proved
    *empirically*: the leaky expression fails
-   :func:`panelary.testing.assert_no_lookahead` and the rewritten one passes it.
+   :func:`nogpu.testing.assert_no_lookahead` and the rewritten one passes it.
    The single exemption is ``Agg.Count``; see
    ``test_count_rewrite_restores_prefix_invariance`` for why, and for the
    stronger proof used in its place.
@@ -29,8 +29,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.leakage._rules import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.leakage._rules import (
     CROSS_SECTIONAL_SAFE_KINDS,
     RULES,
     child_nodes,
@@ -39,13 +39,13 @@ from panelary.leakage._rules import (
     rewrite_node,
     rule_for,
 )
-from panelary.leakage._types import (
+from nogpu.leakage._types import (
     POLARS_TREE_FORMAT_TESTED,
     Classification,
     Context,
     node_kind,
 )
-from panelary.testing import assert_no_lookahead
+from nogpu.testing import assert_no_lookahead
 
 _POLARS_MINOR = ".".join(pl.__version__.split(".")[:2])
 
@@ -55,7 +55,7 @@ pytestmark = pytest.mark.skipif(
         f"polars {pl.__version__}: the serialised expression format is not a "
         "stable public API and this rule table has only been checked against "
         f"{', '.join(POLARS_TREE_FORMAT_TESTED)}. Re-run the shapes against the "
-        "new version, update panelary.leakage._rules and the golden trees "
+        "new version, update nogpu.leakage._rules and the golden trees "
         "below, then add the minor version to POLARS_TREE_FORMAT_TESTED."
     ),
 )

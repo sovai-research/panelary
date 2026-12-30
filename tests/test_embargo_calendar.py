@@ -14,7 +14,7 @@ second is what the argument is about. These tests pin:
   against an independent oracle;
 * **backward compatibility** -- every integer spec produces byte-identical
   folds to a frozen copy of the pre-change algorithm;
-* the positional helpers in :mod:`panelary.validation._cv`.
+* the positional helpers in :mod:`nogpu.validation._cv`.
 """
 
 from __future__ import annotations
@@ -26,14 +26,14 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core._calendar import BusinessDays, shift_forward, validate_duration
-from panelary.core.model_selection import (
+from nogpu.core._calendar import BusinessDays, shift_forward, validate_duration
+from nogpu.core.model_selection import (
     CombinatorialPurgedCV,
     PurgedKFold,
     _contiguous_blocks,
 )
-from panelary.core.panel_frame import PanelFrame
-from panelary.validation._cv import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.validation._cv import (
     cpcv_splits,
     purged_calibration_split,
     walk_forward_splits,

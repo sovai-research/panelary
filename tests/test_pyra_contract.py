@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-import panelary.pyra as pyra
+import nogpu.pyra as pyra
 
 _ROOT = pathlib.Path(pyra.__file__).parent
 _HOME = {
@@ -65,7 +65,7 @@ def test_panel_functions_share_one_shape(name: str) -> None:
 @pytest.mark.parametrize("module", sorted(set(_HOME.values())))
 def test_import_stays_light(module: str) -> None:
     code = (
-        f"import sys; import panelary.pyra.{module}; "
+        f"import sys; import nogpu.pyra.{module}; "
         "heavy = {'scipy', 'sklearn', 'pandas', 'catboost', 'numba'} & "
         "{m.split('.')[0] for m in sys.modules}; assert not heavy, heavy"
     )

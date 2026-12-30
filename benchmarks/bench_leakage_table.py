@@ -6,7 +6,7 @@ available at prediction time.  The out-of-sample gap between the two is the
 accuracy **borrowed** from data the method will not have when it runs for real.
 This script measures that gap, step by step, on a synthetic panel whose signal
 is known by construction, and cross-checks every permissive form against
-:func:`panelary.testing.assert_no_lookahead`.
+:func:`nogpu.testing.assert_no_lookahead`.
 
 The cross-check is the point.  A step with a large gap that the verifier does
 *not* flag means one of the two instruments is wrong; a step the verifier flags
@@ -18,7 +18,7 @@ that step's output and nothing else (plus an intercept), so the number isolates
 the step rather than a pipeline.  Both modes are scored on exactly the same
 rows -- the intersection of rows where both constructions are defined -- and
 with the same purged, embargoed folds from
-:mod:`panelary.core.model_selection`.  The learner is a ridge implemented here
+:mod:`nogpu.core.model_selection`.  The learner is a ridge implemented here
 in numpy; no scikit-learn, so this runs on the bare-core install.
 
 **What this is not.**  The gap for any step is a property of *this* DGP with
@@ -44,10 +44,10 @@ from dataclasses import dataclass, field
 import numpy as np
 import polars as pl
 
-import panelary  # noqa: F401  (registers the .panel/.xs/.ts namespaces)
-from panelary.core.model_selection import PurgedKFold
-from panelary.core.panel_frame import PanelFrame
-from panelary.testing import assert_no_lookahead
+import nogpu  # noqa: F401  (registers the .panel/.xs/.ts namespaces)
+from nogpu.core.model_selection import PurgedKFold
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.testing import assert_no_lookahead
 
 ENTITY = "entity"
 TIME = "time"
@@ -615,7 +615,7 @@ def shapley_section(
 
     The table's ``pipeline_split_last`` row is the whole preprocessing stack run
     permissively against the whole stack run point-in-time -- a single number
-    for four interacting stages.  :func:`panelary.leakage.borrowed_accuracy`
+    for four interacting stages.  :func:`nogpu.leakage.borrowed_accuracy`
     turns it into a decomposition: every one of the ``2 ** 4`` subsets is
     scored, and the exact Shapley value of each stage is reported.  It is an
     interventional (do-)Shapley value (Jung et al., ICML 2022) whose coalitions
@@ -629,7 +629,7 @@ def shapley_section(
     table above.
     """
     try:
-        from panelary.leakage import borrowed_accuracy
+        from nogpu.leakage import borrowed_accuracy
     except Exception as exc:  # noqa: BLE001 - the module is another agent's
         print(f"\n(skipping Shapley decomposition: {type(exc).__name__}: {exc})")
         return
@@ -892,19 +892,19 @@ def main() -> int:
     n_time = 120
     n_entities = max(8, rows // n_time)
 
-    print("Panelary borrowed-accuracy table")
+    print("NoGPU borrowed-accuracy table")
     print(f"polars {pl.__version__} | numpy {np.__version__}")
-    try:  # another agent owns panelary/leakage/_borrowed.py
-        from panelary.leakage import borrowed_accuracy  # noqa: F401
+    try:  # another agent owns nogpu/leakage/_borrowed.py
+        from nogpu.leakage import borrowed_accuracy  # noqa: F401
 
         print(
-            "panelary.leakage.borrowed_accuracy is importable; this table reports "
+            "nogpu.leakage.borrowed_accuracy is importable; this table reports "
             "the same quantity at k=1 (one component, two-point gap), computed "
             "directly here so each row stays a single isolated step."
         )
     except Exception:  # noqa: BLE001 - optional at the time of writing
         print(
-            "panelary.leakage.borrowed_accuracy not importable; the gap is "
+            "nogpu.leakage.borrowed_accuracy not importable; the gap is "
             "computed directly as score(permissive) - score(point-in-time)."
         )
 

@@ -9,7 +9,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
+import nogpu.depend as dp
 
 
 def _fork(n: int, seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

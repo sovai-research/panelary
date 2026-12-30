@@ -1,4 +1,4 @@
-"""The frame-level API of :mod:`panelary.depend`: dependence, by_entity,
+"""The frame-level API of :mod:`nogpu.depend`: dependence, by_entity,
 aggregate, pooled, and the fixed result schema."""
 
 from __future__ import annotations
@@ -10,8 +10,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
-from panelary.core.panel_frame import PanelFrame
+import nogpu.depend as dp
+from nogpu.core.panel_frame import PanelFrame
 
 SCHEMA = dict(dp.RESULT_SCHEMA)
 

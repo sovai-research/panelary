@@ -1,6 +1,6 @@
 """The leak-safety contract for the factor-extraction family.
 
-Every extractor in :mod:`panelary.reduce` claims ``panel_safe = True`` and
+Every extractor in :mod:`nogpu.reduce` claims ``panel_safe = True`` and
 ``leakage_safe = True``. This file is what those claims cash out to, applied
 uniformly to all four methods:
 
@@ -25,10 +25,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.core.panel_frame import PanelFrame
-from panelary.core.pipeline import Pipeline
-from panelary.cross_validation import expanding_window_split
-from panelary.reduce import (
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.core.pipeline import Pipeline
+from nogpu.cross_validation import expanding_window_split
+from nogpu.reduce import (
     HFAFactors,
     ICAFactors,
     PCAFactors,

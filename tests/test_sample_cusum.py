@@ -6,10 +6,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary._internal._jit import assert_backend_parity, force_numpy, numba_available
-from panelary.sample._kernels import _cusum_filter
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu._internal._jit import assert_backend_parity, force_numpy, numba_available
+from nogpu.sample._kernels import _cusum_filter
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 
 def _definition(y, h):

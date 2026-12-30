@@ -1,6 +1,6 @@
 # Point-forecast metrics
 
-`panelary.metrics.point` is the error-metric layer: scale-dependent, percentage and scaled
+`nogpu.metrics.point` is the error-metric layer: scale-dependent, percentage and scaled
 metrics, all vectorised in Polars and all computed **per entity** so a panel score is a frame
 of per-entity errors rather than one number that hides the cross-section.
 
@@ -25,4 +25,4 @@ denominator quietly imports test-period information into the score.
 
 ## API
 
-::: panelary.metrics.point
+::: nogpu.metrics.point

@@ -11,10 +11,10 @@ import pytest
 
 pytest.importorskip("scipy")
 
-from panelary import PanelFrame
-from panelary.pyra._forecast import PyraForecast
-from panelary.pyra._forecast import forecast as pyra_forecast
-from panelary.pyra._forecast._plan import make_plan, next_cycle
+from nogpu import PanelFrame
+from nogpu.pyra._forecast import PyraForecast
+from nogpu.pyra._forecast import forecast as pyra_forecast
+from nogpu.pyra._forecast._plan import make_plan, next_cycle
 
 pytestmark = pytest.mark.filterwarnings("error")
 

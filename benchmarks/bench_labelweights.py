@@ -1,6 +1,6 @@
 """Benchmarks for label spans, sample weights, the purge and event sampling.
 
-Times the operations behind ``panelary.weights`` / ``panelary.sample`` and the
+Times the operations behind ``nogpu.weights`` / ``nogpu.sample`` and the
 span-table purge on seeded synthetic data, and prints one table. numba compile
 time is measured separately (first call) and excluded from the throughput
 rows; with numba missing, the numba rows read ``skipped``.
@@ -27,14 +27,14 @@ from functools import partial
 import numpy as np
 import polars as pl
 
-import panelary as pn
-from panelary._internal._jit import force_numpy, numba_available
-from panelary.core._spans import _concurrency, _span_sums, _spans_from_t1
-from panelary.core.model_selection import (
+import nogpu as pn
+from nogpu._internal._jit import force_numpy, numba_available
+from nogpu.core._spans import _concurrency, _span_sums, _spans_from_t1
+from nogpu.core.model_selection import (
     _contiguous_blocks,
     _purge_embargo_positions_t1,
 )
-from panelary.sample._kernels import _cusum_filter, _seq_boot
+from nogpu.sample._kernels import _cusum_filter, _seq_boot
 
 ROWS: list[tuple[str, str, str]] = []
 

@@ -8,7 +8,7 @@ Plan ``covariance-and-market-state`` sections 4.4, 5.15 and 7.6:
 * the NaN / null policy (NaN is missing, exactly like null) and the degenerate
   cross-sections (empty, one name, all zero, constant);
 * ``.xs.tail_index`` against the existing Hill oracle
-  :func:`panelary.econ.features._evt.hill_index` with ``k`` matched, to 1e-12;
+  :func:`nogpu.econ.features._evt.hill_index` with ``k`` matched, to 1e-12;
 * prefix invariance and no look-ahead, **bitwise** (``tol=0.0``), under
   ``.over(time)`` and ``.over([time, group])``, on a panel whose names enter and
   leave;
@@ -24,11 +24,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary  # noqa: F401  -- registers the .xs namespace
-from panelary.core.panel_frame import PanelFrame
-from panelary.econ.features._evt import hill_index
-from panelary.registry import registry
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu  # noqa: F401  -- registers the .xs namespace
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.econ.features._evt import hill_index
+from nogpu.registry import registry
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 _MAD = 1.482602218505602
 _RTOL = 1e-12

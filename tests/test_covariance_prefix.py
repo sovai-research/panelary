@@ -14,11 +14,11 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary as pn
-from panelary.core.panel_frame import PanelFrame
-from panelary.covariance._state import market_loading, market_state
-from panelary.covariance._window import rolling
-from panelary.testing import assert_no_lookahead, assert_prefix_invariant
+import nogpu as pn
+from nogpu.core.panel_frame import PanelFrame
+from nogpu.covariance._state import market_loading, market_state
+from nogpu.covariance._window import rolling
+from nogpu.testing import assert_no_lookahead, assert_prefix_invariant
 
 W = 20
 COV = 0.9
@@ -161,7 +161,7 @@ def test_every_date_is_covered_by_the_output() -> None:
 @pytest.mark.parametrize("refit", [5, "1w", "1mo"])
 @pytest.mark.parametrize("group", [None, "sector"])
 def test_turbulence_is_prefix_invariant_and_causal(refit, group: str | None) -> None:
-    from panelary.covariance._turbulence import turbulence
+    from nogpu.covariance._turbulence import turbulence
 
     def op(frame):
         return turbulence(

@@ -1,6 +1,6 @@
 # Preprocessing
 
-`panelary.preprocessing` is a family of **curried, lazy, panel-aware**
+`nogpu.preprocessing` is a family of **curried, lazy, panel-aware**
 transformers. Each one takes a long-format panel — the first two columns are the
 entity and time keys, the rest are features — and transforms every entity's
 series independently, as one parallelised `group_by` over the panel.
@@ -13,7 +13,7 @@ all expose `.invert(...)`, which is what lets a forecaster transform its target,
 predict, and map the forecast back to the original scale.
 
 ```python
-from panelary.preprocessing import diff, detrend, scale, boxcox, roll, impute
+from nogpu.preprocessing import diff, detrend, scale, boxcox, roll, impute
 ```
 
 !!! info "Curried and lazy"
@@ -31,7 +31,7 @@ full parameter list of each transformer.
 Apply `order`-th differences within each entity. Invertible.
 
 ```python
-from panelary.preprocessing import diff
+from nogpu.preprocessing import diff
 
 transformer = diff(order=1)
 X_new = X.pipe(transformer).collect()
@@ -43,7 +43,7 @@ X_original = transformer.invert(X_new)
 The same, shifted by `sp` periods. Invertible.
 
 ```python
-from panelary.preprocessing import diff
+from nogpu.preprocessing import diff
 
 # X is a monthly panel with seasonal period 12
 transformer = diff(order=1, sp=12)
@@ -58,7 +58,7 @@ Polars offset alias and is **required**; `method` chooses what is removed.
 Invertible.
 
 ```python
-from panelary.preprocessing import detrend
+from nogpu.preprocessing import detrend
 
 # Linear: subtract each entity's OLS line of best fit.
 linear = detrend(freq="1mo", method="linear")
@@ -75,7 +75,7 @@ X_new = X.pipe(mean).collect()
 Both fit their parameter per entity and are invertible.
 
 ```python
-from panelary.preprocessing import boxcox, yeojohnson
+from nogpu.preprocessing import boxcox, yeojohnson
 
 # Box-Cox (positive data only); `method` picks how lambda is estimated.
 transformer = boxcox(method="mle")      # or "pearsonr"
@@ -94,7 +94,7 @@ Standardise each entity's series by subtracting its mean and dividing by its
 standard deviation. Invertible.
 
 ```python
-from panelary.preprocessing import scale
+from nogpu.preprocessing import scale
 
 transformer = scale(use_mean=True, use_std=True)
 X_new = X.pipe(transformer).collect()
@@ -109,7 +109,7 @@ numeric column of every entity. **Not** invertible. Supported statistics:
 variation).
 
 ```python
-from panelary.preprocessing import roll
+from nogpu.preprocessing import roll
 
 # Moving averages (MA10, MA30, MA60) and moving sums for a daily panel.
 transformer = roll(
@@ -127,7 +127,7 @@ the first argument: `"mean"`, `"median"`, `"fill"` (mean for floats, median for
 integers), `"ffill"`, `"bfill"`, `"interpolate"`, `"cafe"`, or a constant.
 
 ```python
-from panelary.preprocessing import impute
+from nogpu.preprocessing import impute
 
 X_new = X.pipe(impute(method="ffill")).collect()
 X_new = X.pipe(impute(method=0.0)).collect()        # constant fill
@@ -137,7 +137,7 @@ X_new = X.pipe(impute(method=0.0)).collect()        # constant fill
     Backward fill copies a *later* observation back over a gap, and linear
     interpolation blends the observations on *both* sides of one. Both leak
     look-ahead information and pass silently through cross-validation, so
-    Panelary emits a `LeakageWarning` when you use them. Prefer
+    NoGPU emits a `LeakageWarning` when you use them. Prefer
     `impute(method="cafe")` — the strictly point-in-time, model-based imputer
     described in the [Imputation guide](imputation.md) — or `"ffill"`. Pass
     `allow_leaky=True` to acknowledge the leak and silence the warning (for

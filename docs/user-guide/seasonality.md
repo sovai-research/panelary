@@ -3,17 +3,17 @@
 Seasonality is structure that repeats on a known calendar: a weekly retail
 cycle, a monthly billing cycle, an annual weather cycle. Because the pattern is
 a function of the *timestamp alone*, it can be encoded as ordinary exogenous
-columns — which is exactly what `panelary.seasonality` does. Every helper here
+columns — which is exactly what `nogpu.seasonality` does. Every helper here
 reads only the time column, so none of them can look ahead.
 
 ```python
-from panelary.seasonality import (
+from nogpu.seasonality import (
     add_calendar_effects, add_fourier_terms, add_holiday_effects,
 )
-from panelary.offsets import freq_to_sp
+from nogpu.offsets import freq_to_sp
 ```
 
-Like the rest of [`panelary.preprocessing`](preprocessing.md), these are curried
+Like the rest of [`nogpu.preprocessing`](preprocessing.md), these are curried
 and lazy: call the helper with its parameters, apply it with `X.pipe(...)`, and
 `.collect()` when you are ready.
 
@@ -25,7 +25,7 @@ Given a Polars offset alias, `freq_to_sp` returns the seasonal periods that
 belong to that frequency:
 
 ```python
-from panelary.offsets import freq_to_sp
+from nogpu.offsets import freq_to_sp
 
 freq_to_sp("1mo")   # [12]
 freq_to_sp("1d")    # [7, 365]
@@ -69,7 +69,7 @@ Each is read straight off the time column with the corresponding Polars
 `.dt` accessor and cast to `Categorical`.
 
 ```python
-from panelary.seasonality import add_calendar_effects
+from nogpu.seasonality import add_calendar_effects
 
 # One categorical column "month" with values 1, 2, ..., 12
 X_new = X.pipe(add_calendar_effects(["month"])).collect()
@@ -98,8 +98,8 @@ you get `sin_12_1`, `cos_12_1`, `sin_12_2`, `cos_12_2`, `sin_12_3`, `cos_12_3`
 alongside the original columns.
 
 ```python
-from panelary.offsets import freq_to_sp
-from panelary.seasonality import add_fourier_terms
+from nogpu.offsets import freq_to_sp
+from nogpu.seasonality import add_fourier_terms
 
 sp = freq_to_sp("1mo")[0]                              # 12
 X_new = X.pipe(add_fourier_terms(sp=sp, K=3)).collect()
@@ -114,7 +114,7 @@ package to produce one categorical column per country, named
 `holiday__<CODE>`. Dates with no holiday are null.
 
 ```python
-from panelary.seasonality import add_holiday_effects
+from nogpu.seasonality import add_holiday_effects
 
 # Two categorical columns: "holiday__US" and "holiday__CA"
 north_america = add_holiday_effects(country_codes=["US", "CA"])
@@ -142,7 +142,7 @@ last timestamp of each entity, extend it `fh` steps at frequency `freq`, and
 apply the corresponding transformer to that future index.
 
 ```python
-from panelary.seasonality import make_future_calendar_effects
+from nogpu.seasonality import make_future_calendar_effects
 
 X_future = make_future_calendar_effects(
     idx=y_train.select(entity_col, time_col), attrs=["month"], fh=3, freq="1mo",

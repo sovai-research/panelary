@@ -1,4 +1,4 @@
-"""Kernel-level tests for ``panelary.covariance`` (plan section 7.1).
+"""Kernel-level tests for ``nogpu.covariance`` (plan section 7.1).
 
 Primal = dual, two-pass centring, PSD-ness, the diagonal-plus-low-rank
 algebra of :class:`CovEstimate` against dense linear algebra, and the
@@ -13,10 +13,10 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from panelary.covariance._estimate import METHODS, estimate
-from panelary.covariance._gram import eigen, min_side_gram, window_stats
-from panelary.covariance._nonlinear import lw2020_map, qis_map
-from panelary.covariance._types import CovEstimate, SingularCovarianceError
+from nogpu.covariance._estimate import METHODS, estimate
+from nogpu.covariance._gram import eigen, min_side_gram, window_stats
+from nogpu.covariance._nonlinear import lw2020_map, qis_map
+from nogpu.covariance._types import CovEstimate, SingularCovarianceError
 
 ALL_METHODS = sorted(METHODS)
 INVERTIBLE = [m for m in ALL_METHODS if m not in ("sample", "detone")]
@@ -331,8 +331,8 @@ def test_cov_estimate_is_a_frozen_value() -> None:
 # the shared-helper moves
 # --------------------------------------------------------------------------- #
 def test_psd_repair_moved_with_a_reexport() -> None:
-    import panelary.depend as dp
-    from panelary._internal._linalg import psd_repair
+    import nogpu.depend as dp
+    from nogpu._internal._linalg import psd_repair
 
     assert dp.psd_repair is psd_repair
     bad = np.array([[1.0, 0.9, -0.9], [0.9, 1.0, 0.9], [-0.9, 0.9, 1.0]])
@@ -341,8 +341,8 @@ def test_psd_repair_moved_with_a_reexport() -> None:
 
 
 def test_bai_ng_from_spectrum_matches_bai_ng() -> None:
-    from panelary.reduce._common import prepare_matrix
-    from panelary.reduce._n_factors import (
+    from nogpu.reduce._common import prepare_matrix
+    from nogpu.reduce._n_factors import (
         _bai_ng_from_spectrum,
         _resolve_max_r,
         bai_ng,

@@ -1,4 +1,4 @@
-"""Compaction layer (`panelary.embed.EmbeddingCompressor`) -- a dispatch to `panelary.shape`.
+"""Compaction layer (`nogpu.embed.EmbeddingCompressor`) -- a dispatch to `nogpu.shape`.
 
 Contracts touched: ``leakage_safe`` for the fitted methods (``pca`` / ``svd``
 learn from the rows passed to ``fit`` only; see ``test_embed_leakage.py``) and
@@ -12,10 +12,10 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.embed import EmbeddingCompressor
-from panelary.embed._compress import __doc__ as compress_doc
-from panelary.shape._project import SparseRandomProjection
-from panelary.shape._rsvd import RandomizedPCA
+from nogpu.embed import EmbeddingCompressor
+from nogpu.embed._compress import __doc__ as compress_doc
+from nogpu.shape._project import SparseRandomProjection
+from nogpu.shape._rsvd import RandomizedPCA
 
 E, T = "entity", "time"
 

@@ -1,4 +1,4 @@
-"""RandIntC22: catch24 over random dilated intervals (`panelary.embed.RandIntC22`).
+"""RandIntC22: catch24 over random dilated intervals (`nogpu.embed.RandIntC22`).
 
 Contracts touched: ``leakage_safe`` via trailing windows and the
 ``fit_is_empty = True`` claim (the intervals depend on the window length and
@@ -11,8 +11,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.catch22 import CATCH22_NAMES, catch22_all
-from panelary.embed import RandIntC22
+from nogpu.catch22 import CATCH22_NAMES, catch22_all
+from nogpu.embed import RandIntC22
 
 E, T = "entity", "time"
 

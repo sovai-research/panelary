@@ -7,7 +7,7 @@ finish to cost the same.
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 rng = np.random.default_rng(0)
 hour = np.tile(np.arange(500), 60)
@@ -36,7 +36,7 @@ An A100 at $3.36 an hour would have to finish in 10 ms to cost the same.
 https://nogpu.ai/receipt#v=1&c=0.4089&w=0.3798&d=2026-12-30&p=0.7.0&n=Nightly%20sensors&i=PyraImpute:0.2034:30000:2;PyraDetect:0.2054:30000:2
 ```
 
-Any code can go inside, with or without Panelary. The [Pyra models](pyra/index.md) get a
+Any code can go inside, with or without NoGPU. The [Pyra models](pyra/index.md) get a
 line each, and everything else shares one line.
 
 ## How to read it
@@ -66,9 +66,9 @@ with pn.receipt(cpu_rate=0.04, gpu_rate=1.80):
 ## The link
 
 The link opens the same receipt as a page on nogpu.ai, where you can change the prices or
-pass it on. **Panelary sends nothing.** The numbers stand in the link after the `#`, a part
+pass it on. **NoGPU sends nothing.** The numbers stand in the link after the `#`, a part
 that browsers do not send to the server. The link holds the title, the times, the date, the
-Panelary version, and the name, rows and columns of each model. It holds no data, and no
+NoGPU version, and the name, rows and columns of each model. It holds no data, and no
 prices.
 
 ## Without printing

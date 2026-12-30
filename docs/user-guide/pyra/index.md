@@ -5,13 +5,13 @@ runs on an ordinary CPU, needs no GPU, and has one default setting that is meant
 as it is.
 
 ```bash
-pip install "panelary[pyra]"
+pip install "nogpu[pyra]"
 ```
 
 ```python
 import numpy as np
 import polars as pl
-import panelary as pn
+import nogpu as pn
 
 hour = np.arange(500)
 day = np.sin(2 * np.pi * hour / 24)
@@ -55,7 +55,7 @@ as `pn.pyra.PyraImpute`, for plain arrays and for keeping a fitted model.
 `pn.impute(df, method="pyra")` and `pn.select(df, method="pyra", target=...)` reach two of
 them by the shorter road.
 
-`PyraBoost` also needs CatBoost: `pip install "panelary[pyraboost]"`.
+`PyraBoost` also needs CatBoost: `pip install "nogpu[pyraboost]"`.
 
 ## Something is wrong with a sensor
 

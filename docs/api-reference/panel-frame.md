@@ -1,6 +1,6 @@
 # PanelFrame
 
-`panelary.core.panel_frame` defines **`PanelFrame`**, the type every other part of Panelary
+`nogpu.core.panel_frame` defines **`PanelFrame`**, the type every other part of NoGPU
 speaks. A *panel* is a long-format table indexed by an **entity** (a security, a customer, a
 country) and a **time** axis; each row is one observation of one entity at one time, and the
 remaining columns are features.
@@ -36,7 +36,7 @@ transform, splitter and verifier agrees on what "the past" means without being t
 ## Why a view and not a subclass
 
 Subclassing `polars.LazyFrame` would make every Polars method silently return the wrong type
-and would couple Panelary to Polars internals. Wrapping instead keeps one rule: operations that
+and would couple NoGPU to Polars internals. Wrapping instead keeps one rule: operations that
 *preserve* the panel contract (`select`, `with_columns`, `filter`, `pipe`, `sort_panel`) return
 a `PanelFrame` with the keys carried through, and operations that leave the panel world
 (`collect`, `to_native`) hand you plain Polars. `validate=False` exists for the internal case of
@@ -48,14 +48,14 @@ Fundamentals, estimates and macro series arrive as **vintages**: a value is
 *about* an `event_time` (the fiscal period) and became *known* at a
 `knowledge_time` (the filing), and may later be restated. Joining on the period,
 or taking the latest vintage per period, uses figures nobody had on the date
-being simulated. `panelary.core.asof.asof_join(panel, vintages, ...)` — also
+being simulated. `nogpu.core.asof.asof_join(panel, vintages, ...)` — also
 `PanelFrame.asof_join(vintages, ...)` — gives each panel row `(entity, t)` the
 vintage with the latest `event_time`, and for that period the latest
 `knowledge_time`, among those with `knowledge_time + lag <= t` **and**
 `event_time <= t`:
 
 ```python
-from panelary.core.asof import asof_join
+from nogpu.core.asof import asof_join
 
 pit = asof_join(
     prices,                      # PanelFrame / DataFrame / LazyFrame
@@ -75,7 +75,7 @@ published and returned from then on; a restatement of an *older* period never
 displaces a newer period. `lag` takes the same duration vocabulary as the
 calendar embargo (`int` steps on an integer axis; `"1d"`, `timedelta`, `"2bd"`,
 `BusinessDays` on a temporal one). The column roles default to `event_time` /
-`knowledge_time` — the shape of the `vintages` table `panelary.synth`'s
+`knowledge_time` — the shape of the `vintages` table `nogpu.synth`'s
 `generate_panel` emits.
 
 ## Stability
@@ -83,7 +83,7 @@ calendar embargo (`int` steps on an integer axis; `"1d"`, `timedelta`, `"2bd"`,
 `PanelFrame` is **not** marked experimental in the source; the only "experimental" marker in
 the repository is a historical line in `CHANGELOG.md` under `[0.2.0]` (`Added — panel core
 (shipped in-repo, experimental)`), describing when the panel core first landed in a release
-that was never published to PyPI. That said, Panelary is still `0.x`: the constructor contract
+that was never published to PyPI. That said, NoGPU is still `0.x`: the constructor contract
 above (entity/time validation, laziness, `feature_cols`) is settled and widely depended on
 internally, but no formal stability guarantee applies before `1.0.0`.
 
@@ -96,6 +96,6 @@ internally, but no formal stability guarantee applies before `1.0.0`.
 
 ## API
 
-::: panelary.core.panel_frame
+::: nogpu.core.panel_frame
 
-::: panelary.core.asof
+::: nogpu.core.asof

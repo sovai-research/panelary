@@ -8,9 +8,9 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary import PanelFrame
-from panelary.pyra import PyraChange
-from panelary.pyra import change as pyra_change
+from nogpu import PanelFrame
+from nogpu.pyra import PyraChange
+from nogpu.pyra import change as pyra_change
 
 
 def recording(name: str) -> np.ndarray:

@@ -20,15 +20,15 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from panelary.core import PanelFrame
-from panelary.econ.features import (
+from nogpu.core import PanelFrame
+from nogpu.econ.features import (
     HARModel,
     daily_realized_measures,
     har_features,
     intraday_realized_measures,
 )
-from panelary.econ.features._common import entity_arrays, ols
-from panelary.testing import assert_no_train_test_leak
+from nogpu.econ.features._common import entity_arrays, ols
+from nogpu.testing import assert_no_train_test_leak
 
 _MU1_SQ_INV = np.pi / 2.0
 
@@ -349,7 +349,7 @@ def test_harq_matches_an_independent_fit() -> None:
 def test_harq_centring_is_a_reparametrisation(monkeypatch: pytest.MonkeyPatch) -> None:
     """A different centre moves beta_d, not the forecasts (the regressors span
     the same space), so the frozen training centre only fixes interpretation."""
-    from panelary.econ.features import _harrv
+    from nogpu.econ.features import _harrv
 
     df = _daily_panel(300)
     panel = PanelFrame(df, entity="entity", time="time")

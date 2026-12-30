@@ -10,9 +10,9 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from panelary.covariance._estimate import estimate
-from panelary.covariance._gram import window_stats
-from panelary.covariance._rmt import mp_edges, mp_fit, tw_edge
+from nogpu.covariance._estimate import estimate
+from nogpu.covariance._gram import window_stats
+from nogpu.covariance._rmt import mp_edges, mp_fit, tw_edge
 
 
 def _mp_cdf(x: np.ndarray, q: float, sigma2: float = 1.0) -> np.ndarray:

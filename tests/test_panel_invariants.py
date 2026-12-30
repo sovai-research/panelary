@@ -1,7 +1,7 @@
 """Property-based and golden tests for PanelFrame invariants.
 
 These exercise the *correctness-by-construction* core in
-``panelary.core.panel_frame`` only. They require no compiled Rust
+``nogpu.core.panel_frame`` only. They require no compiled Rust
 extension (pure-Python Phase-1 core).
 
 The last section is a bug report with assertions: ``panel_safe`` says
@@ -21,7 +21,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from panelary.core.panel_frame import PanelFrame, PanelOrderWarning, as_panel
+from nogpu.core.panel_frame import PanelFrame, PanelOrderWarning, as_panel
 
 # --------------------------------------------------------------------------- #
 # Hypothesis strategies for small synthetic panels

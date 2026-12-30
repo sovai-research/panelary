@@ -1,4 +1,4 @@
-"""Cross-sectional mode (`panelary.embed.CrossSectionalEmbedder`, `procrustes_rotation`).
+"""Cross-sectional mode (`nogpu.embed.CrossSectionalEmbedder`, `procrustes_rotation`).
 
 Contracts touched: ``is_cross_sectional`` (every per-date fit sees only that
 date's rows), ``panel_safe = False`` by design, ``leakage_safe`` (alignment
@@ -14,8 +14,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-from panelary.embed import CrossSectionalEmbedder, procrustes_rotation
-from panelary.embed._xs import _standardise
+from nogpu.embed import CrossSectionalEmbedder, procrustes_rotation
+from nogpu.embed._xs import _standardise
 
 E, T = "entity", "time"
 

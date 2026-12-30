@@ -6,8 +6,8 @@ import numpy as np
 import polars as pl
 import pytest
 
-import panelary.depend as dp
-from panelary.depend._lag import adjust_pvalues
+import nogpu.depend as dp
+from nogpu.depend._lag import adjust_pvalues
 
 
 def _lead_lag(

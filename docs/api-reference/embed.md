@@ -24,7 +24,7 @@ ports were not read (see `NOTICE`).
 | `CrossRocket` | expansion (per date) | random permutation-equivariant operators across entities |
 | `CrossSectionalEmbedder` | per-date mode | per-date PCA with required cross-date alignment |
 | `procrustes_rotation` | per-date mode | the orthogonal Procrustes aligner |
-| `EmbeddingCompressor` | compaction | `srp \| pca \| svd \| none`, dispatching to `panelary.shape` |
+| `EmbeddingCompressor` | compaction | `srp \| pca \| svd \| none`, dispatching to `nogpu.shape` |
 | `PreValidatedRidge` | probe | ridge with exact leave-one-out / purged-fold penalty choice; refuses `alpha=0` |
 | `reversal_check`, `mechanical_baseline`, `naive_baselines`, `null_panel`, `null_distribution`, `baseline_report` | guardrails | the section-5 diagnostics |
 | `EmbeddingState`, `Embedder` | contract | serialisable state; structural protocol |
@@ -39,4 +39,4 @@ ports were not read (see `NOTICE`).
 
 ## API
 
-::: panelary.embed
+::: nogpu.embed
