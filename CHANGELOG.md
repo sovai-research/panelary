@@ -19,6 +19,14 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+### Added — docs
+
+- [Repair a broken line, seven ways](https://sovai-research.github.io/panelary/user-guide/pyra/repair/):
+  recipes that put the `pn.pyra` models together to mend a missing, wrong, stuck, shaking,
+  moved, cut-off or torn-off line. You can try all seven in your browser.
+- The guides for finding changes, forecasting and watching a stream let you try the model
+  in your browser.
+
 ## [0.7.0] — 2026-12-30
 
 ### Added — `pn.receipt`: what did that cost?

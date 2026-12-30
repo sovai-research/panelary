@@ -57,6 +57,12 @@ them by the shorter road.
 
 `PyraBoost` also needs CatBoost: `pip install "panelary[pyraboost]"`.
 
+## Something is wrong with a sensor
+
+[Repair a broken line, seven ways](repair.md) puts five of these models together: a missing
+piece, a wrong reading, a sensor that sticks, shakes or was moved, tops that are cut off, and
+an end that never came. You can break the line yourself, in your browser.
+
 ## What does it cost?
 
 Put a run inside `with pn.receipt():`. It prints what the processor time costs, with a line
