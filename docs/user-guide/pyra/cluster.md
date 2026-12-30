@@ -7,6 +7,13 @@ ordinary CPU and need `pip install 'panelary[pyra]'`.
 Use them to find stocks that trade alike, shops with the same rhythm, or customers
 with similar numbers, when nobody has labelled the groups for you.
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/sort" title="Shuffle six weeks of days and let PyraCluster sort them" loading="lazy" width="100%" height="1060" style="border: 0"></iframe>
+
+This is PyraCluster itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/sort).
+On a table this small k-means is enough, and the chart says so.
+
 ## A panel: who moves together?
 
 ```python

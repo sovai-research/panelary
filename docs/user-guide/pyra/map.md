@@ -13,6 +13,12 @@ and SciPy. How it compares with other methods is measured at
 pip install 'panelary[pyra]'
 ```
 
+## Try it here
+
+<iframe src="https://nogpu.ai/embed/map" title="Scatter two weeks of hours and let PyraMap put them in order" loading="lazy" width="100%" height="1000" style="border: 0"></iframe>
+
+This is PyraMap itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/map).
+
 ## Map the entities of a panel
 
 `pn.pyra.map` draws one point per entity, from the entity's last row at or before a

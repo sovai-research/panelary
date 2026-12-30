@@ -12,9 +12,11 @@ It needs SciPy: `pip install "panelary[pyra]"`.
 
 ## Try it here
 
-<iframe src="https://nogpu.ai/embed/end" title="Tear off the end of a line and let PyraForecast continue it" loading="lazy" width="100%" height="870" style="border: 0"></iframe>
+<iframe src="https://nogpu.ai/embed/week" title="Tear off the end of a line and let PyraForecast continue it" loading="lazy" width="100%" height="840" style="border: 0"></iframe>
 
-This is PyraForecast itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/end).
+This is PyraForecast itself, running in your browser. Nothing you do there is sent anywhere. [Open it on its own page](https://nogpu.ai/embed/week).
+The line comes from a clinic that shuts at the weekend, so there is a rhythm to learn. Where there is none, a
+forecast may add little: [on this other line](repair.md#the-end-is-missing) it only ties with repeating the last day.
 
 ## Example
 
