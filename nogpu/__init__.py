@@ -27,7 +27,7 @@ from nogpu.namespaces import ts as _ts
 from nogpu.registry import FeatureRegistry, FeatureSpec, register_feature, registry
 
 #: Kept in step with ``[project] version`` in ``pyproject.toml``.
-__version__ = "0.8.0"
+__version__ = "0.8.1"
 
 # Load the three lightweight package initializers before binding the verbs.
 # Otherwise a later `import nogpu.select` replaces the callable on its parent.
