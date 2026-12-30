@@ -126,6 +126,8 @@ def _array(
         # Slice before inferring types from Python sequences. Even the type of
         # an as-yet unobserved value must not influence a training snapshot.
         cutoff_expr(pl.Int64(), as_of)
+        if isinstance(as_of, pl.Series):
+            as_of = as_of.item()
         axis = time_axis if time_axis is not None else int(ndim == 3 or kind == "panel")
         mask = [slice(None)] * ndim
         mask[axis] = slice(max(0, floor(as_of) + 1))
@@ -185,6 +187,22 @@ def _clock(frame: pl.DataFrame, key: str) -> pl.DataFrame:
 
 def cutoff_expr(dtype: pl.DataType, as_of: Any) -> pl.Expr:
     """Make an inclusive cutoff literal without casting a clock to lower precision."""
+    if isinstance(as_of, pl.Series):
+        # An internal forecast replay may have a nanosecond origin. Converting
+        # that instant to Python datetime would silently truncate the cutoff.
+        if len(as_of) != 1 or as_of.null_count():
+            raise ValueError("An origin must contain one non-null clock value")
+        if isinstance(as_of.dtype, pl.Datetime):
+            if dtype not in (pl.Date, pl.Datetime):
+                raise ValueError("as_of must match the date or timestamp clock")
+            zone = dtype.time_zone if isinstance(dtype, pl.Datetime) else None
+            if bool(zone) != bool(as_of.dtype.time_zone):
+                raise ValueError(
+                    "as_of and the time column must agree on time zone awareness"
+                )
+            origin = pl.lit(as_of).first()
+            return origin.dt.convert_time_zone(zone) if zone else origin
+        as_of = as_of.item()
     if isinstance(as_of, np.datetime64):
         as_of = str(as_of)
     elif isinstance(as_of, np.generic):
@@ -255,6 +273,151 @@ def _visible(
     return frame
 
 
+def _records(data: Any) -> bool:
+    return (
+        isinstance(data, Sequence) and bool(len(data)) and isinstance(data[0], Mapping)
+    )
+
+
+def _training_rows(p: Prepared, target: str, as_of: Any) -> pl.DataFrame:
+    """Use the estimator's exact decision, release and nonmissing-label checks."""
+    from ._tabular import _training
+
+    try:
+        return _training(p, target, as_of)
+    except ValueError as exc:
+        # Retain the inspection API's empty-profile diagnostic.
+        if p.known_at and str(exc).startswith("No "):
+            raise ValueError(f"No labels are visible at this cutoff. {exc}") from exc
+        raise
+
+
+def _raw_frame(
+    data: Any,
+    *,
+    task: str,
+    entity: str | None = None,
+    time: str | None = None,
+    available_at: str | None = None,
+    known_at: str | None = None,
+    as_of: Any = None,
+    kind: str | None = None,
+    target: str | None = None,
+) -> pl.DataFrame:
+    """Infer raw Python features only after choosing the visible row positions.
+
+    A single future string can turn a numeric column into text. Resolve the
+    clocks on a key-only frame first, then gather the original Python values.
+    Use the same resolver for revision ties, time zones and synthetic steps.
+    """
+    columnar = isinstance(data, Mapping)
+    if as_of is None and target is None:
+        if columnar:
+            return pl.DataFrame(data, strict=False)
+        return pl.from_dicts(list(data), infer_schema_length=None, strict=False)
+
+    def is_column(value: Any) -> bool:
+        return isinstance(value, (Sequence, np.ndarray, pl.Series)) and not isinstance(
+            value, (str, bytes)
+        )
+
+    if columnar:
+        names = set(data)
+        sizes = {len(v) for v in data.values() if is_column(v)}
+        if len(sizes) > 1:
+            raise ValueError("All input columns must have the same length")
+        size = next(iter(sizes), 1)
+    else:
+        size = len(data)
+        names = set(data[0])
+        if as_of is not None and any(row.keys() != names for row in data):
+            # Sparse records can add *or omit* key fields in the future.
+            # Establish visibility using shared clocks before inferring IDs.
+            for explicit, aliases in ((time, _TIMES), (available_at, _KNOWN)):
+                shared = set(data[0])
+                for row in data:
+                    shared.intersection_update(row)
+                candidates = [
+                    c
+                    for c in shared
+                    if c.lower() in aliases
+                    and c != known_at
+                    and not (task in _PER_ROW and c == "known_at")
+                ]
+                key = explicit or (candidates[0] if len(candidates) == 1 else None)
+                if key is None or key not in shared:
+                    continue
+                clocks = _clock(
+                    pl.DataFrame({"at": [row[key] for row in data]}, strict=False), "at"
+                )
+                eligible = clocks.select(
+                    pl.col("at") <= cutoff_expr(clocks.schema["at"], as_of)
+                ).to_series()
+                data = [row for row, keep in zip(data, eligible, strict=True) if keep]
+                if not data:
+                    raise ValueError("No rows are visible at this cutoff")
+            names = set(data[0])
+            size = len(data)
+        for row in data:
+            names.intersection_update(row)
+
+    def field(name: str) -> Any:
+        return data[name] if columnar else [row.get(name) for row in data]
+
+    keys = {c for c in (entity, time, available_at, known_at, target) if c is not None}
+    keys.update(c for c in names if c.lower() in _ENTITIES | _KNOWN | _TIMES)
+    if time is None and kind != "table" and not any(c.lower() in _TIMES for c in keys):
+        # Datetime columns can also provide an unnamed clock.
+        for name in names:
+            if name not in keys:
+                values = field(name)
+                first = (
+                    next((v for v in values if v is not None), None)
+                    if is_column(values)
+                    else values
+                )
+                if isinstance(first, (date, np.datetime64)):
+                    keys.add(name)
+    marker = "__row"
+    while marker in keys:
+        marker = "_" + marker
+    projection = {
+        name: field(name)
+        for name in sorted(keys)
+        if (name in data if columnar else any(name in row for row in data))
+    }
+    projection[marker] = range(size)
+    key_frame = pl.DataFrame(projection, strict=False)
+    selected = prepare(
+        key_frame,
+        task=task,
+        columns=marker,
+        entity=entity,
+        time=time,
+        kind=kind,
+        as_of=as_of,
+        available_at=available_at,
+        known_at=known_at,
+    )
+    visible = selected.frame
+    if target is not None:
+        if target not in key_frame:
+            raise ValueError(f"Unknown target column {target!r}")
+        visible = _training_rows(selected, target, as_of)
+    indices = visible[marker].sort().to_list()
+    if not columnar:
+        return pl.from_dicts(
+            [data[i] for i in indices], infer_schema_length=None, strict=False
+        )
+
+    def take(values: Any) -> Any:
+        if isinstance(values, (np.ndarray, pl.Series)):
+            return values[indices]
+        return [values[i] for i in indices] if is_column(values) else values
+
+    return pl.DataFrame({c: take(v) for c, v in data.items()}, strict=False)
+
+
 def prepare(
     data: Any,
     *,
@@ -310,8 +473,17 @@ def prepare(
         frame = data
     elif isinstance(data, pl.LazyFrame):
         frame = data.collect()
-    elif isinstance(data, Mapping):
-        frame = pl.DataFrame(data, strict=False)
+    elif isinstance(data, Mapping) or _records(data):
+        frame = _raw_frame(
+            data,
+            task=task,
+            entity=entity,
+            time=time,
+            kind=kind,
+            as_of=as_of,
+            available_at=available_at,
+            known_at=known_at,
+        )
     elif type(data).__module__.split(".")[0] == "pandas" and type(data).__name__ in (
         "DataFrame",
         "Series",
@@ -321,15 +493,12 @@ def prepare(
     elif isinstance(data, (np.ndarray, Sequence)) and not isinstance(
         data, (str, bytes)
     ):
-        if isinstance(data, Sequence) and len(data) and isinstance(data[0], Mapping):
-            frame = pl.from_dicts(list(data), infer_schema_length=None, strict=False)
-        else:
-            array = True
-            if any(x is not None for x in (entity, time, available_at, known_at)):
-                raise ValueError(
-                    "Use time_axis= and kind= for arrays, or pass a named table"
-                )
-            frame, kind, entity, temporal = _array(data, task, kind, time_axis, as_of)
+        array = True
+        if any(x is not None for x in (entity, time, available_at, known_at)):
+            raise ValueError(
+                "Use time_axis= and kind= for arrays, or pass a named table"
+            )
+        frame, kind, entity, temporal = _array(data, task, kind, time_axis, as_of)
     else:
         from nogpu.core.panel_frame import PanelFrame
 
@@ -519,12 +688,14 @@ def inspect(
     ----------
     data
         Input to inspect. Use the training fold only, or give its inclusive
-        as_of cutoff. Repeat per fold. Without a cutoff all rows are used.
+        as_of cutoff. Repeat per fold. Without a cutoff all rows are used
+        except unlabelled query rows for supervised tasks with a target.
     task
         Model task. For example, a matrix holds channels over time for
         forecast and independent samples for cluster.
     target
-        Supervised outcome to omit from all feature statistics.
+        Supervised outcome to omit from all feature statistics. For predict
+        and select, only rows eligible to train the model are summarised.
     **kwargs
         The same keys, column selection, time axis, cutoff and publication
         clock as prepare.
@@ -540,11 +711,21 @@ def inspect(
     >>> inspect([2, 4, 100], as_of=1)["profile"]["value"]["mean"]
     3.0
     """
+    supervised = target is not None and task in ("predict", "select")
+    if supervised and (isinstance(data, Mapping) or _records(data)):
+        data = _raw_frame(
+            data,
+            task=task,
+            target=target,
+            **{k: v for k, v in kwargs.items() if k not in ("columns", "time_axis")},
+        )
     prepared = prepare(data, task=task, **kwargs)
     frame = prepared.frame
     if target is not None and target not in frame:
         raise ValueError(f"Unknown target column {target!r}")
-    if prepared.known_at:
+    if supervised and target is not None:
+        frame = _training_rows(prepared, target, kwargs.get("as_of"))
+    elif prepared.known_at:
         # Keep query rows in prepare(). The training profile is narrower:
         # labels must already have been released at the evaluation cutoff.
         release = prepared.known_at

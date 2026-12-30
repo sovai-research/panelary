@@ -244,3 +244,90 @@ def test_profile_uses_only_released_training_labels_while_prepare_retains_querie
     assert report["profile"]["feature"]["mean"] == 1
     with pytest.raises(ValueError, match="No labels"):
         inspect(frame.tail(2), target="outcome", **config)
+
+
+@pytest.mark.parametrize("future", [1.5, "not measured", {"future": "only"}])
+def test_raw_column_types_are_inferred_at_the_forecast_origin(future):
+    from nogpu import ng
+
+    before = {"time": list(range(30)), "sales": list(range(30))}
+    after = {"time": list(range(31)), "sales": [*range(30), future]}
+    with pytest.warns(UserWarning, match="single entity"):
+        ng.audit(before, after, task="forecast", as_of=24, horizon=3)
+
+
+def test_record_keys_and_superseded_revisions_cannot_change_the_visible_schema():
+    visible = [
+        {"time": 1, "posted": 1, "x": 3},
+        {"time": 2, "posted": 3, "x": 4},
+    ]
+    altered = [
+        {"time": 4, "posted": 4, "x": "later", "timestamp": 12, "extra": 1.5},
+        visible[0],
+        {"time": 2, "posted": 2, "x": "stale", "retired": 12},
+        visible[1],
+        {"time": 1, "posted": 9, "x": 2.5, "id": "new"},
+    ]
+    options = {"task": "forecast", "available_at": "posted", "as_of": 3}
+    assert inspect(visible, **options) == inspect(altered, **options)
+    assert prepare(visible, **options).frame.equals(prepare(altered, **options).frame)
+
+
+@pytest.mark.parametrize("task", ["predict", "select"])
+@pytest.mark.parametrize("table", [True, False])
+def test_training_summary_matches_labelled_rows_and_prepare_keeps_queries(task, table):
+    raw = {
+        "x": [1.0, 2.0, 3.0, 999999.0, 1000000.0],
+        "y": [1.0, 1.0, 2.0, None, np.nan],
+    }
+    options = {"task": task}
+    if not table:
+        raw.update(time=[1, 2, 3, 4, 5], released=[2, 3, 4, 5, 6])
+        options.update(known_at="released", as_of=6)
+    for data in (raw, pl.DataFrame(raw), pl.DataFrame(raw).to_dicts()):
+        assert prepare(data, **options).frame.height == 5
+        report = inspect(data, target="y", **options)
+        assert report["rows"] == 3
+        assert report["profile"]["x"]["mean"] == 2.0
+
+
+def test_raw_query_features_cannot_change_training_types_or_columns():
+    records = [{"x": 1, "y": 1}, {"x": 2, "y": 0}]
+    queries = [{"x": "unlabelled", "unknown": 42, "y": None}]
+    options = {"task": "predict", "target": "y"}
+    assert inspect(records, **options) == inspect(records + queries, **options)
+
+
+def test_dated_profile_respects_training_decision_and_publication_times():
+    frame = pl.DataFrame(
+        {
+            "time": [1, 2, 3],
+            "posted": [2, 4, 3],
+            "x": [1, 100, 200],
+            "y": [1, 2, 3],
+        }
+    )
+    report = inspect(frame, task="select", target="y", known_at="posted", as_of=3)
+    assert report["rows"] == 1
+    assert report["profile"]["x"]["mean"] == 1
+
+
+def test_replaying_a_timestamp_preserves_nanoseconds_and_checks_singleton_origins():
+    ticks = pl.Series("time", [1, 2, 3]).cast(pl.Datetime("ns"))
+    frame = pl.DataFrame({"time": ticks, "x": [1, 2, 3]})
+    snapshot = prepare(frame, task="forecast", as_of=ticks.slice(1, 1))
+    assert snapshot.frame["x"].to_list() == [1, 2]
+    with pytest.raises(ValueError, match="one non-null"):
+        prepare(frame, task="forecast", as_of=ticks)
+
+
+def test_future_records_cannot_remove_a_panel_key_or_change_its_role():
+    rows = [
+        {"id": "a", "time": 1, "published_at": 1, "x": 1},
+        {"id": "b", "time": 1, "published_at": 1, "x": 2},
+    ]
+    later = [{"time": 99, "x": "unknown", "ticker": 7}]
+    delayed = [{"time": 1, "published_at": 99, "x": 0}]
+    options = {"task": "forecast", "as_of": 5}
+    assert inspect(later + rows, **options) == inspect(rows, **options)
+    assert inspect(rows + delayed, **options) == inspect(rows, **options)
