@@ -45,9 +45,23 @@ event summaries, frozen lag models and text features.
 
 `ng.forecast` uses the default in the installed release. `ng.forecast_a`
 keeps the first generation. The same choice is available for every model.
-The library recognises the structure of the data now. Switching models based
-on that structure needs independent evidence that the switch helps. We
-keep the default fixed until we have it.
+Try [adaptive selection](https://sovai-research.github.io/nogpu/selection/)
+for forecasting, imputation or prediction. The default stays fixed until
+a policy improves on independent comparisons including selection cost.
+
+```python
+from nogpu import ng
+
+data = [2, 10, 5, 7] * 18 + list(range(60))
+profile = ng.profile(data, task="forecast", as_of=71)
+out, plan = ng.run(data, task="forecast", as_of=71, horizon=3, policy="adaptive")
+print(profile["profile"]["value"]["period"])  # 4
+print(plan["selection"]["selected"])           # seasonal
+```
+
+`as_of=71` includes the first 72 observations. Later data cannot
+inform this decision. Use `available_at` for reports with a publication
+delay and `known_at` for the release of supervised labels.
 
 | Automatic | Pin Generation A | CPU model |
 | --- | --- | --- |

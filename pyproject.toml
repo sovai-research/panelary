@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nogpu"
-version = "0.9.0"
+version = "0.10.0"
 description = "CPU models for series, tables and panels with automatic input detection and reproducible model selection."
 requires-python = ">=3.10"
 authors = [{ name = "Sov.ai", email = "research@sov.ai" }]

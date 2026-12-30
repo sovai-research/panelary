@@ -1,6 +1,6 @@
 # NoGPU
 
-CPU models for series, tables and panels. Current distribution nogpu 0.9.0.
+CPU models for series, tables and panels. Current distribution nogpu 0.10.0.
 Install with `pip install nogpu`. Use `from nogpu import ng`.
 Example: `ng.forecast([3, 5, 4, 6, 7, 5, 6], horizon=2)`.
 Call `ng.models()` for the installed policy and `ng.inspect(data)` for the input layout.
@@ -10,7 +10,14 @@ Clustering and maps require nogpu[pyra]. Predict requires nogpu[pyraboost].
 Use monitor for live alerts. Detect and change read the whole visible recording.
 For dated supervised fits, pass as_of and known_at. For delayed features use available_at.
 Use `ng.plan(data, task="forecast", horizon=12)` then `ng.execute(plan, data)`.
-The installed policy is fixed per task. Never select on the evaluation period.
+The default is fixed per task. Never select on the evaluation period.
+Use ng.profile(data, task="forecast", as_of=...) for diagnostics at a cutoff.
+Forecast, impute and predict accept policy="adaptive" for historical comparisons.
+result, plan = ng.run(data, task="forecast", policy="adaptive", horizon=3)
+Inspect plan["selection"] for the selected method, matched scores and work.
+Treat adaptive plan and recommend as model fits. Keep plan contents local.
+https://sovai-research.github.io/nogpu/profile/
+https://sovai-research.github.io/nogpu/selection/
 
 The optional calls ng.calibrate_forecast, ng.fit_lags, ng.fill_history,
 ng.score_trajectory, ng.history_features, ng.text_features, ng.token_head and
@@ -61,7 +68,7 @@ Each workflow stage has one top-level verb on the `pn` namespace, fronting the s
 - Expression namespaces: operators are called as `pl.col(...).<namespace>.<name>(...)` across the `panel`, `xs`, `ts` and `catch22` namespaces. The expression forms carry no grouping of their own: add `.over(entity)` after `.panel` and `.ts` operators, and `.over(time)` after `.xs` operators. The frame forms (`df.panel.<op>`, `df.xs.<op>`) take the key as a required `over=`. Typed `.pyi` stubs for `.panel` and `.xs` ship in the wheel.
 - Operator registry: `pn.registry` holds a `FeatureSpec` per operator recording signature, input/output shape, tier, `panel_safe`/`leakage_safe` flags, and provenance/license. `registry.to_records()` serialises it, `registry.to_llms_txt()` renders a machine-readable operator catalogue, and `registry.audit()` checks that every operator is permissively licensed. 79 operators are registered by `import nogpu` (`ts`=47, `xs`=11, `econ`=8, `factor`=4, `panel`=4, `label`=3, `sample`=2); `nogpu.shape` registers 10 more on first use, `nogpu.covariance` 8 and `nogpu.evolve` 52.
 
-## Shipped modules (0.9.0)
+## Shipped modules (0.10.0)
 
 - `pn.core` — the correctness kernel: `PanelFrame`, leak-safe `Pipeline`, `PanelTransformer`/`PanelEstimator` protocols, purged model selection.
 - `pn.transform` — panel-native, leak-safe preprocessing transformers: `TimeSeriesScaler`, `CrossSectionalScaler`, `CrossSectionalRank`, `Neutralize`, `FracDiff`.

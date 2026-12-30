@@ -22,6 +22,10 @@ extension was dropped in 0.4.0 and the distribution is a single universal
   A new default needs independent comparisons against the current release,
   including failures and selection cost. Profile only what was visible at
   the cutoff. Replay changed futures in `tests/test_ng_release.py`.
+- `ng.run` shares the fit and selection record. Adaptive forecast, impute
+  and predict are opt-in. Compare only earlier released observations and
+  preserve A under weak evidence. Test altered futures, exact replay and
+  work counts for any change. See `docs/selection.md`.
 - **Version.** `[project] version` in `pyproject.toml` and `__version__` in
   `nogpu/__init__.py` must agree. `llms.txt` states it too.
 - Requires Python **>=3.10**. The only mandatory runtime dependencies are `numpy`

@@ -19,6 +19,18 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+## [0.10.0] — Causal profiles and local model selection
+
+- Inspect training histories with `ng.profile`. Check missingness, zeros,
+  trend, periodicity and differences across entities at the decision cutoff.
+- Compare forecasts, fills or supervised predictors using
+  `policy="adaptive"`. Opt in separately for each call. Existing defaults
+  and pinned Generation A models stay in place.
+- Return a result with its replayable plan using `ng.run`. Adaptive plans
+  include validation evidence, the chosen method and work counts.
+- Cut raw tensors before inferring value types. Isolate training data from
+  query types, hide category dictionaries and keep nanosecond workflow cutoffs.
+
 ## [0.9.0] — Explicit cutoffs and CPU options
 
 - Reconstruct event revisions separately for every decision. Keep

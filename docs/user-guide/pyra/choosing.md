@@ -23,7 +23,10 @@ competing package gets a generation letter.
 | `ng.change()` | `ng.change_a()` | `ng.change_b()` | `ng.change_c()` |
 | `ng.monitor()` | `ng.monitor_a()` | `ng.monitor_b()` | `ng.monitor_c()` |
 
-The automatic choice is fixed per task for this release. A future release
+The automatic choice stays fixed unless you opt in to
+[adaptive selection](../../selection.md) for forecasting, imputation
+or prediction. Inspect [the eligible history](../../profile.md)
+before comparing models. A future release
 can promote a successor without changing the pinned call. A rule for short
 series, long seasonal histories or heterogeneous panels must first beat
 the fixed default on independent sources, including the cost of inspecting the

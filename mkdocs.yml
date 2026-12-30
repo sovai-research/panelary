@@ -52,6 +52,9 @@ nav:
   - Home: index.md
   - Installation: installation.md
   - Automatic inputs and plans: automatic.md
+  - Profile a training snapshot: profile.md
+  - Adaptive model selection: selection.md
+  - Adaptive prediction: predict-choice.md
   - CPU models with explicit cutoffs: cpu-options.md
   - Panel workflows: panels.md
   - Panel quickstart: quickstart.md
