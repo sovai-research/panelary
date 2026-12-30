@@ -10,7 +10,7 @@ import polars as pl
 import pytest
 
 from nogpu._inputs import describe, inspect, prepare
-from panelary.core.panel_frame import PanelFrame
+from nogpu.core.panel_frame import PanelFrame
 
 
 @pytest.mark.parametrize(

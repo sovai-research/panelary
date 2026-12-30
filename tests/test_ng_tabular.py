@@ -11,7 +11,7 @@ import pytest
 from polars.testing import assert_frame_equal
 
 from nogpu import _tabular as ng
-from panelary import pyra
+from nogpu import pyra
 
 
 def _panel() -> pl.DataFrame:

@@ -331,7 +331,7 @@ def prepare(
                 )
             frame, kind, entity, temporal = _array(data, task, kind, time_axis, as_of)
     else:
-        from panelary.core.panel_frame import PanelFrame
+        from nogpu.core.panel_frame import PanelFrame
 
         if not isinstance(data, PanelFrame):
             raise TypeError("Expected a series, array, table or PanelFrame")

@@ -1,0 +1,144 @@
+"""Compile a serializable, local-only decision against eligible observations."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Callable
+from datetime import date
+from importlib import metadata, util
+from inspect import signature
+from typing import Any
+
+import numpy as np
+import polars as pl
+
+from . import __version__
+from ._inputs import inspect, prepare
+from ._tabular import _candidates, _training
+
+_KEYS = {
+    "entity",
+    "time",
+    "columns",
+    "as_of",
+    "available_at",
+    "known_at",
+    "time_axis",
+    "kind",
+}
+
+
+def snapshot(data: Any) -> Any:
+    if isinstance(data, pl.LazyFrame):
+        return data.collect()
+    from .core.panel_frame import PanelFrame
+
+    if isinstance(data, PanelFrame):
+        return PanelFrame(data.collect(), entity=data.entity_col, time=data.time_col)
+    return data
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, np.generic):
+        return value.item()
+    raise TypeError("Plans require JSON settings, dates and scalar values")
+
+
+def differences(old: Any, new: Any, path: str = "") -> list[str]:
+    if isinstance(old, dict) and isinstance(new, dict):
+        fields = []
+        for key in sorted(old.keys() | new.keys()):
+            name = f"{path}.{key}" if path else key
+            if key not in old or key not in new:
+                fields.append(name)
+            else:
+                fields.extend(differences(old[key], new[key], name))
+        return fields
+    return [] if old == new and type(old) is type(new) else [path]
+
+
+def _digest(frame: pl.DataFrame) -> str:
+    # Row order matters. Hash only the selected, visible values. Polars' row
+    # hash is version-specific, so the version also participates in the plan.
+    h = hashlib.sha256(str(frame.schema).encode())
+    h.update(frame.hash_rows(seed=0).to_numpy().tobytes())
+    return h.hexdigest()
+
+
+def compile_plan(
+    data: Any,
+    task: str,
+    options: dict[str, Any],
+    entry: tuple[Callable[..., Any], str, str, str | None],
+) -> dict[str, Any]:
+    func, model, scope, extra = entry
+    if options.get("new_data") is not None:
+        raise ValueError("Plans need prediction rows in data, without their labels")
+    if scope == "retrospective" and options.get("live"):
+        raise ValueError("Retrospective task. For live alerts use monitor.")
+    signature(func).bind(data, **options)
+    options = json.loads(json.dumps(options, allow_nan=False, default=_plain))
+    data = snapshot(data)
+    keys = {k: v for k, v in options.items() if k in _KEYS}
+    if options.get("column") is not None:
+        if keys.get("columns") is not None:
+            raise ValueError("Choose column or columns")
+        keys["columns"] = options["column"]
+    target = options.get("target")
+    p = prepare(data, task=task, **keys)
+    view = inspect(data, task=task, target=target, **keys)
+    names = p.columns
+    labels = None
+    if scope == "training":
+        names = _candidates(p, options["target"], keys.get("columns"))
+        train = _training(p, options["target"], keys.get("as_of"))
+        labels = _digest(train.select(p.entity, p.time, options["target"]))
+    if (
+        options.get("live")
+        and p.available_at
+        and (p.frame[p.available_at] > p.frame[p.time]).any()
+    ):
+        raise ValueError("Delayed reports require replay at each decision date")
+    if task == "forecast":
+        for key in ("horizon", "season"):
+            value = options.get(key, 1)
+            if type(value) is not int or value < 1:
+                raise ValueError(f"{key} must be a positive integer")
+    values = _digest(p.frame.select([p.entity, p.time, *names]))
+    versions: dict[str, str | None] = {
+        "nogpu": __version__,
+        "numpy": np.__version__,
+        "polars": pl.__version__,
+    }
+    optional = ["scipy"] if task in {"forecast", "cluster", "reduce", "predict"} else []
+    if task == "predict":
+        optional.extend(["catboost", "pandas"])
+    for module in optional:
+        versions[module] = (
+            metadata.version(module) if util.find_spec(module) is not None else None
+        )
+    missing = [m for m in optional if versions[m] is None] if extra else []
+    choice = {
+        "call": func.__name__,
+        "model": model,
+        "scope": scope,
+        "extra": extra,
+        "missing": missing,
+        "reason": "Fixed default in the installed release. No data-dependent switch has qualified.",
+    }
+    decision = {
+        "task": task,
+        "options": options,
+        "selection": choice,
+        "input": view,
+        "values": values,
+        "training": labels,
+        "versions": versions,
+    }
+    decision["signature"] = hashlib.sha256(
+        json.dumps(decision, sort_keys=True, allow_nan=False).encode()
+    ).hexdigest()
+    return decision

@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from panelary._internal._meter import billed, note_size
+from nogpu._internal._meter import billed, note_size
 
 from ._inputs import Prepared, cutoff_expr, prepare
 
@@ -82,7 +82,7 @@ def cluster_a(
     >>> ng.cluster_a([[0, 0], [0, 1], [8, 9], [9, 9]], n_clusters=2).height
     4
     """
-    from panelary import pyra
+    from nogpu import pyra
 
     p = prepare(
         data,
@@ -163,7 +163,7 @@ def reduce_a(
     >>> ng.reduce_a([[0, 1], [1, 1], [2, 5], [8, 3], [9, 9]]).height
     5
     """
-    from panelary import pyra
+    from nogpu import pyra
 
     p = prepare(
         data,
@@ -286,7 +286,7 @@ def select_a(
     >>> ng.select_a({"x": [0, 0, 1, 1], "y": [False, False, True, True]}, target="y")
     ['x']
     """
-    from panelary import pyra
+    from nogpu import pyra
 
     p = prepare(
         data,
@@ -403,7 +403,7 @@ def predict_a(
     >>> ng.predict_a(sample, target="y").height
     1
     """
-    from panelary import pyra
+    from nogpu import pyra
 
     p = prepare(
         data,
@@ -473,7 +473,7 @@ def features(
         from both current and lagged features.
     method
         Independent samples return numeric columns directly ("raw").
-        Histories use Panelary's per-entity "delay" or "spectral" features.
+        Histories use NoGPU's per-entity "delay" or "spectral" features.
         Delay includes the current reading as lag zero.
     as_of, available_at, known_at
         Observation cutoff and optional feature and target release columns.
@@ -493,7 +493,7 @@ def features(
     >>> ng.features([1, 2, 3], lags=2)["value__lag_1"].to_list()[1:]
     [1.0, 2.0]
     """
-    import panelary as pn
+    import nogpu as pn
 
     p = prepare(
         data,
