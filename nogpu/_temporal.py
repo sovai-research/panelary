@@ -141,6 +141,7 @@ def forecast_a(
     time_axis: int | None = None,
     kind: str | None = None,
     live: bool = False,
+    policy: str = "fixed",
 ) -> pl.DataFrame:
     """Forecast each selected series with PyraForecast.
 
@@ -158,6 +159,9 @@ def forecast_a(
     as_of, available_at, live : optional
         Inclusive decision cutoff and publication timestamp column.
         ``live=True`` rejects delayed reports for an event-time replay.
+    policy
+        Pinned calls require "fixed". Pass policy="adaptive" to ng.forecast
+        for a local comparison using only earlier observations.
 
     Returns
     -------
@@ -187,6 +191,10 @@ def forecast_a(
     >>> out["horizon"].to_list()
     [1, 2]
     """
+    if policy != "fixed":
+        raise ValueError(
+            "Pinned forecast_a requires policy='fixed'. Use ng.forecast for adaptive selection."
+        )
     if column is not None:
         if not isinstance(column, str) or columns is not None:
             raise ValueError(
@@ -225,6 +233,7 @@ def impute_a(
     time_axis: int | None = None,
     kind: str | None = None,
     live: bool = False,
+    policy: str = "fixed",
 ) -> pl.DataFrame:
     """Fill gaps after a fixed warm-up with PyraImpute.
 
@@ -242,6 +251,9 @@ def impute_a(
     as_of, available_at, live : optional
         Cut off event and publication times at ``as_of``. ``live=True`` rejects
         delayed reports that could change previous fills.
+    policy
+        Pinned calls require "fixed". Pass policy="adaptive" to ng.impute
+        for a local comparison using only earlier observations.
 
     Returns
     -------
@@ -265,6 +277,10 @@ def impute_a(
     >>> ng.impute_a(values)["value"].null_count()
     0
     """
+    if policy != "fixed":
+        raise ValueError(
+            "Pinned impute_a requires policy='fixed'. Use ng.impute for adaptive selection."
+        )
     from nogpu import pyra
 
     prepared = prepare(

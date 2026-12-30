@@ -4,16 +4,30 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime
 from math import isfinite
 from typing import Any
 
-from ._plan import differences, snapshot
+from ._plan import differences, sign
 
 
-def _instant(value: Any) -> float | datetime:
+def _instant(value: Any) -> float | tuple[datetime, int]:
     if isinstance(value, str):
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        fraction = re.search(r"[.,](\d+)", value)
+        digits = fraction.group(1) if fraction else ""
+        if len(digits) > 9:
+            raise ValueError("Clock precision cannot exceed nanoseconds")
+        if fraction:
+            value = (
+                value[: fraction.start()]
+                + "."
+                + digits.ljust(6, "0")[:6]
+                + value[fraction.end() :]
+            )
+        return datetime.fromisoformat(value.replace("Z", "+00:00")), int(
+            digits.ljust(9, "0")[6:]
+        )
     if (
         isinstance(value, (float, int))
         and not isinstance(value, bool)
@@ -53,10 +67,7 @@ def check_workflow(*steps: dict[str, Any]) -> None:
     for i, plan in enumerate(steps):
         task = plan["task"]
         label = f"Step {i + 1} ({task})"
-        body = {k: v for k, v in plan.items() if k != "signature"}
-        digest = hashlib.sha256(
-            json.dumps(body, sort_keys=True, allow_nan=False).encode()
-        ).hexdigest()
+        digest = sign(plan)
         if digest != plan.get("signature") or task not in registry:
             raise ValueError(f"{label} has changed. Recompile it.")
         scope = registry[task]["scope"]
@@ -68,13 +79,11 @@ def check_workflow(*steps: dict[str, Any]) -> None:
             raise ValueError(f"{label} needs a trailing transform with live=True")
         current = _instant(plan["options"].get("as_of"))
         if previous is not None:
-            if isinstance(previous, datetime) and isinstance(current, datetime):
-                if (previous.tzinfo is None) != (current.tzinfo is None):
+            if isinstance(previous, tuple) and isinstance(current, tuple):
+                if (previous[0].tzinfo is None) != (current[0].tzinfo is None):
                     raise ValueError(f"{label} uses an incompatible time zone")
                 late = previous > current
-            elif not isinstance(previous, datetime) and not isinstance(
-                current, datetime
-            ):
+            elif not isinstance(previous, tuple) and not isinstance(current, tuple):
                 late = previous > current
             else:
                 raise ValueError(f"{label} uses an incompatible clock")
@@ -97,11 +106,9 @@ def trace(data: Any, *, task: str, **options: Any) -> dict[str, Any]:
         JSON-safe decision with a digest of the ordered output, including
         forecast intervals. Keep summaries and records on your own machine.
     """
-    from .ng import execute, plan
+    from .ng import run
 
-    data = snapshot(data)
-    decision = plan(data, task=task, **options)
-    result = execute(decision, data)
+    result, decision = run(data, task=task, **options)
     if isinstance(result, list):
         payload = json.dumps(result, ensure_ascii=False)
     else:

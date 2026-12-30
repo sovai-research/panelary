@@ -11,7 +11,7 @@ import polars as pl
 
 from ._inputs import Prepared, prepare
 from ._internal._meter import billed, note_size
-from ._tabular import _candidates, _keys, _query, _training
+from ._tabular import _fit_rows, _keys, _query
 
 _FOLDS = 3
 _DATES = 4
@@ -239,8 +239,7 @@ def choose_predict(
     keys = ("columns", "entity", "time", "as_of", "known_at", "available_at", "kind")
     args = {key: kwargs.pop(key, None) for key in keys}
     p = prepare(data, task="predict", label=target, **args)
-    names = _candidates(p, target, args["columns"])
-    train = _training(p, target, args["as_of"])
+    train, names = _fit_rows(data, p, target, args["as_of"], args["columns"])
     query = _query(p, kwargs.pop("new_data", None), names, target, args["as_of"])
     note_size(train.height, len(names))
     task = kwargs.pop("model_task", None)

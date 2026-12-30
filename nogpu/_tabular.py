@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
@@ -11,7 +11,7 @@ import polars as pl
 
 from nogpu._internal._meter import billed, note_size
 
-from ._inputs import Prepared, cutoff_expr, prepare
+from ._inputs import Prepared, _raw_frame, _records, cutoff_expr, prepare
 
 _Columns = str | Sequence[str] | None
 
@@ -245,6 +245,39 @@ def _training(p: Prepared, target: str, as_of: Any) -> pl.DataFrame:
     return frame
 
 
+def _fit_rows(
+    data: Any, p: Prepared, target: str, as_of: Any, columns: _Columns
+) -> tuple[pl.DataFrame, list[str]]:
+    """Infer raw training predictors independently of the unlabelled rows."""
+    names = _candidates(p, target, columns)
+    train = _training(p, target, as_of)
+    if train.height == p.frame.height or not (
+        isinstance(data, Mapping) or _records(data)
+    ):
+        return train, names
+    # In a list or mapping even one unlabelled text cell can turn a numeric
+    # column into a string. Recover native values and the feature set from
+    # training positions, keeping the original row ids in the query view.
+    raw = _raw_frame(
+        data,
+        task="predict",
+        target=target,
+        as_of=as_of,
+        kind=p.kind,
+        time=None if p.synthetic_time else p.time,
+        entity=None if p.synthetic_entity else p.entity,
+        known_at=p.known_at,
+        available_at=p.available_at,
+    )
+    if raw.height != train.height:
+        raise ValueError("Inconsistent supervised training rows")
+    if columns is None:
+        names = [name for name in names if name in raw]
+    if not names or any(name not in raw for name in names):
+        raise ValueError("Training rows need at least one feature besides the target")
+    return train.with_columns(raw[name] for name in [*names, target]), names
+
+
 @billed("PyraSelect")
 def select_a(
     data: Any,
@@ -291,6 +324,7 @@ def select_a(
     p = prepare(
         data,
         task="select",
+        label=target,
         known_at=known_at,
         entity=entity,
         time=time,
@@ -299,9 +333,8 @@ def select_a(
         available_at=available_at,
         kind=kind,
     )
-    names = _candidates(p, target, columns)
-    names = _numeric(p, names, explicit=columns is not None)
-    train = _training(p, target, as_of)
+    train, names = _fit_rows(data, p, target, as_of, columns)
+    names = _numeric(replace(p, frame=train), names, explicit=columns is not None)
     return pyra.select(
         train,
         target=target,
@@ -362,6 +395,7 @@ def predict_a(
     kind: str | None = None,
     categorical: Sequence[str] | None = None,
     model_task: str | None = None,
+    policy: str = "fixed",
     **options: Any,
 ) -> pl.DataFrame:
     """Predict numbers or classes with PyraBoost on the CPU.
@@ -387,6 +421,9 @@ def predict_a(
         since its task argument already names the operation.
     **options
         PyraBoost constructor options, including task and seed.
+    policy
+        Pinned calls require "fixed". Pass policy="adaptive" to ng.predict
+        for a local comparison using only earlier observations.
 
     Returns
     -------
@@ -407,11 +444,16 @@ def predict_a(
     >>> ng.predict_a(sample, target="y").height
     1
     """
+    if policy != "fixed":
+        raise ValueError(
+            "Pinned predict_a requires policy='fixed'. Use ng.predict for adaptive selection."
+        )
     from nogpu import pyra
 
     p = prepare(
         data,
         task="predict",
+        label=target,
         known_at=known_at,
         entity=entity,
         time=time,
@@ -420,8 +462,7 @@ def predict_a(
         available_at=available_at,
         kind=kind,
     )
-    names = _candidates(p, target, columns)
-    train = _training(p, target, as_of)
+    train, names = _fit_rows(data, p, target, as_of, columns)
     query = _query(p, new_data, names, target, as_of)
     rows = query.frame
     if model_task is not None:

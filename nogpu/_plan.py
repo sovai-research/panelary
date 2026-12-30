@@ -15,7 +15,7 @@ import polars as pl
 
 from . import __version__
 from ._inputs import inspect, prepare
-from ._tabular import _candidates, _query, _training
+from ._tabular import _fit_rows, _query
 
 _KEYS = {
     "entity",
@@ -42,6 +42,8 @@ def snapshot(data: Any) -> Any:
 def _plain(value: Any) -> Any:
     if isinstance(value, date):
         return value.isoformat()
+    if isinstance(value, np.datetime64):
+        return str(value)
     if isinstance(value, np.generic):
         return value.item()
     raise TypeError("Plans require JSON settings, dates and scalar values")
@@ -63,6 +65,11 @@ def differences(old: Any, new: Any, path: str = "") -> list[str]:
 def _digest(frame: pl.DataFrame) -> str:
     # Row order matters. Hash only the selected, visible values. Polars' row
     # hash is version-specific, so the version also participates in the plan.
+    # Categorical codes and Enum dictionaries may include unseen categories.
+    # Sign the visible values in a stable representation.
+    text = [k for k, t in frame.schema.items() if t in (pl.Categorical, pl.Enum)]
+    if text:
+        frame = frame.with_columns(pl.col(text).cast(pl.String))
     h = hashlib.sha256(str(frame.schema).encode())
     h.update(frame.hash_rows(seed=0).to_numpy().tobytes())
     return h.hexdigest()
@@ -110,16 +117,33 @@ def compile_plan(
             raise ValueError("Choose column or columns")
         keys["columns"] = options["column"]
     target = options.get("target")
-    p = prepare(data, task=task, **keys)
-    view = inspect(data, task=task, target=target, **keys)
+    adaptive = options.get("policy") == "adaptive"
+    view_task = "stream" if adaptive and task == "impute" else task
+    p = prepare(data, task=view_task, label=target, **keys)
+    if adaptive:
+        from ._profile import profile
+
+        view = profile(data, task=view_task, target=target, **keys)
+    else:
+        view = inspect(data, task=task, target=target, **keys)
     names = p.columns
     labels = query = None
     rows = p.frame
     if scope == "training":
-        names = _candidates(p, options["target"], keys.get("columns"))
-        train = _training(p, options["target"], keys.get("as_of"))
+        train, names = _fit_rows(
+            data, p, options["target"], keys.get("as_of"), keys.get("columns")
+        )
         rows = train
-        labels = _digest(train.select(p.entity, p.time, options["target"]))
+        labels = _digest(
+            train.select(
+                [
+                    p.entity,
+                    p.time,
+                    options["target"],
+                    *([p.known_at] if p.known_at else []),
+                ]
+            )
+        )
         if task == "predict":
             requested = _query(p, None, names, options["target"], keys.get("as_of"))
             query = _digest(requested.frame.select([p.entity, p.time, *names]))
@@ -163,6 +187,8 @@ def compile_plan(
         )
     missing = [m for m in optional if versions[m] is None] if extra else []
     choice = {
+        "policy": "fixed",
+        "selected": func.__name__,
         "call": func.__name__,
         "model": model,
         "scope": scope,
@@ -181,7 +207,12 @@ def compile_plan(
         "origins": origins,
         "versions": versions,
     }
-    decision["signature"] = hashlib.sha256(
-        json.dumps(decision, sort_keys=True, allow_nan=False).encode()
-    ).hexdigest()
     return decision
+
+
+def sign(decision: dict[str, Any]) -> str:
+    """Bind the settings, visible input and routing evidence together."""
+    body = {k: v for k, v in decision.items() if k != "signature"}
+    return hashlib.sha256(
+        json.dumps(body, sort_keys=True, allow_nan=False).encode()
+    ).hexdigest()

@@ -223,3 +223,127 @@ def test_plan_binds_revisions_used_only_at_earlier_origins():
     assert day["origins"] != revised["origins"]
     with pytest.raises(ValueError, match="origins"):
         ng.execute(day, changed)
+
+
+def test_adaptive_twins_bind_profiles_trials_outputs_and_exclude_future_columns():
+    early = [
+        {"id": "a", "time": t, "posted": t, "x": float((t**2) % 5)} for t in range(84)
+    ]
+    later = [
+        {"id": "b", "time": 85, "posted": 85, "x": "poison", "unknown": 1},
+        {"id": "a", "time": 3, "posted": 86, "x": 1000.0},
+    ]
+    opts = {
+        "task": "forecast",
+        "policy": "adaptive",
+        "available_at": "posted",
+        "as_of": 83,
+        "horizon": 3,
+    }
+    with pytest.warns(UserWarning, match="single entity"):
+        ng.audit(early, early + later, **opts)
+    plan = ng.plan(early, **opts)
+    assert plan["selection"]["work"]["matched"] == 18
+    assert plan["input"]["columns"] == ["x"]
+    assert (
+        ng.recommend(early + later, **opts)["selected"] == plan["selection"]["selected"]
+    )
+
+
+def test_supervised_raw_target_type_cannot_change_before_release():
+    data = {
+        "time": list(range(25)),
+        "known_at": list(range(3, 28)),
+        "x": list(range(25)),
+        "y": list(range(25)),
+    }
+    hidden = dict(data, y=[*range(21), "a", "b", "c", "d"])
+    opts = {"task": "predict", "as_of": 23, "target": "y"}
+    for table in (True, False):
+
+        def make(d):
+            return (
+                d
+                if table
+                else [
+                    dict(zip(d, row, strict=True))
+                    for row in zip(*d.values(), strict=True)
+                ]
+            )
+
+        assert ng.plan(make(data), **opts) == ng.plan(make(hidden), **opts)
+        assert ng.profile(make(data), **opts) == ng.profile(make(hidden), **opts)
+        assert ng.plan(make(data), **opts)["input"]["rows"] == 21
+
+
+def test_adaptive_gap_policy_cannot_reuse_late_corrections():
+    early = [
+        {"time": i, "posted": i, "x": i % 12 if i != 112 else None} for i in range(128)
+    ]
+    changed = early + [{"time": 10, "posted": 110, "x": 100.0}]
+    opts = {
+        "task": "impute",
+        "policy": "adaptive",
+        "available_at": "posted",
+        "as_of": 125,
+        "warmup": 64,
+        "live": True,
+    }
+    a, first = ng.run(early, **opts)
+    b, second = ng.run(changed, **opts)
+    assert first == second
+    assert_frame_equal(a, b)
+    assert_frame_equal(a, ng.execute(json.loads(json.dumps(first)), early))
+    assert_frame_equal(
+        a, ng.impute(changed, **{k: v for k, v in opts.items() if k != "task"})
+    )
+    assert first["selection"]["work"]["fits"] == 1
+
+
+def test_workflow_preserves_fractional_nanoseconds():
+    times = pl.Series("time", list(range(20))).cast(pl.Datetime("ns"))
+    data = pl.DataFrame({"time": times, "value": list(range(20))})
+    first = ng.plan(
+        data, task="monitor", live=True, as_of="1970-01-01T00:00:00.000000018"
+    )
+    last = ng.plan(data, task="forecast", as_of="1970-01-01T00:00:00.000000017")
+    with pytest.raises(ValueError, match="after"):
+        ng.check_workflow(first, last)
+
+
+def test_query_cannot_choose_training_features_or_change_numeric_schema():
+    labelled = [{"x": n, "y": n % 2} for n in range(60)]
+    opts = {"task": "predict", "target": "y"}
+    first = ng.plan(labelled + [{"x": 3, "y": None}], **opts)
+    second = ng.plan(labelled + [{"x": "4", "y": None, "future": 99}], **opts)
+    assert first["query"] != second["query"]
+    for field in ("input", "values", "training"):
+        assert first[field] == second[field]
+
+
+def test_adaptive_prediction_hidden_label_types_and_fresh_execution():
+    pytest.importorskip("catboost")
+    pytest.importorskip("pandas")
+    pytest.importorskip("scipy")
+    data = {
+        "x": list(range(70)),
+        "time": list(range(70)),
+        "known_at": list(range(2, 72)),
+        "y": [2.5 * i for i in range(70)],
+    }
+    twin = {**data, "y": [*data["y"][:64], *(["future"] * 6)]}
+    opts = {
+        "task": "predict",
+        "as_of": 65,
+        "target": "y",
+        "policy": "adaptive",
+        "model_task": "regression",
+        "iterations": 3,
+    }
+    result, decision = ng.run(data, **opts)
+    assert decision["selection"]["work"]["blocks"] == 3
+    assert decision["input"]["rows"] == 64
+    assert_frame_equal(ng.execute(json.loads(json.dumps(decision)), twin), result)
+    assert_frame_equal(
+        ng.predict(twin, **{k: v for k, v in opts.items() if k != "task"}), result
+    )
