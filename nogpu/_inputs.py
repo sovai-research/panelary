@@ -379,6 +379,7 @@ def _raw_frame(
     as_of: Any = None,
     kind: str | None = None,
     target: str | None = None,
+    label: str | None = None,
 ) -> pl.DataFrame:
     """Infer raw Python features only after choosing the visible row positions.
 
@@ -440,12 +441,12 @@ def _raw_frame(
     def field(name: str) -> Any:
         return data[name] if columnar else [row.get(name) for row in data]
 
-    keys = {c for c in (entity, time, available_at, known_at, target) if c is not None}
+    keys = {c for c in (entity, time, available_at, known_at) if c is not None}
     keys.update(c for c in names if c.lower() in _ENTITIES | _KNOWN | _TIMES)
     if time is None and kind != "table" and not any(c.lower() in _TIMES for c in keys):
         # Datetime columns can also provide an unnamed clock.
         for name in names:
-            if name not in keys:
+            if name not in keys and name not in (label, target):
                 values = field(name)
                 first = (
                     next((v for v in values if v is not None), None)
@@ -455,13 +456,30 @@ def _raw_frame(
                 if isinstance(first, (date, np.datetime64)):
                     keys.add(name)
     marker = "__row"
-    while marker in keys:
+    while marker in keys or marker == target:
         marker = "_" + marker
     projection = {
         name: field(name)
         for name in sorted(keys)
         if (name in data if columnar else any(name in row for row in data))
     }
+    if target is not None and target not in projection:
+        if not (target in data if columnar else any(target in row for row in data)):
+            raise ValueError(f"Unknown target column {target!r}")
+
+        # The key pass needs presence only. An unreleased string label must
+        # never coerce a numeric training target or turn NaN into text.
+        def present(v: Any) -> bool | None:
+            return (
+                None
+                if v is None or (isinstance(v, (float, np.floating)) and np.isnan(v))
+                else True
+            )
+
+        labels = field(target)
+        projection[target] = (
+            [present(v) for v in labels] if is_column(labels) else present(labels)
+        )
     projection[marker] = range(size)
     key_frame = pl.DataFrame(projection, strict=False)
     selected = prepare(
@@ -480,10 +498,27 @@ def _raw_frame(
         if target not in key_frame:
             raise ValueError(f"Unknown target column {target!r}")
         visible = _training_rows(selected, target, as_of)
+    hidden: set[int] = set()
+    if label and selected.known_at and as_of is not None and label not in keys:
+        released = selected.known_at
+        cut = cutoff_expr(visible.schema[selected.time], as_of)
+        known = (
+            (pl.col(selected.time) < cut) & (pl.col(released) <= cut)
+            if visible.schema[released] != pl.Null
+            else pl.lit(False)
+        )
+        hidden = set(visible.filter(~known.fill_null(False))[marker].to_list())
     indices = visible[marker].sort().to_list()
     if not columnar:
         return pl.from_dicts(
-            [data[i] for i in indices], infer_schema_length=None, strict=False
+            [
+                {**data[i], label: None}
+                if i in hidden and label in data[i]
+                else data[i]
+                for i in indices
+            ],
+            infer_schema_length=None,
+            strict=False,
         )
 
     def take(values: Any) -> Any:
@@ -491,7 +526,14 @@ def _raw_frame(
             return values[indices]
         return [values[i] for i in indices] if is_column(values) else values
 
-    return pl.DataFrame({c: take(v) for c, v in data.items()}, strict=False)
+    values_by_name = {c: take(v) for c, v in data.items()}
+    if hidden and label in values_by_name:
+        raw = data[label]
+        values_by_name[label] = [
+            None if i in hidden else (raw[i] if is_column(raw) else raw)
+            for i in indices
+        ]
+    return pl.DataFrame(values_by_name, strict=False)
 
 
 def prepare(
@@ -506,6 +548,7 @@ def prepare(
     known_at: str | None = None,
     time_axis: int | None = None,
     kind: str | None = None,
+    label: str | None = None,
 ) -> Prepared:
     """Prepare visible rows with an explicit entity and time for each observation.
 
@@ -559,6 +602,7 @@ def prepare(
             as_of=as_of,
             available_at=available_at,
             known_at=known_at,
+            label=label,
         )
     elif type(data).__module__.split(".")[0] == "pandas" and type(data).__name__ in (
         "DataFrame",
@@ -864,7 +908,14 @@ def _describe(
         "synthetic_entity": prepared.synthetic_entity,
         "synthetic_time": prepared.synthetic_time,
         "columns": names,
-        "dtypes": {name: str(schema[name]) for name in names},
+        "dtypes": {
+            name: str(
+                schema[name].base_type()
+                if schema[name] == pl.Enum or schema[name].is_nested()
+                else schema[name]
+            )
+            for name in names
+        },
         "profile": {name: _summary(frame[name]) for name in names},
     }
 
