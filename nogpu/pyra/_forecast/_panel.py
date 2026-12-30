@@ -72,8 +72,8 @@ def forecast(
     example with :func:`~nogpu.pyra.impute`.
 
     **Entities learn from each other, by design**: another entity's past can move
-    a forecast a little. For an entity on its own the range is far too narrow,
-    and a warning says so.
+    a forecast a little. A single entity can yield an unreliable range.
+    Check coverage and width on held-out dates.
     See :class:`~nogpu.pyra.PyraForecast` for what is shared, for the settings
     and for how often the range holds.
 
@@ -144,9 +144,9 @@ def forecast(
     out = model.forecast()
     if len(series) == 1:
         warnings.warn(
-            "PyraForecast: with a single entity, `lower` and `upper` are far too "
-            "close together for an 80% range. `mean` is still usable. Pass related "
-            "entities together to get a better range.",
+            "PyraForecast: with a single entity, `lower` and `upper` may be "
+            "too close together or too far apart for an 80% range. Check "
+            "coverage and width on later observations.",
             UserWarning,
             stacklevel=3,  # one for `billed`
         )

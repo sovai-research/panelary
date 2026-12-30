@@ -12,6 +12,10 @@ For dated supervised fits, pass as_of and known_at. For delayed features use ava
 Use `ng.plan(data, task="forecast", horizon=12)` then `ng.execute(plan, data)`.
 The installed policy is fixed per task. Never select on the evaluation period.
 
+The optional calls ng.calibrate_forecast, ng.fit_lags, ng.fill_history,
+ng.score_trajectory, ng.history_features, ng.text_features, ng.token_head and
+ng.grouped_leaves do not change the default generations. Check each cutoff.
+- CPU options: https://sovai-research.github.io/nogpu/cpu-options/
 - Guide: https://sovai-research.github.io/nogpu/automatic/
 - Benchmarks: https://nogpu.ai
 - Comparisons: https://sovai-research.github.io/nogpu/user-guide/pyra/choosing/

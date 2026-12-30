@@ -36,7 +36,10 @@ print(forecast)
 ```
 
 One row per step gives the mean and the lower and upper bounds. With just
-one series, ranges can be too narrow. Check their coverage on past forecasts.
+one series, ranges can be too narrow or too wide. Compare coverage and
+width on later observations. The [CPU options](https://sovai-research.github.io/nogpu/cpu-options/)
+include calibration from released errors, past-only gap filling, versioned
+event summaries, frozen lag models and text features.
 
 ## Automatic or pinned
 

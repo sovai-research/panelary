@@ -262,9 +262,9 @@ class PyraForecast:
 
     **The range is a little narrow.** On the official test at
     https://nogpu.ai/d/fc the 80% range held the true value 75.7% of the time.
-    That was with many series. **For a series on its own it is far too narrow**, and
-    for a handful still too narrow, because a few practice windows say little about
-    the errors to come.
+    That test used many series. With one or a handful of series the range
+    can be too narrow or too wide. Check the actual coverage and width on
+    later observations before relying on it.
 
     **Settings from the M4 competition.** For yearly, quarterly, monthly, weekly,
     daily and hourly data at that competition's horizons, a small table picks extra

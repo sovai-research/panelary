@@ -18,6 +18,10 @@ installed by `pip install nogpu`. Inspect `ng.models()` to see every
 released choice and its optional dependencies. The [comparison table](user-guide/pyra/choosing.md)
 shows other models to try and which names are reserved.
 
+For calibration, lag models, event histories and frozen text features, see
+[CPU models with explicit cutoffs](cpu-options.md). These opt-in calls are
+separate from the nine registered plans.
+
 ## How inputs are read
 
 | Data | Default interpretation | Override |

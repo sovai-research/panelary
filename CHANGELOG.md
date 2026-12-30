@@ -19,6 +19,20 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+## [0.9.0] — Explicit cutoffs and CPU options
+
+- Reconstruct event revisions separately for every decision. Keep
+  nanosecond publication times distinct and reject lossy clock comparisons.
+- Estimate forecast ranges from completed historical errors. Compare
+  persistence and two delayed forecast combinations explicitly.
+- Fit a frozen ridge or small tree on released lags. Optional distillation
+  uses forest predictions generated before each training block.
+- Fill gaps from genuine observations, or score trailing windows against
+  a fixed training history. Each entity has a separate history.
+- Add training-only text features, compact token scoring and a diagnostic
+  for repeated forest decisions. The nine automatic choices, their pinned
+  A implementations and the core dependency list are unchanged.
+
 ## [0.8.1] — Replay a decision
 
 - Filter raw records at the requested cutoff before inferring value
