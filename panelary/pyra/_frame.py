@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
+from panelary._internal._meter import note_size
 from panelary.core.panel_frame import PanelFrame, as_panel
 
 if TYPE_CHECKING:
@@ -52,6 +53,7 @@ def read_panel(
         raise ValueError("Entity and time must not be missing")
     if keys.is_duplicated().any():
         raise ValueError("Each entity needs at most one row per time")
+    note_size(frame.height, len(names))
     return frame.sort(ent, tim), ent, tim, names
 
 

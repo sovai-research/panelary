@@ -27,7 +27,7 @@ from panelary.namespaces import ts as _ts
 from panelary.registry import FeatureRegistry, FeatureSpec, register_feature, registry
 
 #: Kept in step with ``[project] version`` in ``pyproject.toml``.
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 # Load the three lightweight package initializers before binding the verbs.
 # Otherwise a later `import panelary.select` replaces the callable on its parent.
@@ -93,6 +93,7 @@ if _TYPE_CHECKING:
     from panelary import transform as transform
     from panelary import validation as validation
     from panelary import weights as weights
+    from panelary._internal._receipt import receipt
     from panelary.core import (
         BusinessDays,
         CombinatorialPurgedCV,
@@ -165,6 +166,7 @@ _DEFERRED_SYMBOLS = {
     "cafe_impute": "preprocessing",
     "CafeImputer": "imputation",
     "assert_no_lookahead": "testing",
+    "receipt": "_internal._receipt",
     "triple_barrier": "label",
 }
 __all__ += [*_DEFERRED_EXPORTS, *_DEFERRED_SYMBOLS]

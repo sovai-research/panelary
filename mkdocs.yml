@@ -72,6 +72,7 @@ nav:
     - Find where things changed: user-guide/pyra/change.md
     - Choose useful columns: user-guide/pyra/select.md
     - Predict from a table: user-guide/pyra/boost.md
+    - What did that cost?: user-guide/receipt.md
   - User Guide:
     - Feature Engineering: user-guide/features.md
     - Imputation (CAFE): user-guide/imputation.md
@@ -121,6 +122,7 @@ nav:
     - PanelFrame: api-reference/panel-frame.md
     - registry: api-reference/registry.md
     - pyra: api-reference/pyra.md
+    - receipt: api-reference/receipt.md
     - feature_extraction: api-reference/feature-extractors.md
     - catch22: api-reference/catch22.md
     - preprocessing: api-reference/preprocessing.md

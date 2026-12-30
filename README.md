@@ -89,10 +89,26 @@ filled = pn.pyra.impute(df, entity="sensor", time="hour")
 | Choose useful columns | [`pn.pyra.select`](https://sovai-research.github.io/panelary/user-guide/pyra/select/) |
 | Predict from a table or a panel | [`pn.pyra.PyraBoost`](https://sovai-research.github.io/panelary/user-guide/pyra/boost/) |
 
+[![Drawing from nogpu.ai: for each task, how much cheaper and how much better or worse the best CPU method is than the best GPU method](https://nogpu.ai/cards/every-task.png)](https://nogpu.ai/#every-task)
+
+The drawing comes from [nogpu.ai](https://nogpu.ai/#every-task). The runs behind it are previews
+from one laptop, and GPU bills that were estimated rather than run are marked.
+
 [NoGPU](https://nogpu.ai), which we also run, measures them beside the best published CPU and
 GPU methods and shows where they lose. PyraBoost has no published result yet. The
 [guide](https://sovai-research.github.io/panelary/user-guide/pyra/) says which of them see
 the future, and when not to use each one.
+
+To see what your own run cost, put it inside a
+[receipt](https://sovai-research.github.io/panelary/user-guide/receipt/):
+
+```python
+with pn.receipt():
+    filled = pn.pyra.impute(df, entity="sensor", time="hour")
+```
+
+It prints the processor time, the price of that time, and how quickly an A100 would have to
+finish to cost the same. Nothing is sent anywhere.
 
 ## Replay a decision
 

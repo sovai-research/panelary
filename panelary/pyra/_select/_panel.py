@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._frame import read_panel, values
 from panelary.pyra._select._model import PyraSelect
 
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
     from panelary.pyra._frame import Panel
 
 
+@billed("PyraSelect")
 def select(
     data: Panel,
     *,

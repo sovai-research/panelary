@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._forecast._model import MIN_ROWS, PyraForecast
 from panelary.pyra._frame import read_panel
 
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
 _NEW = ("horizon", "mean", "lower", "upper")
 
 
+@billed("PyraForecast")
 def forecast(
     data: Panel,
     *,
@@ -146,7 +148,7 @@ def forecast(
             "close together for an 80% range. `mean` is still usable. Pass related "
             "entities together to get a better range.",
             UserWarning,
-            stacklevel=2,
+            stacklevel=3,  # one for `billed`
         )
     h = out["mean"].shape[1]
     return pl.DataFrame(
@@ -212,7 +214,7 @@ def _future(
         "future times are null. The rows were forecast as if evenly spaced: fill any "
         "gaps first.",
         UserWarning,
-        stacklevel=3,
+        stacklevel=4,  # one for `billed`
     )
     return pl.Series(tim, [None], dtype=frame[tim].dtype).new_from_index(
         0, len(last) * h

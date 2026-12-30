@@ -19,6 +19,23 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-30
+
+### Added — `pn.receipt`: what did that cost?
+
+- `with pn.receipt():` prints the processor time of a block, what that time costs, and how
+  quickly an A100 would have to finish to cost the same. The `pn.pyra` models get a line
+  each. Prices are the default rate card of [NoGPU](https://nogpu.ai), or your own.
+- The receipt ends with a link that opens it as a page on nogpu.ai. Panelary sends nothing:
+  the numbers stand after the `#`, which browsers keep to themselves.
+- A [guide](https://sovai-research.github.io/panelary/user-guide/receipt/) on how to read
+  it, and on what it does not see.
+
+### Changed — docs
+
+- The guides for filling gaps and spotting odd readings let you try the model in your
+  browser.
+
 ## [0.6.0] — 2026-12-30
 
 ### Added — `panelary.pyra`: nine fast models for one CPU

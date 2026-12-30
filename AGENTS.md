@@ -234,6 +234,9 @@ Rules for changing one:
   of copying a number that will go stale.
 - **Say whether a model is point in time.** Some read the whole series. The
   docstring says which under `Leak-safety`, and a test shows it.
+- **A new panel function carries `@billed("PyraName")`** from
+  `panelary/_internal/_meter.py`, so that `pn.receipt` can list it. The mark adds one
+  frame: count it in the `stacklevel` of a warning.
 - `tests/test_pyra_contract.py` checks what all of them promise: a runnable
   example, `data` first and the rest by name, a light import, and no private
   notes in the source.

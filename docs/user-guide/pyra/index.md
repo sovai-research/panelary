@@ -57,10 +57,21 @@ them by the shorter road.
 
 `PyraBoost` also needs CatBoost: `pip install "panelary[pyraboost]"`.
 
+## What does it cost?
+
+Put a run inside `with pn.receipt():`. It prints what the processor time costs, with a line
+for each model, and how quickly a rented GPU would have to finish to cost the same. See
+[What did that cost?](../receipt.md)
+
 ## How good are they?
 
 They were developed at [NoGPU](https://nogpu.ai), which we also run. It measures them
 beside the best published methods for CPUs and GPUs, and shows where they lose.
+
+[![Drawing from nogpu.ai: for each task, how much cheaper and how much better or worse the best CPU method is than the best GPU method](https://nogpu.ai/cards/every-task.png)](https://nogpu.ai/#every-task)
+
+The drawing comes from [nogpu.ai](https://nogpu.ai/#every-task). The runs behind it are previews
+from one laptop, and GPU bills that were estimated rather than run are marked.
 
 | Job | Results |
 | --- | --- |

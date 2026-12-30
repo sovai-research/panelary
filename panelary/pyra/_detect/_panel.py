@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._detect._live import MIN_HISTORY, PyraMonitor
 from panelary.pyra._detect._offline import MIN_ROWS, PyraDetect
 from panelary.pyra._frame import like, read_panel, values
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
     from panelary.pyra._frame import Panel
 
 
+@billed("PyraDetect")
 def detect(
     data: Panel,
     *,
@@ -101,6 +103,7 @@ def detect(
     return like(data, out, ent, tim)
 
 
+@billed("PyraMonitor")
 def monitor(
     data: Panel,
     *,
@@ -274,5 +277,5 @@ def _report(skipped: Sequence[Any], total: int, what: str) -> None:
     warnings.warn(
         f"{len(skipped)} of {total} entities have too few rows and get no {what}: "
         f"{some}",
-        stacklevel=3,
+        stacklevel=4,  # one for `billed`
     )

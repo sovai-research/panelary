@@ -12,6 +12,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed, note_size
 from panelary.core.panel_frame import PanelFrame
 from panelary.pyra._boost._calibration import ChangeCalibration
 from panelary.pyra._boost._confidence import (
@@ -280,6 +281,7 @@ class PyraBoost:
         self.seed = seed
         self.threads = threads
 
+    @billed("PyraBoost.fit")
     def fit(
         self,
         X: Any,
@@ -358,6 +360,7 @@ class PyraBoost:
                 y = series(y).array
             elif isinstance(y, pd.Series) and not y.index.equals(x.index):
                 raise ValueError("Feature and label indexes must match")
+        note_size(*x.shape)
         y, kind = self._target(y, len(x))
         self._check_modes(kind, anchor, lag_features)
         self.anchor_ = anchor
@@ -1206,6 +1209,7 @@ class PyraBoost:
 
     # ----- prediction -----------------------------------------------------------
 
+    @billed("PyraBoost.predict")
     def predict(self, X: Any) -> np.ndarray:
         """Predict one value, or one class, for each row of ``X``.
 
@@ -1226,6 +1230,7 @@ class PyraBoost:
             return out
         return self.decision_function(X)
 
+    @billed("PyraBoost.predict")
     def predict_proba(self, X: Any) -> np.ndarray:
         """Class probabilities, one column per entry of ``classes_``."""
         raw = self.decision_function(X)
@@ -1237,6 +1242,7 @@ class PyraBoost:
         out: np.ndarray = special.softmax(raw, axis=1)
         return out
 
+    @billed("PyraBoost.predict")
     def decision_function(self, X: Any) -> np.ndarray:
         """The prediction of a regression, or the log-odds scores of a classifier."""
         x = self._read(X)
@@ -1325,9 +1331,12 @@ class PyraBoost:
         if not hasattr(self, "info_"):
             raise ValueError("Fit PyraBoost before prediction")
         if self.panel_ is None:
-            return table(X)
-        axes(X, self.panel_.entity, self.panel_.time)
-        return table(X, self.panel_.columns(training=False))
+            x = table(X)
+        else:
+            axes(X, self.panel_.entity, self.panel_.time)
+            x = table(X, self.panel_.columns(training=False))
+        note_size(*x.shape)
+        return x
 
     def _anchor(self, x: Any) -> np.ndarray:
         a = numbers(x[self.anchor_])

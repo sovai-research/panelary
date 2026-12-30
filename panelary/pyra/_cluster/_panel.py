@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import polars as pl
 
+from panelary._internal._meter import billed
 from panelary.pyra._cluster import _history
 from panelary.pyra._cluster._model import PyraCluster
 from panelary.pyra._frame import read_panel, values
@@ -48,6 +49,7 @@ def _histories(
     return np.diff(x, axis=1)
 
 
+@billed("PyraCluster")
 def cluster(
     data: Panel,
     *,
