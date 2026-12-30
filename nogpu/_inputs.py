@@ -197,7 +197,21 @@ def _clock(frame: pl.DataFrame, key: str) -> pl.DataFrame:
 
 
 def _align_clocks(frame: pl.DataFrame, *names: str | None) -> pl.DataFrame:
-    """Polars compares mixed timestamp units at the coarser precision."""
+    """Prevent mixed numeric or calendar comparisons from merging distinct ticks."""
+    # A mixed float/integer comparison can otherwise admit the following
+    # integer at large tick counts. Reject clocks that cannot be compared
+    # losslessly as doubles without altering the native integer schema.
+    keys = [name for name in names if name is not None]
+    if any(frame.schema[k].is_float() for k in keys):
+        for k in keys:
+            dtype = frame.schema[k]
+            if dtype.is_integer() and not frame[k].cast(pl.Float64).cast(
+                dtype, strict=False
+            ).equals(frame[k]):
+                raise ValueError(
+                    "Mixed clocks would lose precision. Use integer ticks throughout."
+                )
+    # Polars compares mixed timestamp units at the coarser precision.
     clocks = {
         name: frame.schema[name]
         for name in names
@@ -255,6 +269,15 @@ def cutoff_expr(dtype: pl.DataType, as_of: Any) -> pl.Expr:
             or not isfinite(as_of)
         ):
             raise ValueError("as_of must be a finite numeric step for a numeric clock")
+        if dtype.is_float():
+            if float(as_of) != as_of:
+                raise ValueError(
+                    "Cutoff would lose precision on a floating-point clock"
+                )
+            # A scalar literal can otherwise be rounded up to Float32.
+            return pl.lit(float(as_of), dtype=pl.Float64)
+        if dtype.is_integer() and isinstance(as_of, float) and as_of.is_integer():
+            return pl.lit(int(as_of))
         return pl.lit(as_of)
     if isinstance(as_of, datetime) and getattr(as_of, "nanosecond", False):
         as_of = as_of.isoformat()

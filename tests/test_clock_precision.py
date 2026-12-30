@@ -104,3 +104,32 @@ def test_reject_unrepresentable_clocks_instead_of_wrapping_or_truncating(iso):
         prepare(
             pl.DataFrame({"time": ticks([0]), "v": [1]}), task="forecast", as_of=iso
         )
+
+
+def test_integral_float_cutoff_keeps_the_next_integer_hidden():
+    t = 2**53
+    frame = pl.DataFrame({"time": [t, t + 1], "v": [1, 2]})
+    visible = prepare(frame, task="forecast", as_of=float(t)).frame
+    assert visible["v"].to_list() == [1]
+
+
+def test_fractional_cutoff_does_not_round_up_to_next_float32_tick():
+    t = 2**24
+    frame = pl.DataFrame(
+        {"time": pl.Series([t, t + 2, t + 4], dtype=pl.Float32), "v": [1, 2, 3]}
+    )
+    visible = prepare(frame, task="forecast", as_of=t + 3.75).frame
+    assert visible["v"].to_list() == [1, 2]
+
+
+def test_unsafe_mixed_numeric_clocks_fail_before_a_release_can_leak():
+    t = 2**53
+    data = pl.DataFrame(
+        {"time": [float(t), float(t + 2)], "posted": [t + 1, t + 2], "v": [1, None]}
+    )
+    with pytest.raises(ValueError, match="precision"):
+        fill_history(data, available_at="posted")
+    with pytest.raises(ValueError, match="precision"):
+        prepare(data.drop("posted"), task="forecast", as_of=t + 1)
+    regular = pl.DataFrame({"time": [0.0, 1.0], "posted": [0, 1], "v": [1, None]})
+    assert fill_history(regular, available_at="posted")["v"].to_list() == [1.0, 1.0]
