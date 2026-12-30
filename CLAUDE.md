@@ -20,7 +20,7 @@ make test                                            # the suite as CI runs it (
 ```
 
 The package is `nogpu` — PyPI distribution, import name and all. The
-convention is `import nogpu as pn`. The pre-0.4.0 names `polars_features`
+main entry point is `from nogpu import ng`. Use `import nogpu as pn` for the lower-level panel API. The pre-0.4.0 names `polars_features`
 and `PanelKit` are retired; do not reintroduce them.
 
 The one thing to internalise before editing: **no lookahead, ever.**

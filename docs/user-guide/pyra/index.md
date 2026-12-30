@@ -1,6 +1,6 @@
 # Pyra: fast models for one CPU
 
-`pn.pyra` holds nine models for the everyday jobs of time series and tables. Each one
+Start with [automatic calls](../../automatic.md) or [compare generations](choosing.md). The underlying `pn.pyra` namespace holds nine models for the everyday jobs of time series and tables. Each one
 runs on an ordinary CPU, needs no GPU, and has one default setting that is meant to work
 as it is.
 

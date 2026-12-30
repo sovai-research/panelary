@@ -4,6 +4,42 @@ A forecast for a shop that closes every Sunday has an obvious rival. Copy the
 same weekday from last week. A model that beats this rule on one shop might
 lose on another. Here is how to compare them and keep the choice reproducible.
 
+## Choose a generation
+
+The first two columns are callable in NoGPU 0.8.0. B and C show how major
+successors will be named. A new generation has to earn its place in a
+comparison against the incumbent. Neither an extra parameter setting nor a
+competing package gets a generation letter.
+
+| Automatic | Generation A · available | Generation B · reserved | Generation C · reserved |
+| --- | --- | --- | --- |
+| `ng.forecast()` | `ng.forecast_a()` | `ng.forecast_b()` | `ng.forecast_c()` |
+| `ng.impute()` | `ng.impute_a()` | `ng.impute_b()` | `ng.impute_c()` |
+| `ng.cluster()` | `ng.cluster_a()` | `ng.cluster_b()` | `ng.cluster_c()` |
+| `ng.detect()` | `ng.detect_a()` | `ng.detect_b()` | `ng.detect_c()` |
+| `ng.predict()` | `ng.predict_a()` | `ng.predict_b()` | `ng.predict_c()` |
+| `ng.reduce()` | `ng.reduce_a()` | `ng.reduce_b()` | `ng.reduce_c()` |
+| `ng.select()` | `ng.select_a()` | `ng.select_b()` | `ng.select_c()` |
+| `ng.change()` | `ng.change_a()` | `ng.change_b()` | `ng.change_c()` |
+| `ng.monitor()` | `ng.monitor_a()` | `ng.monitor_b()` | `ng.monitor_c()` |
+
+The automatic choice is fixed per task for this release. A future release
+can promote a successor without changing the pinned call. A rule for short
+series, long seasonal histories or heterogeneous panels must first beat
+the fixed default on independent sources, including the cost of inspecting the
+input. The library never reads an online leaderboard while fitting.
+
+```python
+from nogpu import ng
+
+history = [3, 6, 9, 4, 2, 8, 1] * 20
+print(ng.recommend(history, task="forecast", horizon=12))
+pinned = ng.forecast_a(history, horizon=12)
+```
+
+Save the data snapshot, cutoff, settings, seed and exact dependency versions
+for a faithful replay. See [automatic inputs and plans](../../automatic.md).
+
 ## Three choices for each task
 
 Start with the linked Pyra guide. The other columns include independent methods,
@@ -66,31 +102,3 @@ available at each cutoff. A correction received on Tuesday cannot enter
 Monday's mean, missing rate, season estimate or model choice. Recompute those
 descriptions inside each training window too. Keep a final test period that
 you never use to pick a model or tune the selection rule.
-
-## How model generations could work
-
-**Design proposal only.** The names below illustrate a possible NoGPU interface.
-The current Python calls are in the [Pyra guides](index.md). None of these
-`ng` names is an installation instruction or a claim that three generations
-have shipped.
-
-| Automatic | Generation A | Generation B | Generation C |
-| --- | --- | --- | --- |
-| `ng.forecast()` | `ng.forecast_a()` | `ng.forecast_b()` | `ng.forecast_c()` |
-| `ng.impute()` | `ng.impute_a()` | `ng.impute_b()` | `ng.impute_c()` |
-| `ng.cluster()` | `ng.cluster_a()` | `ng.cluster_b()` | `ng.cluster_c()` |
-| `ng.detect()` | `ng.detect_a()` | `ng.detect_b()` | `ng.detect_c()` |
-| `ng.predict()` | `ng.predict_a()` | `ng.predict_b()` | `ng.predict_c()` |
-| `ng.reduce()` | `ng.reduce_a()` | `ng.reduce_b()` | `ng.reduce_c()` |
-| `ng.select()` | `ng.select_a()` | `ng.select_b()` | `ng.select_c()` |
-| `ng.change()` | `ng.change_a()` | `ng.change_b()` | `ng.change_c()` |
-| `ng.monitor()` | `ng.monitor_a()` | `ng.monitor_b()` | `ng.monitor_c()` |
-
-A would identify the first released NoGPU implementation for that task. A
-substantial new implementation could earn B or C with the same dependencies.
-Comparisons such as K-means would keep their own names.
-
-The automatic call would follow the default in the installed release. It could
-choose by data characteristics once that rule beats a fixed choice on fresh
-data. A pinned call would keep its generation. For a faithful replay, save the
-package and dependency versions, settings, seed, input snapshot and cutoff too.

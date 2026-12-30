@@ -1,4 +1,6 @@
-# Quickstart
+# Panel quickstart
+
+For a single series or table, [start with the automatic API](automatic.md).
 
 **NoGPU** is leak-safe, fast feature engineering and ML for panel data, built on
 [Polars](https://pola.rs/). This is a runnable 5-minute tour: build a panel, engineer

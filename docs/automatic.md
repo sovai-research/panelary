@@ -1,0 +1,111 @@
+# From data to a model
+
+Start with the job. NoGPU chooses how to read the data and which released
+implementation to use. A table of sales might need a forecast, a missing
+value filled or a change detected. You choose that part.
+
+```python
+from nogpu import ng
+
+data = [30, 32, 34, 33, 42, 15, 11] * 20
+print(ng.inspect(data))
+print(ng.recommend(data, task="forecast", horizon=12))
+future = ng.forecast(data, horizon=12)
+```
+
+The forecast currently uses `forecast_a`. It runs locally with the code
+installed by `pip install nogpu`. Inspect `ng.models()` to see every
+released choice and its optional dependencies. The [comparison table](user-guide/pyra/choosing.md)
+shows other models to try and which names are reserved.
+
+## How inputs are read
+
+| Data | Default interpretation | Override |
+| --- | --- | --- |
+| A list or one-dimensional array | One series, numbered from zero | Supply a table for dated observations |
+| A matrix | Rows are steps for temporal calls and samples for table calls | `time_axis` sets the time dimension |
+| A three-dimensional array | Entity, time, channel | Name the time axis or reshape before calling |
+| A table with a time key | One history | Set `time` explicitly for unusual column names |
+| A table with entity and time keys | One history per entity | Use `entity`, `time` and `columns` to select the keys and measurements |
+| An unordered table | Independent rows for grouping, mapping and supervised fits | Declare `kind="table"` for an ambiguous table |
+
+Use a mapping of columns, a Polars frame or series, a NumPy array or a
+pandas table. An ambiguous key needs a name. Reshape higher-dimensional
+inputs explicitly so the meaning of each axis is clear. A wide forecast
+fits each channel separately. It does not learn cross-channel effects.
+
+## A cutoff is a decision time
+
+A sale can happen on Monday, arrive on Tuesday and be corrected on Friday.
+For a decision on Wednesday use the value known then. A label may arrive
+on a different schedule from the features.
+
+```python
+from nogpu import ng
+
+orders = {
+    "shop": ["A"] * 21 + ["B"] * 21,
+    "day": list(range(21)) * 2,
+    "posted": list(range(21)) * 2,
+    "orders": [10, 15, 11, 13, 14, 6, 3] * 3 + [30, 28, 31, 29, 32, 12, 10] * 3,
+}
+decision = ng.plan(
+    orders, task="forecast", horizon=2, season=7, columns=["orders"],
+    entity="shop", time="day", available_at="posted", as_of=18,
+)
+print(decision["input"]["rows"])
+with ng.receipt(show=False) as bill:
+    forecast = ng.execute(decision, orders)
+print(forecast)
+print(bill)
+```
+
+Here `as_of` includes day 18. `available_at` names the publication
+column. Recreate the window for **each** historical forecast. An updated
+snapshot is suitable for the current decision but can contain corrections
+unknown at an earlier date. A trailing feature uses the information available
+to its own row. Use `ng.features(data, lags=3)` for the current value and two
+lags of a series. Hold the target out of feature generation.
+
+For a supervised table use `ng.select(training, target="outcome", k=3)`.
+Use `ng.predict(data, target="outcome")` to score rows with missing labels
+or provide a separate `new_data` table. Dated fits require `as_of` and
+a label release column named by `known_at`. Training decisions must precede
+the cutoff and their labels must already be known. Use separate columns for
+feature and label availability. Dated predictions score the cutoff row.
+
+## Which calls can go into a live decision?
+
+| Job | Use | Information boundary |
+| --- | --- | --- |
+| Predict later values | `ng.forecast` | History through each origin |
+| Fill missing readings | `ng.impute` | Earlier observations after the initial learning period |
+| Watch for an alarm | `ng.monitor` | Trailing history |
+| Explain a recorded anomaly | `ng.detect` | The entire visible recording |
+| Locate a past shift | `ng.change` | The entire visible recording |
+| Group or map a sample | `ng.cluster`, `ng.reduce` | The supplied snapshot |
+| Choose variables or predict | `ng.select`, `ng.predict` | Eligible training rows only |
+
+`live=True` rejects retrospective detection and change analysis. For
+live alerts use `ng.monitor(data, anomaly=True)`. Never feed retrospective
+scores computed across the evaluation period into a backtest. Refit
+preprocessing, selection and the estimator inside each training fold.
+
+## What an agent can check
+
+`ng.plan` prepares a decision without fitting a model. The JSON record
+includes the detected structure, summary statistics, eligible data
+fingerprints, options, model choice and package versions. `ng.execute`
+checks the plan again before use. A changed snapshot or environment can
+invalidate it. Inspect the named differences before creating a new plan.
+Keep the plan local if column names or summaries are sensitive.
+
+Use JSON settings and ISO dates for saved plans. For prediction plans
+include rows to score without their labels in the same input. An empty
+`missing` list describes the model dependencies. It does not guarantee the
+data meet every fitting requirement. A plan is a consistency check. It cannot serve as
+a sandbox. It does not impose a CPU deadline, make an accuracy guarantee
+or send data to the benchmark site.
+
+The [panel API](panels.md) gives access to all underlying transformations,
+estimators and validation tools.

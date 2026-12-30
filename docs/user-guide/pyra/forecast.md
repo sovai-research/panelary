@@ -8,7 +8,7 @@ There is nothing else to tune.
 Entities may have different lengths and end on different dates. Each one is forecast
 from its own last row on.
 
-It needs SciPy: `pip install "nogpu[pyra]"`.
+A bare `pip install nogpu` can forecast. With `nogpu[pyra]` it uses SciPy for some numerical operations. Tiny rounding differences are possible.
 
 ## Try it here
 

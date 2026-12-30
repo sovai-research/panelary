@@ -2,10 +2,6 @@
 
 # NoGPU
 
-**Replay decisions with the data you had at the time.**
-
-*Build features, choose models and test them across many time series in Python and Polars.*
-
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://github.com/sovai-research/nogpu/blob/HEAD/LICENSE)
 [![Polars](https://img.shields.io/badge/built%20on-Polars-CD792C.svg)](https://pola.rs/)
@@ -18,44 +14,63 @@
 
 </div>
 
----
+**CPU models for series, tables and panels.**
 
-A corrected order count can change which store looks busiest. A restated filing can
-change which company ranks first. NoGPU helps you reconstruct what was available
-on each date and check whether later information changed an earlier result.
-
-## What is NoGPU?
-
-NoGPU is a feature-engineering and machine-learning toolkit for **panel data** — many entities observed over time (stocks, customers, sensors, regions). It is:
-
-- **Panel-first** — the panel (entity × time) is the unit of work, not a bag of rows.
-- **Polars-native & lazy** — every transform is a Polars expression; nothing computes until you `.collect()`.
-- **sklearn-familiar** — `fit` / `transform` / `Pipeline`, the API you already know.
-- **Checkable for lookahead** — replay a decision with dated releases and test features by changing future inputs.
-- **Light to install** — the required footprint is `numpy` + `polars`. Everything heavier is an optional extra, imported lazily at first use.
-
-## Installation
-
-NoGPU needs Python 3.10 or newer. Make a fresh environment and install it from
-[PyPI](https://pypi.org/project/nogpu/).
+NoGPU has one goal for each task. Find the strongest model that works on a
+CPU, build a better one where the available choices fall short, and publish
+the comparison, including the losses. The [benchmarks](https://nogpu.ai)
+show the evidence. The [playground](https://nogpu.ai/embed/all) lets you
+break a signal and try to repair it in your browser.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate      # Windows: .venv\Scripts\activate
-python -m pip install nogpu
+pip install nogpu
 ```
 
-There is nothing to compile, and no GPU is needed. For [uv](https://docs.astral.sh/uv/)
-and the optional features, see the [installation guide](https://sovai-research.github.io/nogpu/installation/).
+```python
+from nogpu import ng
 
-## Fast models, no GPU
-
-`pn.pyra` holds nine models that need one ordinary CPU. Each takes a panel and has one
-default setting.
-
-```bash
-pip install "nogpu[pyra]"
+sales = [30, 32, 34, 33, 42, 15, 11] * 20
+print(ng.inspect(sales)["kind"])
+forecast = ng.forecast(sales, horizon=7, season=7)
+print(forecast)
 ```
+
+One row per step gives the mean and the lower and upper bounds. With just
+one series, ranges can be too narrow. Check their coverage on past forecasts.
+
+## Automatic or pinned
+
+`ng.forecast` uses the default in the installed release. `ng.forecast_a`
+keeps the first generation. The same choice is available for every model.
+The library recognises the structure of the data now. Switching models based
+on that structure needs independent evidence that the switch helps. We
+keep the default fixed until we have it.
+
+| Automatic | Pin Generation A | CPU model |
+| --- | --- | --- |
+| `ng.forecast()` | `ng.forecast_a()` | PyraForecast |
+| `ng.impute()` | `ng.impute_a()` | PyraImpute |
+| `ng.cluster()` | `ng.cluster_a()` | PyraCluster |
+| `ng.detect()` | `ng.detect_a()` | PyraDetect |
+| `ng.predict()` | `ng.predict_a()` | PyraBoost |
+| `ng.reduce()` | `ng.reduce_a()` | PyraMap |
+| `ng.select()` | `ng.select_a()` | PyraSelect |
+| `ng.change()` | `ng.change_a()` | PyraChange |
+| `ng.monitor()` | `ng.monitor_a()` | PyraMonitor |
+
+**Python 3.10 or newer.** The base install includes NumPy and Polars.
+Install `pip install "nogpu[pyra]"` for clustering and maps, or
+`pip install "nogpu[pyraboost]"` for prediction with CatBoost and pandas.
+Automatic and pinned calls use the same dependencies. Calls run locally.
+
+[Choose between three approaches per task](https://sovai-research.github.io/nogpu/user-guide/pyra/choosing/)
+· [Inputs, cutoffs and plans](https://sovai-research.github.io/nogpu/automatic/)
+· [Moving from Panelary](https://github.com/sovai-research/nogpu/blob/main/MIGRATING.md)
+
+## Working directly with the panel API
+
+The lower-level API uses `import nogpu as pn`. Choose it when you need
+explicit panel transformations, a fitted estimator or the Pyra classes.
 
 ```python
 import numpy as np

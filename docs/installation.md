@@ -18,6 +18,14 @@ uv pip install nogpu
 
 In a uv-managed project, use `uv add nogpu` instead.
 
+## Which install do I need?
+
+`pip install nogpu` is enough to forecast, impute, monitor, detect, find
+changes, build features and select columns. Use `pip install "nogpu[pyra]"`
+for clustering and dimension reduction. Prediction with PyraBoost needs
+`pip install "nogpu[pyraboost]"`. The extra is the same for every generation
+of a task. [Try a first call](automatic.md).
+
 ## Requirements
 
 - **Python 3.10 or newer**, on Linux, macOS or Windows.

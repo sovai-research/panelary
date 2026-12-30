@@ -1,6 +1,22 @@
 # NoGPU
 
-> The best methods for panel data. Leak-safe, Polars-native feature engineering and ML for panel data (many entities observed over time). NoGPU is a panel-first (entity x time) data-science toolkit with an sklearn-familiar API, lazy Polars execution, and correctness-by-construction: no lookahead, ever. It is pure Python (the Rust extension was dropped in 0.4.0) and ships a single universal `py3-none-any` wheel with `py.typed`. Built on the foundations of functime (Apache-2.0) and licensed Apache-2.0.
+CPU models for series, tables and panels. Current distribution nogpu 0.8.0.
+Install with `pip install nogpu`. Use `from nogpu import ng`.
+Example: `ng.forecast([3, 5, 4, 6, 7, 5, 6], horizon=2)`.
+Call `ng.models()` for the installed policy and `ng.inspect(data)` for the input layout.
+`ng.forecast_a` pins Generation A. Each of forecast, impute, cluster, reduce, monitor,
+detect, change, select and predict has the same convention. No B or C generation has shipped.
+Clustering and maps require nogpu[pyra]. Predict requires nogpu[pyraboost].
+Use monitor for live alerts. Detect and change read the whole visible recording.
+For dated supervised fits, pass as_of and known_at. For delayed features use available_at.
+Use `ng.plan(data, task="forecast", horizon=12)` then `ng.execute(plan, data)`.
+The installed policy is fixed per task. Never select on the evaluation period.
+
+- Guide: https://sovai-research.github.io/nogpu/automatic/
+- Benchmarks: https://nogpu.ai
+- Comparisons: https://sovai-research.github.io/nogpu/user-guide/pyra/choosing/
+
+## Lower-level panel API
 
 Workflow: impute -> engineer -> label -> select -> reduce -> model -> validate, with no lookahead at any stage.
 

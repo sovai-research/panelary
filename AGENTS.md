@@ -6,8 +6,7 @@ distribution `nogpu`). Human-facing docs live in `README.md`,
 
 ## Project overview
 
-NoGPU is a leak-safe, Polars-native feature-engineering and ML toolkit for
-**panel data** (many entities observed over time). It is pure Python: the Rust
+NoGPU provides CPU models for series, tables, panels and arrays. The panel toolkit is an advanced interface. It is pure Python: the Rust
 extension was dropped in 0.4.0 and the distribution is a single universal
 `py3-none-any` wheel. It is derived from [functime](https://github.com/functime-org/functime)
 (Apache-2.0) and retains that license; see `NOTICE`.
@@ -16,7 +15,13 @@ extension was dropped in 0.4.0 and the distribution is a single universal
   distribution is `nogpu`, and the import is `nogpu`. The former names
   `polars_features` / `PanelKit` were retired in the 0.4.0 rename and must not
   come back, except where a document says that they are retired.
-- Import convention used in the codebase and docs: `import nogpu as pn`.
+- Lead with `from nogpu import ng`. The lower-level panel API uses `import nogpu as pn`.
+- NoGPU is standalone. Leave past Panelary distributions and tags intact.
+- The nine released model generations live in `nogpu/ng.py`. Never repoint
+  a pinned generation or introduce a new one by renaming an existing control.
+  A new default needs independent comparisons against the current release,
+  including failures and selection cost. Profile only what was visible at
+  the cutoff. Replay changed futures in `tests/test_ng_release.py`.
 - **Version.** `[project] version` in `pyproject.toml` and `__version__` in
   `nogpu/__init__.py` must agree. `llms.txt` states it too.
 - Requires Python **>=3.10**. The only mandatory runtime dependencies are `numpy`

@@ -1,5 +1,5 @@
 site_name: NoGPU
-site_description: "The best methods for panel data. NoGPU is a Polars-native, leak-safe toolkit for feature engineering and ML on panel data, built on the foundations of functime (Apache-2.0, actively maintained)."
+site_description: "CPU models for series, tables and panels. Inspect the data available at a cutoff, choose a model and replay a decision."
 site_url: https://sovai-research.github.io/nogpu/
 repo_url: https://github.com/sovai-research/nogpu
 repo_name: sovai-research/nogpu
@@ -10,8 +10,7 @@ theme:
   custom_dir: docs/overrides
   icon:
     repo: fontawesome/brands/github
-  favicon: img/logo_dark.png
-  logo: img/logo.png
+    logo: material/chart-timeline-variant
   palette:
     primary: black
   features:
@@ -52,7 +51,9 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
-  - Quickstart: quickstart.md
+  - Automatic inputs and plans: automatic.md
+  - Panel workflows: panels.md
+  - Panel quickstart: quickstart.md
   - Concepts:
     - Panel data: concepts/panel-data.md
     - The two-tier API: concepts/two-tier-api.md
