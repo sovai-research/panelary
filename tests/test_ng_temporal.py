@@ -61,16 +61,17 @@ def test_forecast_matches_pyra_and_uses_only_visible_revisions() -> None:
 
 
 def test_ragged_forecast_cannot_see_another_series_growing() -> None:
-    data = _recordings(48).drop("b")
+    data = _recordings(48)
     history = data.filter(pl.col("t") < 30)
     later = data.filter((pl.col("id") == "B") & (pl.col("t") >= 30)).with_columns(
         a=pl.col("a") + 100.0
     )
-    early = forecast_a(history, horizon=3)
-    ragged = forecast_a(pl.concat([history, later]), horizon=3)
+    early = forecast_a(history, horizon=3, columns=["b", "a"])
+    ragged = forecast_a(pl.concat([history, later]), horizon=3, columns=["b", "a"])
     first = pl.col("id") == "A"
     assert_frame_equal(ragged.filter(first), early.filter(first))
-    assert ragged.filter(~first)["t"].to_list() == [48, 49, 50]
+    assert ragged.filter(first)["target"].to_list() == ["b"] * 3 + ["a"] * 3
+    assert ragged.filter(~first)["t"].to_list() == [48, 49, 50] * 2
 
 
 def test_tensor_forecast_preserves_group_and_channel_identities() -> None:

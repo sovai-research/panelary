@@ -54,7 +54,7 @@ def _forecast_origins(data: Prepared, horizon: int, season: int) -> pl.DataFrame
     # a common end date, then replay earlier origins with only the past visible.
     ends = data.frame.group_by(ent).agg(pl.col(tim).max()).sort(tim, descending=True)
     groups = ends.partition_by(tim, maintain_order=True)
-    results = []
+    results: dict[str, list[pl.DataFrame]] = {name: [] for name in data.columns}
     for index, ending in enumerate(groups):
         history = data.frame
         if index:
@@ -77,10 +77,14 @@ def _forecast_origins(data: Prepared, horizon: int, season: int) -> pl.DataFrame
                 forecast = forecast.join(ending.select(ent), on=ent, how="semi")
             if multiple:
                 forecast = forecast.with_columns(target=pl.lit(name))
-            results.append(forecast)
+            results[name].append(forecast)
 
-    out = pl.concat(results)
-    return out.sort(ent, "horizon", maintain_order=True) if len(groups) > 1 else out
+    # A later observation on one series must leave even the order of its
+    # peers' rows intact. Keep targets in the caller's column order.
+    return pl.concat(
+        parts[0] if len(parts) == 1 else pl.concat(parts).sort(ent, "horizon")
+        for parts in results.values()
+    )
 
 
 def forecast_a(
