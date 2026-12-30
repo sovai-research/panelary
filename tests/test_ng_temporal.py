@@ -24,7 +24,6 @@ def _recordings(n: int = 90) -> pl.DataFrame:
 
 
 def test_series_hides_dummy_keys_and_keeps_the_interval_warning() -> None:
-    pytest.importorskip("scipy")
     with pytest.warns(UserWarning, match="single entity"):
         default = forecast_a([10.0, 11.0, 12.0, 14.0, 11.0])
     assert default.columns == ["horizon", "mean", "lower", "upper"]
@@ -32,7 +31,6 @@ def test_series_hides_dummy_keys_and_keeps_the_interval_warning() -> None:
 
 
 def test_wide_forecast_preserves_time_and_respects_target_choice() -> None:
-    pytest.importorskip("scipy")
     start = date(2025, 1, 1)
     df = (
         _recordings(30)
@@ -51,7 +49,6 @@ def test_wide_forecast_preserves_time_and_respects_target_choice() -> None:
 
 
 def test_forecast_matches_pyra_and_uses_only_visible_revisions() -> None:
-    pytest.importorskip("scipy")
     df = _recordings(32).drop("b")
     history = df.with_columns(released="t")
     future = history.head(1).with_columns(released=pl.lit(32, pl.Int64), a=1e12)
@@ -64,7 +61,6 @@ def test_forecast_matches_pyra_and_uses_only_visible_revisions() -> None:
 
 
 def test_ragged_forecast_cannot_see_another_series_growing() -> None:
-    pytest.importorskip("scipy")
     data = _recordings(48).drop("b")
     history = data.filter(pl.col("t") < 30)
     later = data.filter((pl.col("id") == "B") & (pl.col("t") >= 30)).with_columns(
@@ -78,7 +74,6 @@ def test_ragged_forecast_cannot_see_another_series_growing() -> None:
 
 
 def test_tensor_forecast_preserves_group_and_channel_identities() -> None:
-    pytest.importorskip("scipy")
     tensor = np.random.default_rng(1).normal(size=(2, 24, 2))
     out = forecast_a(tensor, horizon=2)
     assert out.height == 8

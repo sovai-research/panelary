@@ -35,13 +35,20 @@ from typing import Any
 
 import numpy as np
 
-from nogpu._internal._deps import require
+from nogpu._internal._deps import have, require
 
 Pair = tuple[dict[str, Any], dict[str, Any]]
 
 
 def _lfilter(a: float, x: np.ndarray) -> np.ndarray:
     """``y[t] = a * y[t - 1] + x[t]`` along axis 1."""
+    if not have("scipy"):
+        # Keep the same order of operations as the one-lag SciPy filter. This
+        # matters when two grid points have nearly identical squared errors.
+        y = np.array(x, dtype=np.float64, copy=True)
+        for t in range(1, y.shape[1]):
+            y[:, t] += a * y[:, t - 1]
+        return y
     signal = require("scipy.signal", extra="pyra", feature="PyraForecast")
     out: np.ndarray = signal.lfilter([1.0], [1.0, -a], x, axis=1)
     return out

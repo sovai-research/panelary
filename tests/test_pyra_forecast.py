@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 import warnings
 from datetime import date, datetime
 
@@ -9,12 +10,12 @@ import numpy as np
 import polars as pl
 import pytest
 
-pytest.importorskip("scipy")
-
 from nogpu import PanelFrame
 from nogpu.pyra._forecast import PyraForecast
 from nogpu.pyra._forecast import forecast as pyra_forecast
+from nogpu.pyra._forecast._members import _lfilter
 from nogpu.pyra._forecast._plan import make_plan, next_cycle
+from nogpu.pyra._forecast._ranges import _ranks, _special
 
 pytestmark = pytest.mark.filterwarnings("error")
 
@@ -103,6 +104,51 @@ def test_reference_numbers(case: str) -> None:
         np.testing.assert_allclose(got, want, rtol=1e-7, atol=1e-9, err_msg=name)
     got = model.percentiles(total=True)[0, [4, 94]]
     np.testing.assert_allclose(got, total, rtol=1e-7)
+
+
+def _without_scipy(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("scipy", "scipy.signal", "scipy.stats", "scipy.special"):
+        monkeypatch.setitem(sys.modules, name, None)
+
+
+def test_core_filter_and_distributions_match_scipy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    signal = pytest.importorskip("scipy.signal")
+    stats = pytest.importorskip("scipy.stats")
+    special = pytest.importorskip("scipy.special")
+    x = np.random.default_rng(9).normal(size=(4, 67, 3))
+    tied = np.array([3.0, 2.0, 2.0, -2.0, -2.0, 2.0])
+    p = np.arange(1, 100) / 100.0
+    want = signal.lfilter([1.0], [1.0, -0.8], x, axis=1)
+    ranks = stats.rankdata(tied, method="average")
+    q, cdf = special.ndtri(p), special.ndtr(x)
+    _without_scipy(monkeypatch)
+    np.testing.assert_array_equal(_lfilter(0.8, x), want)
+    np.testing.assert_array_equal(_ranks(tied), ranks)
+    np.testing.assert_allclose(_special().ndtri(p), q, rtol=0, atol=2e-15)
+    np.testing.assert_allclose(_special().ndtr(x), cdf, rtol=0, atol=5e-16)
+
+
+@pytest.mark.parametrize("count", [1, 12])
+def test_forecast_with_and_without_scipy(
+    count: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("scipy")
+    series = _series(4, 50, count=count)
+    reference = PyraForecast().fit(series, 6, season=4)
+    expected = reference.forecast()
+    total = reference.percentiles(total=True)
+    _without_scipy(monkeypatch)
+    core = PyraForecast().fit(series, 6, season=4)
+    out = core.forecast()
+    np.testing.assert_array_equal(out["mean"], expected["mean"])
+    for name in ("lower", "upper"):
+        np.testing.assert_allclose(out[name], expected[name], rtol=1e-13, atol=1e-13)
+    np.testing.assert_allclose(core.percentiles(total=True), total, rtol=1e-13)
+    paths = core.sample_paths(20, seed=42)
+    assert np.isfinite(paths).all()
+    np.testing.assert_array_equal(paths, core.sample_paths(20, seed=42))
 
 
 # What a forecast may depend on -------------------------------------------------

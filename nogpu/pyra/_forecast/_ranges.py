@@ -17,18 +17,28 @@ from __future__ import annotations
 
 import warnings
 from dataclasses import dataclass
+from statistics import NormalDist
 from typing import Any
 
 import numpy as np
 
-from nogpu._internal._deps import require
+from nogpu._internal._deps import have, require
 from nogpu.pyra._forecast._weights import mix
 
 LEVELS = np.arange(1, 100) / 100.0
 OWN = 3.0  # practice windows at which a series' own scale weighs as much as the pool
 
 
+class _Normal:
+    """Normal probabilities and quantiles on arrays of finite values."""
+
+    ndtr = np.vectorize(NormalDist().cdf, otypes=[float])
+    ndtri = np.vectorize(NormalDist().inv_cdf, otypes=[float])
+
+
 def _special() -> Any:
+    if not have("scipy"):
+        return _Normal
     return require("scipy.special", extra="pyra", feature="PyraForecast")
 
 
@@ -175,16 +185,24 @@ def _tails(Z: np.ndarray, pooled: np.ndarray, count: np.ndarray) -> np.ndarray:
     return out
 
 
+def _ranks(v: np.ndarray) -> np.ndarray:
+    """One-based ranks of a finite vector, with tied values at the midpoint."""
+    if have("scipy"):
+        stats = require("scipy.stats", extra="pyra", feature="PyraForecast")
+        return np.asarray(stats.rankdata(v, method="average"))
+    _, group, counts = np.unique(v, return_inverse=True, return_counts=True)
+    return (np.cumsum(counts) - (counts - 1) / 2.0)[group]
+
+
 def _links(V: np.ndarray) -> np.ndarray:
     """The correlation of the errors between steps, shrunk to an AR(1) pattern."""
-    rank = require("scipy.stats", extra="pyra", feature="PyraForecast").rankdata
     ndtri = _special().ndtri
     h = V.shape[1]
     W = np.full_like(V, np.nan)
     for j in range(h):
         ok = np.isfinite(V[:, j])
         if ok.sum() >= 10:
-            W[ok, j] = ndtri(rank(V[ok, j], method="average") / (ok.sum() + 1.0))
+            W[ok, j] = ndtri(_ranks(V[ok, j]) / (ok.sum() + 1.0))
     a, b = W[:, :-1], W[:, 1:]
     both = np.isfinite(a) & np.isfinite(b)
     ab, aa, bb = (_sum(np.where(both, v, np.nan)) for v in (a * b, a * a, b * b))
