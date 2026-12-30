@@ -10,13 +10,18 @@ from ._audit import audit as audit
 from ._audit import check_workflow as check_workflow
 from ._audit import compare as compare
 from ._audit import trace as trace
+from ._calibrate import calibrate_forecast as calibrate_forecast
 from ._grouped import grouped_leaves as grouped_leaves
 from ._history import history_features as history_features
 from ._inputs import inspect as inspect
 from ._internal._receipt import receipt as receipt
+from ._stream import fill_history as fill_history
+from ._stream import score_trajectory as score_trajectory
 from ._tabular import cluster_a, predict_a, reduce_a, select_a
 from ._tabular import features as features
 from ._temporal import change_a, detect_a, forecast_a, impute_a, monitor_a
+from ._text import text_features as text_features
+from ._text import token_head as token_head
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")

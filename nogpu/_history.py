@@ -101,17 +101,19 @@ def history_features(
 
     # Physical ticks preserve nanoseconds across Python iteration.
     def ticks(series: pl.Series) -> list[Any]:
-        return (series if dtype.is_numeric() else series.to_physical()).to_list()
+        return (
+            series.to_physical() if series.dtype.is_temporal() else series
+        ).to_list()
 
     queries: dict[Any, list[tuple[Any, int]]] = defaultdict(list)
     for i, (key, at) in enumerate(
-        zip(decisions[entity], ticks(decisions[time]), strict=True)
+        zip(ticks(decisions[entity]), ticks(decisions[time]), strict=True)
     ):
         queries[key].append((at, i))
     updates: dict[Any, list[tuple[Any, Any, Any, int]]] = defaultdict(list)
     for i, (key, at, posted) in enumerate(
         zip(
-            events[entity],
+            ticks(events[entity]),
             ticks(events[time]),
             ticks(events[available_at]),
             strict=True,
@@ -155,7 +157,7 @@ def history_features(
             valid = [v for v in current if v is not None]
             if valid:
                 counts[row] = len(valid)
-                means[row] = fsum(valid) / len(valid)
+                means[row] = fsum(x / len(valid) for x in valid)
                 last[row] = valid[-1]
     return data.select(keys).with_columns(
         pl.Series(names[0], counts, dtype=pl.Int64),

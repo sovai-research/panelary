@@ -57,13 +57,14 @@ def calibrate_forecast(
     season: int = 1,
     windows: int = 16,
     delay: int = 0,
+    point: str = "forecast_a",
     column: str | None = None,
     entity: str | None = None,
     time: str | None = None,
     as_of: Any = None,
     available_at: str | None = None,
 ) -> pl.DataFrame:
-    """Keep the generation A point forecast and estimate its range from past errors.
+    """Estimate ranges from completed errors, keeping the A forecast by default.
 
     Parameters
     ----------
@@ -78,6 +79,14 @@ def calibrate_forecast(
     delay : int
         Extra steps to wait after a complete forecast before using its errors.
         This delays feedback only. The final point forecast uses current inputs.
+    point : str
+        Use "forecast_a" for the native point or "last" for persistence.
+        "recent" chooses the lowest mean absolute error and "weighted"
+        blends by inverse error, using the last eight eligible forecast
+        blocks for every decision. Candidates are the native point, last
+        value, seasonal repeat and a level-adjusted seasonal repeat.
+        These experimental rules need another eight horizons plus delay
+        and at least season + horizon observations at the earliest fit.
     column, entity, time : str, optional
         Target and key columns. Limit the input to one entity.
     as_of, available_at : optional
@@ -120,6 +129,8 @@ def calibrate_forecast(
     delay = _steps(delay, "delay", 0)
     if column is not None and not isinstance(column, str):
         raise ValueError("Use column='name' for one target.")
+    if point not in ("forecast_a", "last", "recent", "weighted"):
+        raise ValueError("point must be forecast_a, last, recent or weighted")
     data = snapshot(data)
     snap = prepare(
         data,
@@ -133,6 +144,12 @@ def calibrate_forecast(
     if len(snap.columns) != 1 or snap.frame[snap.entity].n_unique() != 1:
         raise ValueError("Calibration requires one entity and one target column.")
     minimum = max(MIN_ROWS, 2 * season) + windows * horizon + delay
+    if point in ("recent", "weighted"):
+        minimum = (
+            max(MIN_ROWS, 2 * season, season + horizon)
+            + (windows + 8) * horizon
+            + 2 * delay
+        )
     if snap.frame.height < minimum:
         raise ValueError(f"Calibration requires at least {minimum} visible readings.")
 
@@ -145,29 +162,79 @@ def calibrate_forecast(
     if out[snap.time].null_count():
         raise ValueError("Calibration requires an evenly spaced time column.")
 
-    end = snap.frame.height - delay
-    target = (
-        _history(data, snap, end)
-        if delay
-        else snap.frame[snap.columns[0]].cast(pl.Float64).to_numpy()
-    )
+    # Cache predictions, never inputs or labels from later origins. A nested
+    # blend is fitted afresh for every historical forecast it must calibrate.
+    raw = snap.frame[snap.columns[0]].cast(pl.Float64).to_numpy()
+    n = len(raw)
+    end = n - delay
+
+    def vintage(stop: int) -> np.ndarray:
+        if stop == n:
+            return raw
+        return _history(data, snap, stop)
+
+    cache: dict[int, np.ndarray] = {}
+
+    def candidates(stop: int) -> np.ndarray:
+        if stop not in cache:
+            y = vintage(stop)
+            if stop == n:
+                base = out["mean"].to_numpy()
+            else:
+                model = PyraForecast().fit([y], horizon, season)
+                base = model.forecast()["mean"][0]
+            seasonal = np.resize(y[-season:], horizon)
+            change = y[-horizon:].mean() - y[-season - horizon : -season].mean()
+            cache[stop] = np.stack(
+                [base, np.full(horizon, y[-1]), seasonal, seasonal + change]
+            )
+        return cache[stop]
+
+    def predict(stop: int) -> np.ndarray:
+        if point == "last":
+            return np.full(horizon, vintage(stop)[-1])
+        if point == "forecast_a":
+            if stop == n:
+                return out["mean"].to_numpy()
+            return (
+                PyraForecast()
+                .fit([vintage(stop)], horizon, season)
+                .forecast()["mean"][0]
+            )
+        released = stop - delay
+        labels = vintage(released)
+        errors = [
+            np.abs(candidates(t) - labels[t : t + horizon])
+            for t in range(released - 8 * horizon, released, horizon)
+        ]
+        loss = np.mean(errors, axis=(0, 2))
+        if not np.isfinite(loss).all():
+            raise ValueError("Non-finite expert errors. Rescale the history.")
+        choices = candidates(stop)
+        if point == "recent":
+            return choices[loss.argmin()]
+        weight = 1.0 / np.maximum(loss, 1e-12)
+        return weight @ choices / weight.sum()
+
+    target = vintage(end)
     errors = np.empty((windows, horizon), dtype=np.float64)
     for i, origin in enumerate(range(end - windows * horizon, end, horizon)):
-        history = _history(data, snap, origin)
-        model = PyraForecast().fit([history], horizon, season)
-        errors[i] = np.abs(
-            target[origin : origin + horizon] - model.forecast()["mean"][0]
-        )
+        errors[i] = np.abs(target[origin : origin + horizon] - predict(origin))
 
     if not np.isfinite(errors).all():
         raise ValueError("Calibration error is not finite. Rescale the history.")
     # One-based ceil((windows + 1) * 0.8) without floating-point rounding.
     rank = (4 * (windows + 1) + 4) // 5
     radius = np.partition(errors, rank - 1, axis=0)[rank - 1]
-    mean = out["mean"].to_numpy()
+    mean = predict(n)
     lower, upper = mean - radius, mean + radius
     if not np.isfinite(lower).all() or not np.isfinite(upper).all():
         raise ValueError("Forecast range is not finite. Rescale the history.")
     return _visible(
-        out.with_columns(pl.Series("lower", lower), pl.Series("upper", upper)), snap
+        out.with_columns(
+            pl.Series("mean", mean),
+            pl.Series("lower", lower),
+            pl.Series("upper", upper),
+        ),
+        snap,
     )

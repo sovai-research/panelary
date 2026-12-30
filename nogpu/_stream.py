@@ -34,7 +34,7 @@ def _channels(p: Prepared) -> Iterator[tuple[str, slice, np.ndarray]]:
         start += group.height
 
 
-def _fill(x: np.ndarray, window: int, season: int | None) -> np.ndarray:
+def _fill(x: np.ndarray, window: int, season: int | None, method: str) -> np.ndarray:
     # x is immutable evidence. Estimates are written only to out.
     if np.isinf(x).any():
         raise ValueError("Infinite reading. Mark missing values with null or NaN.")
@@ -44,16 +44,21 @@ def _fill(x: np.ndarray, window: int, season: int | None) -> np.ndarray:
         valid = np.flatnonzero(np.isfinite(before))
         if not valid.size:
             continue
+        if method == "last":
+            out[i] = before[valid[0]]
+            continue
         age = valid + 1
         weight = 1.0 / np.square(age.astype(np.float64))
-        nearby = np.average(before[valid], weights=weight)
+        scale = max(float(np.abs(before[valid]).max()), 1.0)
+        normalized = before[valid] / scale
+        nearby = np.average(normalized, weights=weight)
         if season is not None:
             phase = age % season == 0
             if phase.any():
                 # Let past cycles carry more weight as the last observation ages.
-                anchor = np.average(before[valid[phase]], weights=weight[phase])
+                anchor = np.average(normalized[phase], weights=weight[phase])
                 nearby = anchor + (nearby - anchor) / (1.0 + age[0])
-        out[i] = nearby
+        out[i] = min(1.0, max(-1.0, float(nearby))) * scale
     return out
 
 
@@ -63,6 +68,7 @@ def fill_history(
     *,
     columns: str | Sequence[str] | None = None,
     window: int = 96,
+    method: str = "weighted",
     season: int | None = None,
     entity: str | None = None,
     time: str | None = None,
@@ -81,6 +87,9 @@ def fill_history(
         Numeric channels to fill independently.
     window : int
         Number of previous visible rows. Weights decay with squared age.
+    method : str
+        "weighted" uses inverse squared ages. "last" carries the last
+        genuine reading within the window. It cannot use a season.
     season : int, optional
         Cycle length in rows, at most window. Blend matching phases with
         nearby readings, leaning more on past cycles during longer outages.
@@ -114,6 +123,10 @@ def fill_history(
     [4.0, 4.0, None]
     """
     window = _positive("window", window)
+    if method not in ("last", "weighted") or (method == "last" and season is not None):
+        raise ValueError(
+            "Use weighted with an optional season or last without a season"
+        )
     if season is not None:
         season = _positive("season", season)
         if season > window:
@@ -131,7 +144,7 @@ def fill_history(
     )
     filled = {k: np.empty(p.frame.height, dtype=np.float64) for k in p.columns}
     for name, rows, x in _channels(p):
-        filled[name][rows] = _fill(x, window, season)
+        filled[name][rows] = _fill(x, window, season, method)
     out = p.frame.with_columns(
         pl.Series(k, v, nan_to_null=True) for k, v in filled.items()
     )
