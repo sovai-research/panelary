@@ -9,9 +9,10 @@ roughly what the broken one should say.
 
 ## Try it here
 
-<iframe src="https://nogpu.ai/embed/all" title="Break a line in seven ways and let Panelary repair it" loading="lazy" width="100%" height="1040" style="border: 0"></iframe>
+<iframe src="https://nogpu.ai/embed/all" title="One line broken in seven ways, and each repaired by Panelary" loading="lazy" width="100%" height="980" style="border: 0"></iframe>
 
-These are the same repairs, running in your browser. Nothing you do there is sent anywhere.
+One line, broken in seven ways, and each repaired by the recipes below. Press one to break it
+yourself. It then runs in your browser, and nothing you do there is sent anywhere.
 [Open it on its own page](https://nogpu.ai/embed/all).
 
 ## Which repair do I need?
