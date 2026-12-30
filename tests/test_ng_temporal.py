@@ -1,6 +1,6 @@
 """Check generation A against Pyra itself, including its time boundaries."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import polars as pl
@@ -72,6 +72,91 @@ def test_ragged_forecast_cannot_see_another_series_growing() -> None:
     assert_frame_equal(ragged.filter(first), early.filter(first))
     assert ragged.filter(first)["target"].to_list() == ["b"] * 3 + ["a"] * 3
     assert ragged.filter(~first)["t"].to_list() == [48, 49, 50] * 2
+
+
+@pytest.mark.parametrize("revised", ["A", "B"])
+@pytest.mark.parametrize("calendar", [False, True])
+def test_ragged_forecast_replays_revisions_at_each_origin(revised, calendar) -> None:
+    # A finishes at 31. Either entity may revise its reading at 31 on day 56.
+    # Replaying A must recover the original reading, not drop it or use the edit.
+    df = (
+        _recordings(57)
+        .filter((pl.col("id") == "B") | (pl.col("t") <= 31))
+        .drop("b")
+        .with_columns(posted="t")
+    )
+    late = df.filter((pl.col("id") == revised) & (pl.col("t") == 31)).with_columns(
+        posted=pl.lit(56, pl.Int64), a=100.0
+    )
+    twin = pl.concat([df, late]).reverse()
+    cutoff = 56
+    if calendar:
+        start = datetime(2025, 1, 1, 9, 30, tzinfo=timezone.utc)
+        # A Python datetime round trip would lose the last 123 nanoseconds
+        # and discard both original observations at A's end date.
+        clocks = [
+            (
+                (start + pl.duration(days=pl.col(k))).dt.cast_time_unit("ns")
+                + pl.duration(nanoseconds=123, time_unit="ns")
+            ).alias(k)
+            for k in ("t", "posted")
+        ]
+        df, twin = df.with_columns(clocks), twin.with_columns(clocks)
+        cutoff = start + timedelta(days=56, microseconds=1)
+    opts = {"horizon": 3, "as_of": cutoff, "available_at": "posted"}
+    expected = forecast_a(df, **opts)
+    with pytest.warns(UserWarning, match="published after"):
+        actual = forecast_a(twin.lazy(), **opts)
+    early = pl.col("id") == "A"
+    assert_frame_equal(actual.filter(early), expected.filter(early), check_exact=True)
+    assert not actual.filter(~early).equals(expected.filter(~early))
+
+
+def test_common_origin_accepts_a_later_snapshot_when_requested() -> None:
+    data = _recordings(32).drop("b").with_columns(available_at="t")
+    late = data.tail(1).with_columns(available_at=pl.lit(32, pl.Int64), a=100.0)
+    with pytest.warns(UserWarning, match="published after"):
+        got = forecast_a(pl.concat([data, late]), as_of=32)
+    expected = forecast_a(pl.concat([data.head(-1), late]).drop("available_at"))
+    assert_frame_equal(got, expected, check_exact=True)
+
+
+def test_ragged_origins_pick_the_last_known_version_even_with_a_later_cutoff() -> None:
+    data = (
+        _recordings(57)
+        .filter((pl.col("id") == "B") | (pl.col("t") <= 31))
+        .drop("b")
+        .with_columns(available_at="t")
+    )
+    row = (pl.col("id") == "B") & (pl.col("t") == 28)
+    edits = [
+        data.filter(row).with_columns(available_at=pl.lit(day, pl.Int64), a=value)
+        for day, value in [(31, 9.0), (32, -5.0), (57, 30.0)]
+    ]
+    with pytest.warns(UserWarning, match="published after"):
+        got = forecast_a(pl.concat([data, *edits]).reverse().to_dicts(), as_of=60)
+    for entity, value in [("A", 9.0), ("B", -5.0)]:
+        frozen = data.drop("available_at").with_columns(
+            a=pl.when(row).then(value).otherwise("a")
+        )
+        selected = pl.col("id") == entity
+        assert_frame_equal(
+            got.filter(selected), forecast_a(frozen).filter(selected), check_exact=True
+        )
+
+
+def test_missing_origin_is_reported_without_moving_the_forecast() -> None:
+    data = _recordings(57).filter((pl.col("id") == "B") | (pl.col("t") <= 31))
+    delayed = data.with_columns(
+        posted=pl.when((pl.col("id") == "A") & (pl.col("t") == 31))
+        .then(56)
+        .otherwise(pl.col("t"))
+    )
+    with (
+        pytest.warns(UserWarning, match="published after"),
+        pytest.raises(ValueError, match="own forecast origin"),
+    ):
+        forecast_a(delayed, as_of=56, available_at="posted")
 
 
 def test_tensor_forecast_preserves_group_and_channel_identities() -> None:

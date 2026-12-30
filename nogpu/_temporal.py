@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import warnings
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import date
 from typing import Any, cast
 
@@ -40,31 +40,71 @@ def _check_reports(data: Prepared, live: bool) -> None:
         warnings.warn(message, UserWarning, stacklevel=3)
 
 
-def _forecast_origins(data: Prepared, horizon: int, season: int) -> pl.DataFrame:
-    """Cut peer histories at each origin, including when the panel is ragged."""
-    from nogpu import pyra
+def _origin_histories(
+    data: Any, prepared: Prepared
+) -> Iterator[tuple[pl.DataFrame, pl.DataFrame]]:
+    """Yield each set of forecast keys and its entire eligible training panel."""
+    ent, tim, posted = prepared.entity, prepared.time, prepared.available_at
+    frame = prepared.frame
+    ends = (
+        frame.group_by(ent)
+        .agg(pl.col(tim).max())
+        .sort(tim, ent, descending=[True, False])
+    )
+    groups = ends.partition_by(tim, maintain_order=True)
+    if len(groups) == 1:
+        # One common decision can use the explicitly requested as-of snapshot.
+        yield ends, frame
+        return
+
     from nogpu.pyra._forecast._model import MIN_ROWS
 
-    ent, tim = data.entity, data.time
-    multiple = len(data.columns) > 1
+    for index, ending in enumerate(groups):
+        # Stay in Polars so a nanosecond timestamp keeps its full precision.
+        origin = ending[tim].head(1)
+        cutoff = pl.lit(origin).first()
+        history = frame.filter(pl.col(tim) <= cutoff) if index else frame
+        replay = (
+            posted is not None
+            and history.select((pl.col(posted) > cutoff).any()).item()
+        )
+        if replay:
+            # Filtering the latest revision would lose the earlier reading.
+            # Resolve again from the raw versions known on this decision date.
+            history = prepare(
+                data,
+                task="forecast",
+                entity=ent,
+                time=tim,
+                columns=prepared.columns,
+                available_at=posted,
+                as_of=origin,
+            ).frame
+        if index:
+            # Some later peers may not have enough history to participate yet.
+            history = history.filter(pl.len().over(ent) >= MIN_ROWS)
+        if replay and ending.join(history, on=[ent, tim], how="anti").height:
+            raise ValueError(
+                "Each series needs a reading at its own forecast origin and "
+                f"at least {MIN_ROWS} rows published by then."
+            )
+        yield ending, history
+
+
+def _forecast_origins(
+    data: Any, prepared: Prepared, horizon: int, season: int
+) -> pl.DataFrame:
+    """Cut peer histories at each origin, including when the panel is ragged."""
+    from nogpu import pyra
+
+    ent, tim = prepared.entity, prepared.time
+    multiple = len(prepared.columns) > 1
     if multiple and "target" in (ent, tim):
         raise ValueError("Rename the 'target' key before forecasting several columns.")
 
-    # A peer's later row count can affect Pyra's practice windows. Run once for
-    # a common end date, then replay earlier origins with only the past visible.
-    ends = data.frame.group_by(ent).agg(pl.col(tim).max()).sort(tim, descending=True)
-    groups = ends.partition_by(tim, maintain_order=True)
-    results: dict[str, list[pl.DataFrame]] = {name: [] for name in data.columns}
-    for index, ending in enumerate(groups):
-        history = data.frame
-        if index:
-            # The first call validates every series. At an earlier origin some
-            # peers may have too little history to participate yet.
-            cutoff = pl.lit(ending[tim].head(1)).first()
-            history = history.filter(pl.col(tim) <= cutoff).filter(
-                pl.len().over(ent) >= MIN_ROWS
-            )
-        for name in data.columns:
+    results: dict[str, list[pl.DataFrame]] = {name: [] for name in prepared.columns}
+    for ending, history in _origin_histories(data, prepared):
+        for name in prepared.columns:
             forecast = pyra.forecast(
                 history,
                 horizon=horizon,
@@ -73,7 +113,7 @@ def _forecast_origins(data: Prepared, horizon: int, season: int) -> pl.DataFrame
                 entity=ent,
                 time=tim,
             )
-            if len(groups) > 1:
+            if forecast.height != ending.height * int(horizon):
                 forecast = forecast.join(ending.select(ent), on=ent, how="semi")
             if multiple:
                 forecast = forecast.with_columns(target=pl.lit(name))
@@ -133,8 +173,12 @@ def forecast_a(
 
     Leak-safety
     -----------
-    Related entities share history only up to the forecast origin. Use
-    ``as_of`` for each backtest fold, including when observations arrive late.
+    Use ``as_of`` for each backtest fold. With a common last event time,
+    all series use the latest versions published by that cutoff, even if
+    it falls later. When series end on different dates, each forecast uses
+    only observations and revisions published by its own last event time.
+    This applies to peers too. If the target's final reading was first
+    published after that date, the call raises an error.
 
     Examples
     --------
@@ -149,6 +193,9 @@ def forecast_a(
                 "Use column='name' for one target or columns= for several."
             )
         columns = column
+    if isinstance(data, pl.LazyFrame):
+        # Every origin must replay the same input, even if it is a lazy scan.
+        data = data.collect()
     prepared = prepare(
         data,
         task="forecast",
@@ -161,7 +208,7 @@ def forecast_a(
         kind=kind,
     )
     _check_reports(prepared, live)
-    return _visible(_forecast_origins(prepared, horizon, season), prepared)
+    return _visible(_forecast_origins(data, prepared, horizon, season), prepared)
 
 
 def impute_a(
