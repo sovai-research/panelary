@@ -130,3 +130,35 @@ def test_calendar_plan_roundtrip():
     )
     plan = ng.plan(df, task="forecast", as_of=date(2026, 1, 22), columns=["sales"])
     assert ng.execute(json.loads(json.dumps(plan)), df).height == 2
+
+
+def test_workflow_rejects_late_or_retrospective_dependencies():
+    df = _sales()
+    downstream = ng.plan(df, task="forecast", columns="sales", as_of=27)
+    for task in ("detect", "change"):
+        step = ng.plan(df, task=task, columns="sales", as_of=23)
+        with pytest.raises(ValueError, match="Step 1.*monitor"):
+            ng.check_workflow(step, downstream)
+    live = ng.plan(df, task="monitor", columns="sales", live=True, as_of=26)
+    ng.check_workflow(json.loads(json.dumps(live)), downstream)
+    late = ng.plan(df, task="monitor", columns="sales", live=True, as_of=29)
+    with pytest.raises(ValueError, match="Step 2.*after"):
+        ng.check_workflow(late, downstream)
+    live["options"]["as_of"] = 12
+    with pytest.raises(ValueError, match="Recompile"):
+        ng.check_workflow(live, downstream)
+
+
+def test_trace_roundtrip_and_a_leaky_twin():
+    df = _sales()
+    ng.audit(
+        df, df.filter(pl.col("time") < 27), task="forecast", as_of=24, columns="sales"
+    )
+    altered = df.with_columns((pl.col("sales") + 8).alias("sales"))
+    with pytest.raises(ValueError, match="First difference in input"):
+        ng.audit(df, altered, task="forecast", as_of=24, columns="sales")
+    a = ng.trace(df, task="forecast", columns="sales", horizon=3)
+    b = json.loads(json.dumps(a))
+    assert ng.compare(a, b) == {"first": None, "changes": {}}
+    b["output"] = "different"
+    assert ng.compare(a, b)["first"] == "output"

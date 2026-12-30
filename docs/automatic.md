@@ -109,3 +109,31 @@ or send data to the benchmark site.
 
 The [panel API](panels.md) gives access to all underlying transformations,
 estimators and validation tools.
+
+## Test the workflow before fitting
+
+`ng.check_workflow` checks a declared sequence of plans. Each upstream
+transform must use trailing history with `live=True`, and the clock must
+move forward. A retrospective detector feeding a forecast is rejected
+at the offending step. Supply every dependency. The check cannot discover
+a precomputed feature that you omitted from the declaration.
+
+```python
+from nogpu import ng
+
+values = [10, 14, 12, 18, 12, 7, 5] * 40
+watch = ng.plan(values, task="monitor", live=True, as_of=260)
+ahead = ng.plan(values, task="forecast", horizon=7, as_of=260)
+ng.check_workflow(watch, ahead)
+ng.audit(values, values[:261] + [999] * 10, task="forecast", as_of=260, horizon=7)
+```
+
+`ng.audit` runs both histories. It raises if their visible inputs, choices
+or results differ. Alter future lengths, values, missingness, revisions
+and membership when auditing a real feed.
+
+For an upgrade, save `ng.trace(values, task="forecast", horizon=7)` as JSON
+in each environment. Call `ng.compare(old, new)` on the loaded records.
+It reports differences in settings, inputs, selection, environment and
+predictions, including interval bounds. A difference may be as small as
+floating-point rounding. Inspect it before drawing a conclusion.

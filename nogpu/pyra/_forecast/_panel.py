@@ -144,7 +144,7 @@ def forecast(
     out = model.forecast()
     if len(series) == 1:
         warnings.warn(
-            "pn.pyra.forecast: with a single entity, `lower` and `upper` are far too "
+            "PyraForecast: with a single entity, `lower` and `upper` are far too "
             "close together for an 80% range. `mean` is still usable. Pass related "
             "entities together to get a better range.",
             UserWarning,

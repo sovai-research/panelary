@@ -6,6 +6,10 @@ from collections.abc import Callable
 from functools import wraps
 from typing import Any, ParamSpec, TypeVar
 
+from ._audit import audit as audit
+from ._audit import check_workflow as check_workflow
+from ._audit import compare as compare
+from ._audit import trace as trace
 from ._inputs import inspect as inspect
 from ._internal._receipt import receipt as receipt
 from ._tabular import cluster_a, predict_a, reduce_a, select_a
