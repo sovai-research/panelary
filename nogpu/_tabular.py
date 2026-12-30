@@ -361,6 +361,7 @@ def predict_a(
     available_at: str | None = None,
     kind: str | None = None,
     categorical: Sequence[str] | None = None,
+    model_task: str | None = None,
     **options: Any,
 ) -> pl.DataFrame:
     """Predict numbers or classes with PyraBoost on the CPU.
@@ -381,6 +382,9 @@ def predict_a(
         A dated fit needs the cutoff and each label's release time. Train
         only on earlier decisions with released outcomes. An optional feature
         release column checks that inputs existed at each decision.
+    model_task
+        "auto", "regression" or "classification". Use this name in a plan
+        since its task argument already names the operation.
     **options
         PyraBoost constructor options, including task and seed.
 
@@ -420,6 +424,10 @@ def predict_a(
     train = _training(p, target, as_of)
     query = _query(p, new_data, names, target, as_of)
     rows = query.frame
+    if model_task is not None:
+        if "task" in options:
+            raise ValueError("Pass only one of task and model_task")
+        options["task"] = model_task
     model = pyra.PyraBoost(**options)
     try:
         if p.kind in ("matrix", "table"):

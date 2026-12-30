@@ -126,13 +126,15 @@ def compare(before: dict[str, Any], after: dict[str, Any]) -> dict[str, Any]:
     a, b = before["plan"], after["plan"]
     stages = {
         "settings": ("task", "options"),
-        "input": ("input", "values", "training"),
+        "input": ("input", "values", "training", "query", "origins"),
         "selection": ("selection",),
         "environment": ("versions",),
     }
     changes: dict[str, list[str]] = {}
     for name, keys in stages.items():
-        fields = [field for key in keys for field in differences(a[key], b[key], key)]
+        fields = [
+            field for key in keys for field in differences(a.get(key), b.get(key), key)
+        ]
         if fields:
             changes[name] = fields
     if before["output"] != after["output"]:

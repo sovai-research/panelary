@@ -145,7 +145,7 @@ def execute(decision: dict[str, Any], data: Any) -> Any:
     ValueError
         When the decision, installed version or visible inputs have changed.
     """
-    from ._plan import differences, snapshot
+    from ._plan import differences, execution_options, snapshot
 
     data = snapshot(data)
     task, options = decision["task"], decision["options"]
@@ -153,4 +153,4 @@ def execute(decision: dict[str, Any], data: Any) -> Any:
     changed = differences(decision, actual)
     if changed:
         raise ValueError("Plan changed at " + ", ".join(changed))
-    return _resolve(task)[0](data, **options)
+    return _resolve(task)[0](data, **execution_options(task, options))

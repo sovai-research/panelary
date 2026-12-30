@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
-from datetime import date
+from datetime import date, datetime
 from importlib import metadata, util
 from inspect import signature
 from typing import Any
@@ -15,7 +15,7 @@ import polars as pl
 
 from . import __version__
 from ._inputs import inspect, prepare
-from ._tabular import _candidates, _training
+from ._tabular import _candidates, _query, _training
 
 _KEYS = {
     "entity",
@@ -68,6 +68,27 @@ def _digest(frame: pl.DataFrame) -> str:
     return h.hexdigest()
 
 
+def execution_options(task: str, options: dict[str, Any]) -> dict[str, Any]:
+    """Restore calendar boundaries that JSON stored as strings."""
+    settings = options.copy()
+    key = {"detect": "normal", "monitor": "history"}.get(task)
+    if key and isinstance(settings.get(key), str):
+        value = settings[key]
+        settings[key] = (
+            date.fromisoformat(value)
+            if len(value) == 10
+            else datetime.fromisoformat(value.replace("Z", "+00:00"))
+        )
+    if task == "predict" and settings.get("model_task") not in (
+        None,
+        "auto",
+        "regression",
+        "classification",
+    ):
+        raise ValueError("model_task must be auto, regression or classification")
+    return settings
+
+
 def compile_plan(
     data: Any,
     task: str,
@@ -81,6 +102,7 @@ def compile_plan(
         raise ValueError("Retrospective task. For live alerts use monitor.")
     signature(func).bind(data, **options)
     options = json.loads(json.dumps(options, allow_nan=False, default=_plain))
+    execution_options(task, options)
     data = snapshot(data)
     keys = {k: v for k, v in options.items() if k in _KEYS}
     if options.get("column") is not None:
@@ -91,11 +113,16 @@ def compile_plan(
     p = prepare(data, task=task, **keys)
     view = inspect(data, task=task, target=target, **keys)
     names = p.columns
-    labels = None
+    labels = query = None
+    rows = p.frame
     if scope == "training":
         names = _candidates(p, options["target"], keys.get("columns"))
         train = _training(p, options["target"], keys.get("as_of"))
+        rows = train
         labels = _digest(train.select(p.entity, p.time, options["target"]))
+        if task == "predict":
+            requested = _query(p, None, names, options["target"], keys.get("as_of"))
+            query = _digest(requested.frame.select([p.entity, p.time, *names]))
     if (
         options.get("live")
         and p.available_at
@@ -107,7 +134,21 @@ def compile_plan(
             value = options.get(key, 1)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{key} must be a positive integer")
-    values = _digest(p.frame.select([p.entity, p.time, *names]))
+    values = _digest(rows.select([p.entity, p.time, *names]))
+    origins = None
+    if task == "forecast" and p.available_at:
+        # A correction can replace a value in the final snapshot but leave
+        # the original relevant for an earlier entity. Bind each such history.
+        from ._temporal import _origin_histories
+
+        if p.frame.group_by(p.entity).agg(pl.col(p.time).max())[p.time].n_unique() > 1:
+            digest = hashlib.sha256()
+            for ending, history in _origin_histories(data, p):
+                digest.update(_digest(ending).encode())
+                digest.update(
+                    _digest(history.select([p.entity, p.time, *names])).encode()
+                )
+            origins = digest.hexdigest()
     versions: dict[str, str | None] = {
         "nogpu": __version__,
         "numpy": np.__version__,
@@ -136,6 +177,8 @@ def compile_plan(
         "input": view,
         "values": values,
         "training": labels,
+        "query": query,
+        "origins": origins,
         "versions": versions,
     }
     decision["signature"] = hashlib.sha256(

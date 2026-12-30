@@ -67,12 +67,20 @@ unknown at an earlier date. A trailing feature uses the information available
 to its own row. Use `ng.features(data, lags=3)` for the current value and two
 lags of a series. Hold the target out of feature generation.
 
+If series end on different dates, each forecast is made at its own end
+date using only versions posted by then. With a common end date you can
+request a later snapshot explicitly. Do not treat such a snapshot as a
+decision made before the revisions were published.
+
 For a supervised table use `ng.select(training, target="outcome", k=3)`.
 Use `ng.predict(data, target="outcome")` to score rows with missing labels
 or provide a separate `new_data` table. Dated fits require `as_of` and
 a label release column named by `known_at`. Training decisions must precede
 the cutoff and their labels must already be known. Use separate columns for
-feature and label availability. Dated predictions score the cutoff row.
+feature and label availability. Dated predictions score the cutoff row. Only eligible
+training rows contribute to supervised summaries. A prediction plan tracks
+the features of the rows to score separately. Choose the PyraBoost objective
+with `ng.plan(data, task="predict", target="outcome", model_task="regression")`.
 
 ## Which calls can go into a live decision?
 

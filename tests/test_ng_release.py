@@ -162,3 +162,64 @@ def test_trace_roundtrip_and_a_leaky_twin():
     assert ng.compare(a, b) == {"first": None, "changes": {}}
     b["output"] = "different"
     assert ng.compare(a, b)["first"] == "output"
+
+
+@pytest.mark.parametrize("task,field", [("monitor", "history"), ("detect", "normal")])
+def test_calendar_boundaries_survive_json(task, field):
+    start = date(2026, 1, 1)
+    df = pl.DataFrame(
+        {
+            "day": [start + timedelta(days=i) for i in range(120)],
+            "value": [float(i % 7) for i in range(120)],
+        }
+    )
+    options = {field: date(2026, 2, 25), "time": "day"}
+    expected = getattr(ng, task)(df, **options)
+    plan = ng.plan(df, task=task, **options)
+    saved = json.loads(json.dumps(plan))
+    assert saved["options"][field] == "2026-02-25"
+    assert_frame_equal(expected, ng.execute(saved, df))
+
+
+def test_query_is_bound_separately_for_prediction():
+    table = {"x": [1.0, 2.0, 3.0, 55.0], "y": [1, 1, 2, None]}
+    decision = ng.plan(table, task="predict", target="y", model_task="regression")
+    changed = ng.plan(
+        {**table, "x": [1.0, 2.0, 3.0, 100.0]},
+        task="predict",
+        target="y",
+        model_task="regression",
+    )
+    assert decision["values"] == changed["values"]
+    assert decision["training"] == changed["training"]
+    assert decision["query"] != changed["query"]
+    with pytest.raises(ValueError, match="query"):
+        ng.execute(decision, {**table, "x": [1.0, 2.0, 3.0, 100.0]})
+
+
+def test_explicit_regression_plan():
+    pytest.importorskip("catboost")
+    data = {"x": list(range(20)), "y": [i * 2.0 for i in range(19)] + [None]}
+    decision = ng.plan(data, task="predict", target="y", model_task="regression")
+    expected = ng.predict_a(data, target="y", task="regression")
+    assert_frame_equal(ng.execute(decision, data), expected)
+
+
+def test_plan_binds_revisions_used_only_at_earlier_origins():
+    df = _sales().filter((pl.col("id") == "B") | (pl.col("time") <= 25))
+    old_row = (pl.col("id") == "B") & (pl.col("time") == 22)
+    update = df.filter(old_row).with_columns(release=pl.lit(35, pl.Int64), sales=65.0)
+    both = pl.concat([df, update])
+    changed = pl.concat(
+        [df.with_columns(sales=pl.when(old_row).then(-3.0).otherwise("sales")), update]
+    )
+    day = ng.plan(
+        both, task="forecast", available_at="release", as_of=35, columns="sales"
+    )
+    revised = ng.plan(
+        changed, task="forecast", available_at="release", as_of=35, columns="sales"
+    )
+    assert day["values"] == revised["values"]
+    assert day["origins"] != revised["origins"]
+    with pytest.raises(ValueError, match="origins"):
+        ng.execute(day, changed)

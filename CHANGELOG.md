@@ -19,6 +19,34 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+## [0.8.1] — Replay a decision
+
+- Filter raw records at the requested cutoff before inferring value
+  columns. Only labelled training rows contribute to supervised profiles.
+  Plans identify rows to score separately from rows used to train.
+- When series end on different dates, reconstruct the revisions available
+  at each forecast origin. Include each history in saved decisions.
+- Replay detection and monitoring with calendar boundaries saved as JSON.
+  Use `model_task` for an explicit regression or classification plan.
+
+### Compare your own environment
+
+Save the result of `ng.trace` before upgrading. Repeat the first two lines
+with the same data after upgrading and compare the saved result.
+
+```python
+from nogpu import ng
+result = ng.trace([3., 6., 4., 7., 5., 6., 4.] * 8, task="forecast", horizon=3)
+import json
+from pathlib import Path
+
+record = Path("forecast-trace.json")
+if record.exists():
+    print(ng.compare(json.loads(record.read_text()), result))
+else:
+    record.write_text(json.dumps(result))
+```
+
 ## [0.8.0] — NoGPU
 
 - The distribution, import and repository are now `nogpu`. The earlier
