@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -177,12 +178,45 @@ def _clock(frame: pl.DataFrame, key: str) -> pl.DataFrame:
             if dates.str.contains(r"^\d{4}-\d\d-\d\d$").all():
                 return frame.with_columns(dates.str.to_date("%Y-%m-%d"))
             if dates.str.contains(r"^\d{4}-\d\d-\d\d[T ]").all():
-                return frame.with_columns(dates.str.to_datetime())
+                # The default parser truncates fractional seconds to microseconds.
+                # Explicit nanosecond parsing can wrap dates beyond its range.
+                if dates.str.contains(r"[.,]\d{10}").any():
+                    raise ValueError("Clocks cannot be more precise than nanoseconds")
+                parsed = dates.str.to_datetime(time_unit="us")
+                if dates.str.contains(r"[.,]\d{7}").any():
+                    precise = dates.str.to_datetime(time_unit="ns")
+                    if not precise.cast(parsed.dtype).equals(parsed):
+                        raise ValueError("Timestamp outside the nanosecond range")
+                    parsed = precise
+                return frame.with_columns(parsed)
         except pl.exceptions.PolarsError as exc:
             raise ValueError(f"Invalid calendar value in {key!r}") from exc
     if dtype not in (pl.Date, pl.Datetime) and not dtype.is_numeric():
         raise ValueError(f"{key!r} must contain numeric steps or ISO dates/timestamps")
     return frame
+
+
+def _align_clocks(frame: pl.DataFrame, *names: str | None) -> pl.DataFrame:
+    """Polars compares mixed timestamp units at the coarser precision."""
+    clocks = {
+        name: frame.schema[name]
+        for name in names
+        if name is not None and frame.schema[name] in (pl.Date, pl.Datetime)
+    }
+    if len(set(clocks.values())) < 2:
+        return frame
+    stamps = [dt for dt in clocks.values() if isinstance(dt, pl.Datetime)]
+    unit = min((dt.time_unit for dt in stamps), key=("ns", "us", "ms").index)
+    zone = stamps[0].time_zone
+    for dt in clocks.values():
+        if bool(zone) != bool(isinstance(dt, pl.Datetime) and dt.time_zone):
+            raise ValueError("The clocks must agree on time zone awareness")
+    try:
+        return frame.with_columns(
+            pl.col(k).cast(pl.Datetime(unit, zone)) for k in clocks
+        )
+    except pl.exceptions.PolarsError as exc:
+        raise ValueError("Timestamp outside the shared clock range") from exc
 
 
 def cutoff_expr(dtype: pl.DataType, as_of: Any) -> pl.Expr:
@@ -201,7 +235,14 @@ def cutoff_expr(dtype: pl.DataType, as_of: Any) -> pl.Expr:
                     "as_of and the time column must agree on time zone awareness"
                 )
             origin = pl.lit(as_of).first()
-            return origin.dt.convert_time_zone(zone) if zone else origin
+            if zone:
+                origin = origin.dt.convert_time_zone(zone)
+            if isinstance(dtype, pl.Datetime):
+                # Never round the observation down to the cutoff's coarser unit.
+                units = ("ns", "us", "ms")
+                if units.index(dtype.time_unit) < units.index(as_of.dtype.time_unit):
+                    origin = origin.cast(dtype)
+            return origin
         as_of = as_of.item()
     if isinstance(as_of, np.datetime64):
         as_of = str(as_of)
@@ -215,7 +256,12 @@ def cutoff_expr(dtype: pl.DataType, as_of: Any) -> pl.Expr:
         ):
             raise ValueError("as_of must be a finite numeric step for a numeric clock")
         return pl.lit(as_of)
+    if isinstance(as_of, datetime) and getattr(as_of, "nanosecond", False):
+        as_of = as_of.isoformat()
     if isinstance(as_of, str):
+        if re.search(r"[.,]\d{7}", as_of):
+            stamp = _clock(pl.DataFrame({"as_of": [as_of]}), "as_of")
+            return cutoff_expr(dtype, stamp["as_of"])
         try:
             as_of = datetime.fromisoformat(as_of.replace("Z", "+00:00"))
         except ValueError as exc:
@@ -227,7 +273,12 @@ def cutoff_expr(dtype: pl.DataType, as_of: Any) -> pl.Expr:
     zone = dtype.time_zone if isinstance(dtype, pl.Datetime) else None
     if bool(zone) != (as_of.tzinfo is not None):
         raise ValueError("as_of and the time column must agree on time zone awareness")
-    return pl.lit(as_of).dt.convert_time_zone(zone) if zone else pl.lit(as_of)
+    literal = pl.lit(as_of)
+    if zone:
+        literal = literal.dt.convert_time_zone(zone)
+    if isinstance(dtype, pl.Datetime) and dtype.time_unit == "ns":
+        return literal.cast(dtype)
+    return literal
 
 
 def _visible(
@@ -249,6 +300,8 @@ def _visible(
     frame = _clock(frame, time)
     if as_of is not None:
         frame = frame.filter(pl.col(time) <= cutoff_expr(frame.schema[time], as_of))
+    if available_at:
+        frame = _align_clocks(frame, time, available_at)
     if available_at and per_row:
         if frame.schema[available_at].is_numeric() != frame.schema[time].is_numeric():
             raise ValueError("available_at and time must use comparable clocks")
@@ -631,6 +684,7 @@ def prepare(
 
     if known_at and frame.schema[known_at] != pl.Null:
         frame = _clock(frame, known_at)
+        frame = _align_clocks(frame, time, known_at, available_at)
     excluded = {entity, time, available_at, known_at}
     if task == "stream":
         # A prefix can consist entirely of missing readings. Do not rely on a
