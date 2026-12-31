@@ -19,6 +19,15 @@ above the 0.4.0 entry, and [MIGRATING.md](MIGRATING.md) for how to move.
 
 ## [Unreleased]
 
+## [0.11.0] — Two-day panel forecasts with paired inputs
+
+- Choose `stabilize="drivers"` on `ng.predict` or `PyraBoost` to combine a
+  weekly regression across entities with a short CatBoost fit. Choose
+  `"drivers_only"` for the same regression without trees.
+- Pass `driver_pairs` to identify prices, promotions or other readings
+  two steps apart. Both values must be available at the decision. Inspect
+  each contribution with `predict_components`. Existing defaults stay fixed.
+
 ## [0.10.0] — Causal profiles and local model selection
 
 - Inspect training histories with `ng.profile`. Check missingness, zeros,

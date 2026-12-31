@@ -78,6 +78,9 @@ delay and `known_at` for the release of supervised labels.
 **Python 3.10 or newer.** The base install includes NumPy and Polars.
 Install `pip install "nogpu[pyra]"` for clustering and maps, or
 `pip install "nogpu[pyraboost]"` for prediction with CatBoost and pandas.
+For [two-day shop forecasts](https://sovai-research.github.io/nogpu/user-guide/pyra/boost/#two-day-forecasts-with-prices-or-promotions),
+`ng.predict` can combine recent orders with a pair of prices or promotion flags
+known at the cutoff. Choose `stabilize="drivers"` or use `"drivers_only"` to skip the trees.
 Automatic and pinned calls use the same dependencies. Calls run locally.
 
 [Choose between three approaches per task](https://sovai-research.github.io/nogpu/user-guide/pyra/choosing/)

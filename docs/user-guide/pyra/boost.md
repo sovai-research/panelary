@@ -102,7 +102,85 @@ PyraBoost cannot tell whether `known_at` is true, or whether a feature was revis
 afterwards. Use the values as they stood on the day. See
 [Leakage & correctness](../../leakage.md).
 
-## How it works
+## Two-day forecasts with prices or promotions
+
+Use this option when several shops or products have daily observations
+and a common weekly pattern. A *driver* is an input like price that may
+help explain a change in orders. The example uses only prices already
+observed. The forecast at day 79 is for day 81.
+
+```python
+from nogpu import ng
+import numpy as np
+import polars as pl
+
+rng = np.random.default_rng(7)
+day = np.tile(np.arange(80), 3)
+shop = np.repeat([1, 2, 3], 80)
+price = rng.integers(4, 10, len(day))
+orders = 50 + shop + day % 7 - 2 * price + rng.normal(size=len(day))
+df = pl.DataFrame(dict(shop=shop, day=day, price=price, orders=orders))
+sales = pl.col("orders")
+df = df.with_columns(
+    previous=sales.shift(1).over("shop"),
+    weekly=sales.shift(5).over("shop"),
+    average=sales.rolling_mean(7).over("shop"),
+    earlier=pl.col("price").shift(2).over("shop"),
+    target=sales.shift(-2).over("shop"),
+    known=pl.col("day") + 2,
+).filter(pl.col("day") >= 6)
+
+result = ng.predict(
+    df, target="target", entity="shop", time="day",
+    known_at="known", as_of=79, model_task="regression",
+    columns=["orders", "previous", "weekly", "average", "earlier", "price"],
+    stabilize="drivers", driver_pairs={"earlier": "price"},
+)
+print(result)
+```
+
+The model checks that the later reading on an earlier row equals the
+earlier reading two days later. You can omit `driver_pairs` when this
+relationship is unambiguous. For a planned promotion, use today's flag
+and the flag for the forecast date **as scheduled today**. A revised
+calendar or a future sale price can leak information. Supply
+`available_at` to check the recorded release dates.
+
+The weekly reading is five days old because the target is two days
+ahead. The seven-day mean includes today. Compute both within each
+shop. Training needs two to 512 entities, at least 21 released rows per
+entity, 32 complete seven-day windows in total and at most 100,000 rows.
+Give the model one to eight pairs and finite numeric inputs. Each entity
+needs a varying outcome. Specify `model_task="regression"` for counts.
+
+### What goes into a forecast
+
+Each shop has a typical level and scale. The model learns how the last
+readings, weekday and prices relate to orders on that scale. It shares
+one set of coefficients across shops and shrinks the shop-specific
+adjustments toward zero. It converts the prediction back to orders and
+clips this part at zero when all training outcomes were nonnegative.
+
+- `stabilize="drivers"` combines 55% of this estimate with 45% of a
+  CatBoost fit on the original columns and shop identity. By default it
+  fits 60 trees of depth four. A new shop, missing input or off-grid
+  date uses the tree estimate alone.
+- `stabilize="drivers_only"` fits just the NumPy regression. It refuses
+  a query that needs the tree fallback. The same install extra works
+  for both options.
+- Omit `stabilize` to keep the usual model. Compare all three on earlier
+  cutoffs and inspect the worst weeks as well as average error. Sudden
+  seasonal changes can make the pooled estimate unreliable.
+
+For a breakdown, fit `PyraBoost(stabilize="drivers")` with the same
+arguments, passing `features` in place of `columns` and `task="regression"`
+to the constructor. Call `predict_components(today)` on the cutoff rows.
+`center`, `lag_effect`, `weekday_effect` and `driver_effect` sum to the
+regression estimate before clipping. `tree_weight` shows when the model
+switched to trees alone. These terms cannot establish the causal
+effect of a price change.
+
+## How the default works
 
 1. **A starting estimate.** Usually a linear trend with a penalty, kept only when it
    looks likely to hold on new rows. If some columns already track the target, the

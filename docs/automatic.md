@@ -92,6 +92,10 @@ training rows contribute to supervised summaries. A prediction plan tracks
 the features of the rows to score separately. Choose the PyraBoost objective
 with `ng.plan(data, task="predict", target="outcome", model_task="regression")`.
 
+For a two-day target, try [paired prices or promotions](user-guide/pyra/boost.md#two-day-forecasts-with-prices-or-promotions).
+Use `stabilize="drivers"` to combine the weekly regression with CatBoost,
+or `stabilize="drivers_only"` to skip trees.
+
 ## Which calls can go into a live decision?
 
 | Job | Use | Information boundary |
