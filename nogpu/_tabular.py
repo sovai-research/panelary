@@ -395,6 +395,7 @@ def predict_a(
     kind: str | None = None,
     categorical: Sequence[str] | None = None,
     model_task: str | None = None,
+    driver_pairs: dict[str, str] | None = None,
     policy: str = "fixed",
     **options: Any,
 ) -> pl.DataFrame:
@@ -419,6 +420,9 @@ def predict_a(
     model_task
         "auto", "regression" or "classification". Use this name in a plan
         since its task argument already names the operation.
+    driver_pairs
+        In ``stabilize="drivers"`` or ``"drivers_only"``, optionally map the earlier
+        to the later column of each pair. Both must be known by the decision.
     **options
         PyraBoost constructor options, including task and seed.
     policy
@@ -472,7 +476,12 @@ def predict_a(
     model = pyra.PyraBoost(**options)
     try:
         if p.kind in ("matrix", "table"):
-            model.fit(train.select(names), train[target], categorical=categorical)
+            model.fit(
+                train.select(names),
+                train[target],
+                categorical=categorical,
+                driver_pairs=driver_pairs,
+            )
             predictions = model.predict(rows.select(names))
         else:
             model.fit(
@@ -485,6 +494,7 @@ def predict_a(
                 time=p.time,
                 available_at=p.available_at,
                 categorical=categorical,
+                driver_pairs=driver_pairs,
             )
             fields = [p.entity, p.time, *names]
             if p.available_at:

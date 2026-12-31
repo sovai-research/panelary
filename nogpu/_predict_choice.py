@@ -93,6 +93,7 @@ class _Problem:
     target: str
     names: list[str]
     categorical: Any
+    driver_pairs: dict[str, str] | None
     options: dict[str, Any]
 
     def native(
@@ -105,7 +106,10 @@ class _Problem:
         p, names = self.p, self.names
         if p.kind in ("table", "matrix"):
             model.fit(
-                train.select(names), train[self.target], categorical=self.categorical
+                train.select(names),
+                train[self.target],
+                categorical=self.categorical,
+                driver_pairs=self.driver_pairs,
             )
             predictions = model.predict(query.select(names))
         else:
@@ -119,6 +123,7 @@ class _Problem:
                 time=p.time,
                 available_at=p.available_at,
                 categorical=self.categorical,
+                driver_pairs=self.driver_pairs,
             )
             fields = [p.entity, p.time, *names]
             if p.available_at:
@@ -247,7 +252,14 @@ def choose_predict(
         if "task" in kwargs:
             raise ValueError("Pass only one of task and model_task")
         kwargs["task"] = task
-    spec = _Problem(p, target, names, kwargs.pop("categorical", None), kwargs)
+    spec = _Problem(
+        p,
+        target,
+        names,
+        kwargs.pop("categorical", None),
+        kwargs.pop("driver_pairs", None),
+        kwargs,
+    )
     pyra.PyraBoost(**kwargs)._check_options()
     work = {"fits": 0, "controls": 0, "matched": 0, "blocks": 0, "rows": 0}
     audit: dict[str, Any] = {

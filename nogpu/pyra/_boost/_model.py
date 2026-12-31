@@ -22,6 +22,7 @@ from nogpu.pyra._boost._confidence import (
     inverse_temperature,
 )
 from nogpu.pyra._boost._cycle import Calendar, automatic_reason
+from nogpu.pyra._boost._drivers import Drivers
 from nogpu.pyra._boost._dynamics import Adaptive, Dynamics, bank
 from nogpu.pyra._boost._effects import (
     Effects,
@@ -67,6 +68,8 @@ _CHOICES = {
         "calendar",
         "calendar_only",
         "robust_calendar",
+        "drivers",
+        "drivers_only",
         "adaptive",
         "trajectory",
     ),
@@ -76,6 +79,7 @@ _CHOICES = {
     "confidence": ("auto", "single", "none"),
     "locality": ("auto", "none"),
 }
+_DRIVERS = ("drivers", "drivers_only")
 _CALENDAR = ("calendar", "calendar_only", "robust_calendar")
 
 
@@ -155,6 +159,9 @@ class PyraBoost:
           steps later. ``"recent"`` uses the last five errors of an entity.
         - ``"calendar"``, ``"robust_calendar"``, ``"calendar_only"``: also the
           usual change at this point of a cycle. The last one trains no trees.
+        - ``"drivers"``, ``"drivers_only"`` pool a weekly regression across
+          entities using two readings of each external predictor. The first
+          also fits a short CatBoost model. Both require two-step outcomes.
         - ``"discount"``, ``"pooled"``: keep only the share of a forecast change
           that proved right on later dates, for all entities or for each one.
         - ``"adaptive"``, ``"trajectory"``: replace CatBoost by small models of
@@ -297,6 +304,7 @@ class PyraBoost:
         categorical: Sequence[Any] | None = None,
         anchor: Any = None,
         lag_features: dict[int, Any] | None = None,
+        driver_pairs: dict[Any, Any] | None = None,
     ) -> PyraBoost:
         """Fit on a table and a target, or on a panel and a cutoff.
 
@@ -333,6 +341,10 @@ class PyraBoost:
             Panel only. ``{0: "current", 1: "previous"}`` states which features
             repeat earlier outcomes, for the lag and calendar modes. They are
             found automatically otherwise.
+        driver_pairs : dict, optional
+            Map earlier to later driver names, two steps apart. In driver
+            modes the pairs are inferred if omitted. Alignment can be verified
+            but the caller must ensure both values were known at decision time.
 
         Returns
         -------
@@ -363,6 +375,8 @@ class PyraBoost:
         note_size(*x.shape)
         y, kind = self._target(y, len(x))
         self._check_modes(kind, anchor, lag_features)
+        if driver_pairs is not None and self.stabilize not in _DRIVERS:
+            raise ValueError("Specify driver_pairs only with a driver mode")
         self.anchor_ = anchor
         self.correction_weight_ = 1.0
         self.calibration_dates_ = 0
@@ -378,7 +392,7 @@ class PyraBoost:
         self.feature_names_ = tuple(x)
         notes: dict[str, str] = {}
         if self.panel_ is not None:
-            if self._fit_history(rows, y, kind, lag_features, notes):
+            if self._fit_history(rows, y, kind, lag_features, driver_pairs, notes):
                 return self
             x = self.panel_.learn(rows, y, kind)
             if kind == "regression" and self.stabilize in ("discount", "pooled"):
@@ -402,6 +416,8 @@ class PyraBoost:
         self.panel_ = None
         self.autoregression_: Autoregression | None = None
         self.lag_forecast_: LagForecast | None = None
+        self.drivers_: Drivers | None = None
+        self.driver_codes_: Any = None
         self.calendar_: Calendar | None = None
         self.calendar_table_: PyraBoost | None = None
         self.adaptive_: Any = None
@@ -519,10 +535,19 @@ class PyraBoost:
             raise ValueError(
                 f"A {self.offset} offset requires ordinary regression without an anchor"
             )
-        lag_mode = self.stabilize in (*_CALENDAR, "lags", "recent")
+        if self.stabilize in _DRIVERS and (
+            self.offset != "auto"
+            or self.smoothing != "auto"
+            or self.refinement != "analytic"
+            or self.combination != "tables"
+        ):
+            raise ValueError(
+                "Driver modes require the standard offset, smoothing and combination"
+            )
+        lag_mode = self.stabilize in (*_CALENDAR, *_DRIVERS, "lags", "recent")
         if lag_features is not None and not lag_mode:
             raise ValueError(
-                'Use stabilize="lags", "recent" or a calendar mode to specify lag '
+                'Use stabilize="lags", "recent" or a calendar or driver mode to specify lag '
                 "features"
             )
         if lag_mode and (not dated_regression or anchor is not None):
@@ -554,9 +579,10 @@ class PyraBoost:
         y: np.ndarray,
         kind: str,
         lag_features: dict[int, Any] | None,
+        driver_pairs: dict[Any, Any] | None,
         notes: dict[str, str],
     ) -> bool:
-        """Learn from released outcomes. True when a calendar completes the fit."""
+        """Learn from released outcomes. True when a specialized model completes the fit."""
         assert self.panel_ is not None
         automatic = (
             self.stabilize == "auto"
@@ -575,7 +601,13 @@ class PyraBoost:
             )
         calendar = self.stabilize in _CALENDAR
         try_recent = automatic and self.autoregression_ is None
-        if not (calendar or try_recent or self.stabilize in ("lags", "recent")):
+        driver_mode = self.stabilize in _DRIVERS
+        if not (
+            driver_mode
+            or calendar
+            or try_recent
+            or self.stabilize in ("lags", "recent")
+        ):
             return False
         lag, reason = LagForecast.learn(
             self.panel_,
@@ -591,9 +623,21 @@ class PyraBoost:
         if lag is None:
             if lag_features is not None:
                 raise ValueError(f"Cannot apply specified lag features: {reason}")
+            if driver_mode:
+                raise ValueError(f"Driver modes need verified lags: {reason}")
             if calendar:
                 raise ValueError(f"Calendar mode needs verified lags: {reason}")
             return False
+        if driver_mode:
+            if self.categorical_:
+                raise ValueError("Driver modes require numeric features")
+            self.drivers_, reason = Drivers.learn(
+                self.panel_, rows, y, lag, driver_pairs
+            )
+            if self.drivers_ is None:
+                raise ValueError(f"Cannot fit drivers: {reason}")
+            self._fit_drivers(rows, y)
+            return True
         cycle = (
             try_recent
             and 1 in lag.lags
@@ -620,6 +664,77 @@ class PyraBoost:
         if reason:
             notes["calendar_fallback"] = reason
         return False
+
+    def _fit_drivers(self, rows: Any, y: np.ndarray) -> None:
+        h, lag, model = self.panel_, self.lag_forecast_, self.drivers_
+        assert h is not None and lag is not None and model is not None
+        only = self.stabilize == "drivers_only"
+        settings: dict[str, Any]
+        if only:
+            if self.engine != "auto" or not self._automatic_trees:
+                raise ValueError("Driver-only mode has no tree parameters")
+            settings = {"iterations": 0, "depth": None, "learning_rate": None}
+        else:
+            ids = lag.ids
+            self.driver_codes_ = ids[np.argsort(ids.astype(str), kind="stable")]
+            settings = {
+                "iterations": self.iterations or 60,
+                "depth": self.depth or 4,
+                "learning_rate": self.learning_rate or 0.08,
+            }
+            self.model_ = catboost.CatBoostRegressor(
+                **settings,
+                cat_features=[0],
+                verbose=False,
+                allow_writing_files=False,
+                thread_count=self.threads,
+                random_seed=self.seed,
+            )
+            self.model_.fit(self._driver_frame(rows), y)
+        self.info_ = (
+            settings
+            | lag.info()
+            | {
+                "task": "regression",
+                "kind": "regression",
+                "engine": self.engine,
+                "backend": "NumPy" if only else "CatBoost CPU",
+                "auxiliary_iterations": 0,
+                "rows": len(rows),
+                "columns": len(h.features),
+                "panel": True,
+                "stabilize": self.stabilize,
+                "effective_stabilize": self.stabilize,
+                "schedule": "pooled driver regression",
+                "seed": self.seed,
+                "threads": self.threads,
+                "driver_pairs": [[str(x), str(z)] for x, z in model.pairs],
+                "driver_mean": str(model.mean),
+                "driver_shared": model.shared.tolist(),
+                "driver_tree_weight": 0.0 if only else 0.45,
+                "fitted_cutoff": str(h.as_of),
+                "history_reference": None,
+                "history_validation_dates": 0,
+                "history_change_share": None,
+            }
+        )
+
+    def _driver_frame(self, rows: Any) -> Any:
+        h = self.panel_
+        assert h is not None
+        x = rows[[h.entity, *h.features]].copy()
+        x[h.entity] = self.driver_codes_.get_indexer(rows[h.entity]).astype(str)
+        return x
+
+    def _driver_forecast(self, x: Any, *, components: bool = False) -> Any:
+        assert self.panel_ is not None and self.drivers_ is not None
+        rows = self.panel_.query(x)
+        trees = None
+        if self.model_ is not None:
+            trees = self.model_.predict(
+                self._driver_frame(rows), thread_count=self.threads
+            )
+        return self.drivers_.combine(rows, trees, components=components)
 
     def _fit_calendar(self, rows: Any, y: np.ndarray) -> None:
         assert self.panel_ is not None and self.calendar_ is not None
@@ -1254,12 +1369,15 @@ class PyraBoost:
         """The parts of a prediction, one array per part.
 
         Available after ``smoothing="adaptive"``, and on a panel whose fit uses a
-        lag or a calendar model. ``trees`` and ``lag_forecast`` are the two
+        lag, calendar or driver model. Driver models expose ``driver_forecast``,
+        its contributions before clipping and the tree weight. ``trees`` and ``lag_forecast`` are the two
         estimates, ``tree_weight`` the share of the first, and ``prediction`` the
         result. A part that does not apply to a row is NaN.
         """
         x = self._read(X)
-        if self.calendar_ is not None:
+        if getattr(self, "drivers_", None) is not None:
+            result = self._driver_forecast(x, components=True)
+        elif self.calendar_ is not None:
             result = self._calendar_forecast(x, components=True)
         elif self.lag_forecast_ is not None:
             assert self.panel_ is not None
@@ -1356,6 +1474,9 @@ class PyraBoost:
     def _forecast(self, x: Any) -> np.ndarray:
         """Everything but the change calibration."""
         out: np.ndarray
+        if getattr(self, "drivers_", None) is not None:
+            out = self._driver_forecast(x)
+            return out
         if self.calendar_ is not None:
             out = self._calendar_forecast(x)
             return out
